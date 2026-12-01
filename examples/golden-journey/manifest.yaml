@@ -7,10 +7,18 @@ stages:
     fixture: "tests/fixtures/schemas/positive.json"
     key: "REQUIREMENTS"
     schema: "REQUIREMENTS"
+  - stage: "Scoped requirements envelope v2 (objective, in-scope and non-goals)"
+    fixture: "tests/fixtures/schemas/requirements_v2.positive.json"
+    key: null
+    schema: "REQUIREMENTS.v2"
   - stage: "Typed trace graph"
     fixture: "tests/fixtures/schemas/positive.json"
     key: "TRACE_GRAPH"
     schema: "TRACE_GRAPH"
+  - stage: "Execution plan (typed task DAG)"
+    fixture: "tests/fixtures/schemas/execution_plan.positive.json"
+    key: null
+    schema: "EXECUTION_PLAN"
   - stage: "Gate 1 approval"
     fixture: "tests/fixtures/schemas/positive.json"
     key: "APPROVAL"
@@ -39,6 +47,14 @@ stages:
     fixture: "tests/fixtures/schemas/workflow_status.positive.json"
     key: null
     schema: "WORKFLOW_STATUS"
+  - stage: "Definition of Done policy"
+    fixture: "tests/fixtures/schemas/definition_of_done.positive.json"
+    key: null
+    schema: "DEFINITION_OF_DONE"
+  - stage: "Definition of Done result (command evidence)"
+    fixture: "tests/fixtures/schemas/definition_of_done_result.positive.json"
+    key: null
+    schema: "DEFINITION_OF_DONE_RESULT"
   - stage: "Governance conversion (illustrative control-level change)"
     fixture: "tests/fixtures/schemas/governance_conversion.positive.json"
     key: null

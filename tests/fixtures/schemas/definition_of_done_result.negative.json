@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "DODPOL-0042",
+  "task_id": "AAV-0042",
+  "baseline_ref": "BASELINE-0042",
+  "subject_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  "results": [
+    {
+      "check_id": "DOD-TESTS",
+      "status": "pass",
+      "subject_digest_before": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "subject_digest_after": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ]
+}

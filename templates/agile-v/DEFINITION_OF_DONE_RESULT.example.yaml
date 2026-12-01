@@ -1,0 +1,38 @@
+# Definition of Done result template (matches DEFINITION_OF_DONE.python.yaml).
+# Replace the subject digest with the exact current subject. Validate with:
+#   python tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml \
+#     --result .agile-v/DEFINITION_OF_DONE_RESULT.yaml --subject-digest sha256:...
+schema_version: "1.0"
+policy_id: "DODPOL-PY-0042"
+task_id: "AAV-0042"
+baseline_ref: "BASELINE-0042"
+subject_digest: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+executed_by: "build-agent"
+environment: "python-3.12-linux"
+toolchain: "pytest-8.3.5"
+results:
+  - check_id: "DOD-TESTS"
+    status: "pass"
+    exit_code: 0
+    executed_tests: 5
+    failed_tests: 0
+    skipped_tests: 0
+    duration_seconds: 1.8
+    subject_digest_before: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    subject_digest_after: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    measurements:
+      - name: "line_coverage"
+        value: 91.2
+        unit: "percent"
+    evidence_ref: "artifact://junit.xml"
+    output_locator: "artifact://junit.xml"
+  - check_id: "DOD-COVERAGE"
+    status: "pass"
+    exit_code: 0
+    subject_digest_before: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    subject_digest_after: "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    measurements:
+      - name: "line_coverage"
+        value: 91.2
+        unit: "percent"
+    evidence_ref: "artifact://coverage.json"

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/EXECUTION_PLAN.schema.json",
+  "title": "Agile-V execution plan",
+  "description": "Typed task DAG for the approved baseline. This is an execution plan, distinct from the system knowledge graph. Structural schema checks IDs and fields; dependency cycles, overlapping write scopes and resource conflicts are semantic checks in contracts/workflow.py.",
+  "type": "object",
+  "required": ["schema_version", "plan_id", "task_id", "baseline_ref", "baseline_digest", "policy_digest", "nodes"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "plan_id": {"type": "string", "pattern": "^PLAN-[A-Z0-9-]+$"},
+    "task_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
+    "baseline_ref": {"type": "string", "pattern": "^BASELINE-[A-Z0-9-]+$"},
+    "baseline_digest": {"$ref": "#/$defs/digest"},
+    "policy_digest": {"$ref": "#/$defs/digest"},
+    "risk_level": {"enum": ["L0", "L1", "L2", "L3", "L4"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "source": {"type": "string", "minLength": 1},
+    "notes": {"type": "string"},
+    "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "node": {
+      "type": "object",
+      "required": ["id", "requirements", "depends_on", "write_scope", "expected_evidence"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^TASK-[A-Z0-9-]+$"},
+        "kind": {"enum": ["implementation", "supporting_change"], "default": "implementation"},
+        "requirements": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^REQ-[A-Z0-9-]+@[A-Za-z0-9._-]+$"},
+          "description": "Requirement revisions this task implements. Empty only for an authorized supporting change."
+        },
+        "authorization_ref": {"type": "string", "minLength": 1},
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^TASK-[A-Z0-9-]+$"}
+        },
+        "write_scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1},
+          "description": "Relative paths or conservative globs the task may write."
+        },
+        "resources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"},
+          "description": "Exclusive resources (migration IDs, devices, interfaces) that cannot be used in parallel."
+        },
+        "expected_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "owner_role": {"type": "string", "minLength": 1},
+        "budget": {
+          "type": "object",
+          "properties": {
+            "attempts": {"type": "integer", "minimum": 1},
+            "minutes": {"type": "integer", "minimum": 0},
+            "tokens": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -36,6 +36,16 @@ Nodes use `id`, `type`, `revision`, and `state`; edges use `source`, `target`, `
 
 **Lineage rule:** Do not use a universal `artifact -> REQ-XXXX` shorthand. Synthesis artifacts require the `implements` relation to a baselined requirement; tests require `verifies`; claims, findings, approvals, baselines, discovery, threats, and governance records use the applicable typed relation above. A REQ ID alone is insufficient without revision and baseline evidence where synthesis occurs.
 
+## Scoped baseline and staged trace
+
+`REQUIREMENTS` v2 (`schemas/REQUIREMENTS.v2.schema.json`) adds a document-level
+objective, in-scope work and non-goals without changing v1 meaning. A scope
+change is a baseline change, not an in-place edit; historical v1 records stay
+readable and missing non-goals remain `unknown`. The required typed lineage is
+checked per lifecycle stage (Gate 1, build, Gate 2, release, operate), not with
+one universal graph rule; see
+[Execution Plans, DoD and Trace](20_EXECUTION_PLAN_DOD_AND_TRACE.md).
+
 ## Compatibility
 
 Legacy requirement values map as follows: `draft -> draft_persisted`; `validated -> independent_findings` (review complete only when findings are recorded); `approved -> approved`; `baselined -> baselined`; `changed -> architect_revisions`; `retired -> retired`. Legacy artifacts must declare their mapping in `migration` until migrated.

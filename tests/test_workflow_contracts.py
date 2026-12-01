@@ -52,6 +52,213 @@ def template(name: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Requirements v2
+# ---------------------------------------------------------------------------
+
+def test_requirements_v2_positive_fixture_lints_clean() -> None:
+    result = workflow.lint_requirements(fx("requirements_v2.positive"))
+    assert result["errors"] == 0
+    assert result["warnings"] == 0
+    assert result["status"] == "admitted"
+
+
+def test_requirements_v2_missing_non_goals_and_placeholder_are_rejected() -> None:
+    instance = fx("requirements_v2.positive")
+    del instance["scope"]["non_goals"]
+    assert "SCOPE_NON_GOALS_MISSING" in codes(workflow.requirements_v2_findings(instance))
+
+    instance = fx("requirements_v2.positive")
+    instance["requirements"][0]["statement"] = "slugify shall preserve TBD behavior."
+    assert "STATEMENT_PLACEHOLDER" in codes(workflow.requirements_v2_findings(instance))
+
+
+def test_requirements_v2_duplicate_ids_and_missing_acceptance_are_rejected() -> None:
+    instance = fx("requirements_v2.positive")
+    duplicate = deepcopy(instance["requirements"][0])
+    duplicate["revision"] = "3"
+    instance["requirements"].append(duplicate)
+    assert "DUPLICATE_REQUIREMENT_ID" in codes(workflow.requirements_v2_findings(instance))
+
+    instance = fx("requirements_v2.positive")
+    instance["requirements"][0]["acceptance"] = []
+    assert "ACCEPTANCE_MISSING" in codes(workflow.requirements_v2_findings(instance))
+
+
+def test_requirements_v2_scope_digest_binds_the_exact_scope_object() -> None:
+    instance = fx("requirements_v2.positive")
+    instance["scope_digest"] = workflow.record_digest(instance["scope"])
+    assert "SCOPE_DIGEST_MISMATCH" not in codes(workflow.requirements_v2_findings(instance))
+    instance["scope"]["non_goals"] = ["changed after review"]
+    assert "SCOPE_DIGEST_MISMATCH" in codes(workflow.requirements_v2_findings(instance))
+
+
+def test_requirements_v1_remains_readable_but_scope_is_unknown() -> None:
+    legacy = {
+        "schema_version": "1.0",
+        "compatibility": "Legacy v1 record",
+        "migration": "Not migrated",
+        "fixture_owner": "tests",
+        "requirements": [{
+            "id": "REQ-0001", "revision": "1", "baseline_id": "BASELINE-1",
+            "source_ids": ["OBS-1"], "statement": "The system shall respond.",
+            "rationale": "Legacy.", "quality_attributes": [], "acceptance": ["It responds."],
+            "verification_method": "test", "status": "baselined",
+        }],
+    }
+    findings = workflow.requirements_v1_findings(legacy)
+    assert "SCOPE_NOT_DECLARED" in codes(findings)
+    assert all(item["severity"] == "warning" for item in findings if item["code"] == "SCOPE_NOT_DECLARED")
+
+
+# ---------------------------------------------------------------------------
+# Execution plan
+# ---------------------------------------------------------------------------
+
+def test_execution_plan_positive_fixture_is_acyclic_and_ordered() -> None:
+    plan = fx("execution_plan.positive")
+    assert workflow.execution_plan_findings(plan) == []
+    assert workflow.execution_plan_frontier(plan) == ["TASK-1"]
+    assert workflow.execution_plan_frontier(plan, ["TASK-1"]) == ["TASK-2"]
+    assert workflow.execution_plan_digest(plan) == workflow.execution_plan_digest(deepcopy(plan))
+
+
+def test_execution_plan_rejects_cycles_and_missing_lineage() -> None:
+    plan = fx("execution_plan.positive")
+    plan["nodes"][0]["depends_on"] = ["TASK-2"]
+    assert "TASK_CYCLE" in codes(workflow.execution_plan_findings(plan))
+
+    plan = fx("execution_plan.positive")
+    plan["nodes"][0]["requirements"] = []
+    assert "REQUIREMENT_LINEAGE_MISSING" in codes(workflow.execution_plan_findings(plan))
+
+
+def test_execution_plan_rejects_parallel_overlap_and_ambiguous_scope() -> None:
+    plan = fx("execution_plan.positive")
+    plan["nodes"].append({
+        "id": "TASK-3", "requirements": ["REQ-0042@2"], "depends_on": [],
+        "write_scope": ["src/slug.py"], "expected_evidence": ["test_execution", "observed_test_outcome"],
+    })
+    findings = workflow.execution_plan_findings(plan)
+    assert "WRITE_SCOPE_OVERLAP" in codes(findings)
+
+    plan = fx("execution_plan.positive")
+    plan["nodes"].append({
+        "id": "TASK-3", "requirements": ["REQ-0042@2"], "depends_on": [],
+        "write_scope": ["src/other.py"], "expected_evidence": ["inspection"],
+        "resources": ["db:migration-1"],
+    })
+    plan["nodes"][0]["resources"] = ["db:migration-1"]
+    assert "RESOURCE_CONFLICT" in codes(workflow.execution_plan_findings(plan))
+
+    plan = fx("execution_plan.positive")
+    plan["nodes"][0]["write_scope"] = ["../escape"]
+    assert "WRITE_SCOPE_INVALID" in codes(workflow.execution_plan_findings(plan))
+
+    plan = fx("execution_plan.positive")
+    plan["nodes"][0]["write_scope"] = ["**"]
+    assert "WRITE_SCOPE_INVALID" in codes(workflow.execution_plan_findings(plan))
+
+
+def test_execution_plan_allows_overlap_only_through_dependency() -> None:
+    plan = fx("execution_plan.positive")
+    plan["nodes"][1]["write_scope"] = ["src/slug.py"]
+    assert "WRITE_SCOPE_OVERLAP" not in codes(workflow.execution_plan_findings(plan))
+    plan["nodes"][1]["depends_on"] = []
+    assert "WRITE_SCOPE_OVERLAP" in codes(workflow.execution_plan_findings(plan))
+
+
+# ---------------------------------------------------------------------------
+# Definition of Done
+# ---------------------------------------------------------------------------
+
+def test_definition_of_done_positive_policy_and_result_pass() -> None:
+    policy = fx("definition_of_done.positive")
+    result = fx("definition_of_done_result.positive")
+    assert workflow.dod_policy_findings(policy) == []
+    assert workflow.dod_result_findings(policy, result, current_subject_digest=result["subject_digest"]) == []
+
+
+@pytest.mark.parametrize(
+    "mutate, expected_code",
+    [
+        (lambda p, r: r["results"][0].update(executed_tests=0), "TEST_ZERO"),
+        (lambda p, r: r["results"][0].update(exit_code=1), "FALSE_GREEN"),
+        (lambda p, r: r["results"][0].update(subject_digest_after="sha256:" + "9" * 64), "SUBJECT_CHANGED"),
+        (lambda p, r: r["results"][0].update(skipped_tests=2), "TEST_SELECTION_INCOMPLETE"),
+        (lambda p, r: r["results"][0].update(status="skipped"), "REQUIRED_CHECK_NOT_EXECUTED"),
+        (lambda p, r: r["results"][1].update(measurements=[]), "THRESHOLD_NOT_APPLIED"),
+        (lambda p, r: r["results"][1]["measurements"][0].update(value=70), "THRESHOLD_FAILED"),
+        (lambda p, r: r["results"].pop(), "MISSING_CHECK"),
+        (lambda p, r: r["results"][0].pop("evidence_ref"), "EVIDENCE_MISSING"),
+    ],
+)
+def test_definition_of_done_result_rejects_false_green(mutate, expected_code: str) -> None:
+    policy = fx("definition_of_done.positive")
+    result = deepcopy(fx("definition_of_done_result.positive"))
+    mutate(policy, result)
+    assert expected_code in codes(workflow.dod_result_findings(policy, result))
+
+
+def test_definition_of_done_detects_stale_subject_and_weak_policy() -> None:
+    policy = fx("definition_of_done.positive")
+    result = fx("definition_of_done_result.positive")
+    stale = workflow.dod_result_findings(policy, result, current_subject_digest="sha256:" + "8" * 64)
+    assert "STALE_RESULT" in codes(stale)
+
+    weak = fx("definition_of_done.positive")
+    del weak["checks"][0]["expected"]["min_executed"]
+    assert "DOD_MIN_EXECUTED_MISSING" in codes(workflow.dod_policy_findings(weak))
+
+    shell = fx("definition_of_done.positive")
+    shell["checks"][0]["command"]["shell"] = True
+    assert "DOD_SHELL_DISALLOWED" in codes(workflow.dod_policy_findings(shell))
+
+
+# ---------------------------------------------------------------------------
+# Stage-aware trace
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("stage", workflow.TRACE_STAGES)
+def test_release_ready_trace_passes_every_stage(stage: str) -> None:
+    assert workflow.trace_graph_findings(trace_fx("release-ready"), stage) == []
+
+
+def test_trace_rejects_missing_test_lineage_at_gate_2() -> None:
+    assert "REQUIREMENT_NOT_TESTED" in codes(workflow.trace_graph_findings(trace_fx("missing-test-lineage"), "gate_2"))
+
+
+def test_trace_rejects_orphan_artifact_at_gate_2() -> None:
+    graph = trace_fx("release-ready")
+    graph["nodes"].append({"id": "ART-2", "type": "artifact", "revision": "1", "state": "validated"})
+    assert "ORPHAN_ARTIFACT" in codes(workflow.trace_graph_findings(graph, "gate_2"))
+
+
+def test_trace_rejects_missing_baseline_inclusion_and_release_signal() -> None:
+    graph = trace_fx("release-ready")
+    graph["edges"] = [edge for edge in graph["edges"] if edge["relation"] != "includes"]
+    assert "BASELINE_INCLUSION_MISSING" in codes(workflow.trace_graph_findings(graph, "build"))
+
+    graph = trace_fx("release-ready")
+    graph["edges"] = [edge for edge in graph["edges"] if edge["source"] != "REL-1" or edge["relation"] != "triggers"]
+    assert "RELEASE_SIGNAL_MISSING" in codes(workflow.trace_graph_findings(graph, "release"))
+    assert "OBSERVATION_MISSING" in codes(workflow.trace_graph_findings(graph, "operate"))
+
+
+def test_trace_rejects_unfunded_requirement_and_untraced_incident() -> None:
+    graph = trace_fx("release-ready")
+    graph["edges"] = [edge for edge in graph["edges"] if edge["source"] != "REQ-1" or edge["relation"] != "derived_from"]
+    assert "REQUIREMENT_SOURCE_MISSING" in codes(workflow.trace_graph_findings(graph, "gate_1"))
+
+    graph = trace_fx("release-ready")
+    graph["edges"] = [edge for edge in graph["edges"] if edge["source"] != "INC-1"]
+    assert "INCIDENT_UNTRACED" in codes(workflow.trace_graph_findings(graph, "operate"))
+
+
+def test_trace_rejects_unknown_stage() -> None:
+    assert "TRACE_STAGE_INVALID" in codes(workflow.trace_graph_findings(trace_fx("release-ready"), "retire"))
+
+
+# ---------------------------------------------------------------------------
 # Workflow status
 # ---------------------------------------------------------------------------
 

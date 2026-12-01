@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "PLAN-0042",
+  "task_id": "AAV-0042",
+  "baseline_ref": "BASELINE-0042",
+  "baseline_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "policy_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "nodes": [
+    {
+      "id": "TASK-1",
+      "requirements": [
+        "REQ-0042@2"
+      ],
+      "depends_on": [],
+      "write_scope": [],
+      "expected_evidence": []
+    }
+  ]
+}

@@ -3,7 +3,7 @@ name: agile-v-quality-gates
 description: Quality validation gates for Agile V agents. Adds interface validation, test quality checks, data type awareness, and time allocation guidance to prevent common failure patterns identified in comprehensive testing.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.1"
+  version: "2.2"
   standard: "Agile V"
   compliance: "Supports ISO 9001/ISO 27001-aligned design controls; not a conformity or certification claim"
   author: agile-v.org
@@ -13,6 +13,7 @@ metadata:
   sections_index:
     - Interface Validation Gate
     - Test Quality Gate
+    - Definition of Done Gate
     - Data Type Awareness Gate
     - Time Allocation Gate
     - Common Failure Patterns
@@ -151,6 +152,33 @@ def test_publish():
 - Verifying delivery mechanisms are tested
 
 ---
+
+## Definition of Done Gate
+
+A green exit code is not a Definition of Done. Use a task policy
+(`schemas/DEFINITION_OF_DONE.schema.json`) and a recorded result
+(`schemas/DEFINITION_OF_DONE_RESULT.schema.json`):
+
+- Commands are **argv arrays with explicit selectors**, not shell strings.
+- Test checks declare `expected.min_executed >= 1`; a pass with zero executed
+  tests is a failure.
+- Record exit code, executed/failed/skipped counts, measurements, subject
+  digests before and after, and an evidence locator.
+- Reject a pass when the exit code is non-zero, a required check was skipped,
+  a threshold was not applied, the subject changed during execution, or the
+  result is bound to a stale subject.
+- Keep the **green baseline** on the unchanged base commit separate from the
+  **intentional red** acceptance run. Prove the expected failure on an
+  isolated subject; do not require the baseline itself to fail.
+- The result is evidence, not admission. Bind it to the exact subject and let
+  the existing Evidence Bundle v2 / adapter route decide admissibility.
+
+```bash
+python tools/check_definition_of_done.py --policy DOD.yaml --result result.yaml --subject-digest sha256:... --json
+```
+
+A command that no tool provides is `NOT_AVAILABLE`, not a pass. Do not invent
+commands for an absent toolchain.
 
 ## Data Type Awareness Gate
 

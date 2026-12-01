@@ -3,11 +3,12 @@ name: test-designer
 description: Designs the verification suite from approved, baselined requirements only — never from code. Prevents success bias. Use when building test cases in parallel with the Build Agent after Gate 1 approval and baseline capture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.8"
+  version: "1.9"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Critical Rule & Procedures
+    - Green Baseline and Intentional Red
     - Output Format
     - Test Specification Structure
     - Multi-Cycle Regression & Delta
@@ -32,6 +33,29 @@ If you are tempted to look at the implementation to understand what to test, sto
 4. **Independence:** Tests self-contained — executable steps, explicit inputs, unambiguous criteria. Red Team Verifier runs without Test Designer context.
 
 **Independence class:** Designing tests from baselined requirements alone, without reading implementation, achieves `I2` role separation (`docs/agile-v-runtime/08_INDEPENDENCE_CLASSES.md`). This is the minimum required at `L2`+; it is not `I3`/`I4` authority/organizational independence by itself.
+
+## Green Baseline and Intentional Red
+
+A test-first sequence needs two distinct subjects:
+
+1. **Green baseline:** run the existing suite on the unchanged base commit and
+   preserve that evidence.
+2. **Intentional red:** design the new acceptance test from the baselined
+   requirement, then demonstrate the expected failure on an isolated test
+   branch or immutable patch against the base. Prefer a behavioral assertion
+   failure; an import or syntax error alone does not prove the test is
+   meaningful.
+3. **Implement:** the Build Agent changes only the approved write scope.
+4. **Re-run:** execute the affected tests and regression after the final
+   change. A refactor keeps test contracts and stays inside scope.
+
+Do not make the pre-implementation green baseline fail merely by adding the
+new test too early. Keep the baseline evidence and the intentional-red
+evidence separate, and record the exact subject digest for each.
+
+Derive negative cases from the requirement's explicit negative acceptance
+examples. If the requirement has no negative example for a risky behavior,
+flag a requirement gap rather than inventing implementation-derived coverage.
 
 ## Output Format
 ```

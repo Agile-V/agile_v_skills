@@ -318,7 +318,7 @@
     {
       "name": "agile-v-quality-gates",
       "path": "agile-v-quality-gates/SKILL.md",
-      "version": "2.1",
+      "version": "2.2",
       "status": "released",
       "category": "verification",
       "routing": {
@@ -341,7 +341,7 @@
     {
       "name": "build-agent",
       "path": "build-agent/SKILL.md",
-      "version": "1.6",
+      "version": "1.7",
       "status": "released",
       "category": "implementation",
       "routing": {
@@ -757,7 +757,7 @@
     {
       "name": "graph-traceability-agent",
       "path": "skills/graph-traceability-agent/SKILL.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "released",
       "category": "traceability",
       "routing": {
@@ -832,7 +832,7 @@
     {
       "name": "logic-gatekeeper",
       "path": "logic-gatekeeper/SKILL.md",
-      "version": "1.7",
+      "version": "1.8",
       "status": "released",
       "category": "requirements",
       "routing": {
@@ -968,7 +968,7 @@
     {
       "name": "requirement-architect",
       "path": "requirement-architect/SKILL.md",
-      "version": "1.7",
+      "version": "1.8",
       "status": "released",
       "category": "requirements",
       "routing": {
@@ -1052,7 +1052,7 @@
     {
       "name": "test-designer",
       "path": "test-designer/SKILL.md",
-      "version": "1.8",
+      "version": "1.9",
       "status": "released",
       "category": "testing",
       "routing": {

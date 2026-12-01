@@ -1,0 +1,39 @@
+# Python Definition of Done template.
+# Validate with:
+#   python tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml --json
+schema_version: "1.0"
+policy_id: "DODPOL-PY-0042"
+task_id: "AAV-0042"
+baseline_ref: "BASELINE-0042"
+risk_level: "L2"
+owner_role: "build-agent"
+checks:
+  - id: "DOD-TESTS"
+    kind: "command"
+    category: "test"
+    description: "Run the affected acceptance and regression tests."
+    command:
+      argv: ["python", "-m", "pytest", "-q", "tests/test_slug.py"]
+      cwd: "."
+      shell: false
+      timeout_seconds: 900
+    selector:
+      - "tests/test_slug.py"
+    expected:
+      exit_code: 0
+      min_executed: 3
+      max_failed: 0
+    required_for: ["L0", "L1", "L2", "L3", "L4"]
+    produces: ["test_result", "observed_test_outcome"]
+    allow_write_scope: [".pytest_cache", "build"]
+  - id: "DOD-COVERAGE"
+    kind: "measurement"
+    category: "quality"
+    description: "Measure line coverage for the changed module."
+    thresholds:
+      - metric: "line_coverage"
+        operator: "ge"
+        value: 85
+        unit: "percent"
+    required_for: ["L2", "L3", "L4"]
+    produces: ["requirement_satisfaction"]

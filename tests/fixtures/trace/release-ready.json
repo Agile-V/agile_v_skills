@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "compatibility": "Fixtures use the canonical lifecycle states; no legacy mapping is required.",
+  "migration": "None: this is a current v1 graph.",
+  "fixture_owner": "tests/test_workflow_contracts.py",
+  "nodes": [
+    {"id": "SRC-1", "type": "source", "revision": "1", "state": "validated"},
+    {"id": "GOAL-1", "type": "goal", "revision": "1", "state": "validated"},
+    {"id": "REQ-1", "type": "requirement", "revision": "1", "state": "baselined", "baseline_id": "BASELINE-1"},
+    {"id": "BASELINE-1", "type": "baseline", "revision": "1", "state": "baselined"},
+    {"id": "ART-1", "type": "artifact", "revision": "1", "state": "validated"},
+    {"id": "TC-1", "type": "test_case", "revision": "1", "state": "validated"},
+    {"id": "VER-1", "type": "verification", "revision": "1", "state": "validated"},
+    {"id": "EVD-1", "type": "evidence", "revision": "1", "state": "validated", "evidence_locator": "artifact://junit.xml"},
+    {"id": "APPROVAL-1", "type": "approval", "revision": "1", "state": "approved"},
+    {"id": "REL-1", "type": "release", "revision": "1", "state": "validated"},
+    {"id": "SIG-1", "type": "signal", "revision": "1", "state": "validated"},
+    {"id": "OBS-1", "type": "observation", "revision": "1", "state": "validated", "evidence_locator": "metric://success_ratio"},
+    {"id": "INC-1", "type": "incident", "revision": "1", "state": "validated"},
+    {"id": "CR-1", "type": "change_request", "revision": "1", "state": "approved"}
+  ],
+  "edges": [
+    {"source": "REQ-1", "target": "SRC-1", "relation": "derived_from"},
+    {"source": "REQ-1", "target": "GOAL-1", "relation": "derived_from"},
+    {"source": "BASELINE-1", "target": "REQ-1", "relation": "includes"},
+    {"source": "ART-1", "target": "REQ-1", "relation": "implements", "requirement_revision": "1", "baseline_id": "BASELINE-1"},
+    {"source": "TC-1", "target": "REQ-1", "relation": "verifies", "requirement_revision": "1", "baseline_id": "BASELINE-1"},
+    {"source": "VER-1", "target": "ART-1", "relation": "evaluates"},
+    {"source": "VER-1", "target": "TC-1", "relation": "evaluates"},
+    {"source": "ART-1", "target": "EVD-1", "relation": "evidenced_by"},
+    {"source": "VER-1", "target": "EVD-1", "relation": "evidenced_by"},
+    {"source": "ART-1", "target": "REL-1", "relation": "included_in"},
+    {"source": "APPROVAL-1", "target": "REL-1", "relation": "approves"},
+    {"source": "REL-1", "target": "SIG-1", "relation": "triggers"},
+    {"source": "SIG-1", "target": "OBS-1", "relation": "evidenced_by"},
+    {"source": "INC-1", "target": "CR-1", "relation": "identifies"},
+    {"source": "CR-1", "target": "REQ-1", "relation": "evaluates_change_to"}
+  ]
+}

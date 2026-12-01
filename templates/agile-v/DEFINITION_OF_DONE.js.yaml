@@ -1,0 +1,52 @@
+# JavaScript/TypeScript Definition of Done template.
+# Validate with:
+#   python tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml --json
+schema_version: "1.0"
+policy_id: "DODPOL-JS-0042"
+task_id: "AAV-0042"
+baseline_ref: "BASELINE-0042"
+risk_level: "L2"
+owner_role: "build-agent"
+checks:
+  - id: "DOD-UNIT"
+    kind: "command"
+    category: "test"
+    description: "Run the affected unit and integration tests."
+    command:
+      argv: ["npm", "test", "--", "--runInBand"]
+      cwd: "."
+      shell: false
+      timeout_seconds: 900
+    selector:
+      - "src/slug/*.test.ts"
+    expected:
+      exit_code: 0
+      min_executed: 3
+      max_failed: 0
+    required_for: ["L0", "L1", "L2", "L3", "L4"]
+    produces: ["test_result", "observed_test_outcome"]
+  - id: "DOD-TYPES"
+    kind: "command"
+    category: "build"
+    description: "Type-check and build the package."
+    command:
+      argv: ["npm", "run", "build"]
+      cwd: "."
+      shell: false
+      timeout_seconds: 600
+    expected:
+      exit_code: 0
+    required_for: ["L1", "L2", "L3", "L4"]
+    produces: ["build_artifact"]
+  - id: "DOD-LINT"
+    kind: "command"
+    category: "quality"
+    description: "Run the project linter on the changed files."
+    command:
+      argv: ["npm", "run", "lint"]
+      cwd: "."
+      shell: false
+      timeout_seconds: 600
+    expected:
+      exit_code: 0
+    required_for: ["L1", "L2", "L3", "L4"]

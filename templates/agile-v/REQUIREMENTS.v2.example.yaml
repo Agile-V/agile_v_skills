@@ -1,0 +1,34 @@
+# Scoped requirements envelope v2 (template).
+# Copy into .agile-v/REQUIREMENTS.yaml, replace the illustrative values, then
+# run: python tools/check_requirements.py --file .agile-v/REQUIREMENTS.yaml --json
+schema_version: "2.0"
+baseline_id: "BASELINE-0042"
+scope:
+  objective: "Preserve trailing dashes in generated identifiers without changing stored identifiers."
+  in_scope:
+    - "slugification behavior for generated identifiers"
+  non_goals:
+    - "database identifier migration"
+    - "public API redesign"
+  affected_interfaces:
+    - "slugify"
+  assumptions:
+    - "Existing callers pass UTF-8 strings."
+  exclusions_rationale: "Non-goals preserve compatibility with stored identifiers and the public API."
+requirements:
+  - id: "REQ-0042"
+    revision: "2"
+    baseline_id: "BASELINE-0042"
+    source_ids:
+      - "OBS-0017"
+    statement: "slugify shall preserve a trailing dash when the input ends with one or more spaces."
+    rationale: "Stored identifiers rely on the trailing dash as a namespace separator."
+    quality_attributes:
+      - "compatibility"
+    acceptance:
+      - "slugify('release ') returns 'release-'."
+      - "slugify('release-') returns 'release-' unchanged."
+    negative_acceptance:
+      - "slugify('release ') does not strip the separator to 'release'."
+    verification_method: "test"
+    status: "baselined"

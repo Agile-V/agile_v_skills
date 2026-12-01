@@ -35,7 +35,11 @@ SCHEMA_KEY_MAP = {
     "context_source_profile": "CONTEXT_SOURCE_PROFILE",
     "runtime_compatibility": "RUNTIME_COMPATIBILITY",
     "agile_v_telemetry_event": "AGILE_V_TELEMETRY_EVENT",
+    "requirements_v2": "REQUIREMENTS.v2",
+    "execution_plan": "EXECUTION_PLAN",
     "workflow_status": "WORKFLOW_STATUS",
+    "definition_of_done": "DEFINITION_OF_DONE",
+    "definition_of_done_result": "DEFINITION_OF_DONE_RESULT",
 }
 
 
