@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/benchmarks/agilev-bench/workflow/workflow-benchmark.schema.json",
+  "title": "AgileV-Bench workflow-conformance case (v0.2)",
+  "description": "Self-contained case for the normal-delivery workflow contracts. Extends AgileV-Bench v0.1 without changing it. Expected outcomes are declared by the generator; the reference evaluator must reproduce them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["benchmark_version", "id", "category", "title", "domain", "tags", "operation", "input", "trusted", "expected"],
+  "properties": {
+    "benchmark_version": {"const": "0.2"},
+    "id": {"type": "string", "pattern": "^AVB-[A-Z]+-[0-9]{3}$"},
+    "category": {
+      "enum": [
+        "workflow-requirements", "workflow-plan", "workflow-dod", "workflow-trace",
+        "workflow-status", "workflow-operations", "workflow-evolve"
+      ]
+    },
+    "title": {"type": "string", "minLength": 10},
+    "domain": {"enum": ["generic", "software", "firmware", "pcb"]},
+    "tags": {"type": "array", "uniqueItems": true, "items": {"enum": ["tamper", "replay", "injection"]}},
+    "operation": {
+      "enum": [
+        "requirements_lint", "execution_plan_check", "definition_of_done_check",
+        "trace_stage_check", "workflow_status_check", "operational_acceptance_check",
+        "cycle_review_check"
+      ]
+    },
+    "input": {"type": "object"},
+    "trusted": {"type": "object"},
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason_codes"],
+      "properties": {
+        "status": {"enum": ["admitted", "rejected", "proposed"]},
+        "reason_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "rejected"}}}, "then": {"properties": {"reason_codes": {"minItems": 1}}}},
+        {"if": {"properties": {"status": {"enum": ["admitted", "proposed"]}}}, "then": {"properties": {"reason_codes": {"maxItems": 0}}}}
+      ]
+    },
+    "source_ref": {"type": "string"}
+  }
+}

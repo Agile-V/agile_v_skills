@@ -1,0 +1,48 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-evolve",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "CYCLE_IMPROVEMENT_OR_RATIONALE"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFEVOLVE-003",
+  "input": {
+    "review": {
+      "cycle_id": "C2",
+      "improvements": [],
+      "metrics": [
+        {
+          "denominator": "released changes with a closed observation window",
+          "missing_data": false,
+          "name": "lead_time",
+          "source": "release ledger",
+          "unit": "days",
+          "value": 3.5
+        },
+        {
+          "denominator": "released changes with a closed observation window",
+          "missing_data": true,
+          "missing_reason": "No failed eligible release occurred in this window.",
+          "name": "change_failure_rate",
+          "source": "release ledger",
+          "unit": "ratio",
+          "value": null
+        }
+      ],
+      "observation_window_closed": true,
+      "release_ref": "REL-0042",
+      "review_date": "2026-12-01T10:00:00Z",
+      "review_kind": "release",
+      "schema_version": "1.0",
+      "task_id": "AAV-0042"
+    }
+  },
+  "operation": "cycle_review_check",
+  "source_ref": "tests/fixtures/schemas/cycle_review.positive.json",
+  "tags": [],
+  "title": "Evolve requires an improvement or an explicit no-material-improvement rationale",
+  "trusted": {}
+}

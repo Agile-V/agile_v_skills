@@ -1,0 +1,35 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-operations",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted"
+  },
+  "id": "AVB-WFOPS-001",
+  "input": {
+    "record": {
+      "artifact_kind": "software_service",
+      "measurement_ref": "MET-0042",
+      "observation_window": "24h",
+      "owner_role": "service-owner",
+      "requirement_ref": "REQ-0042@2",
+      "rollback_plan_ref": "RB-0042",
+      "rollback_verification_ref": "RBV-0042",
+      "rollout_policy_ref": "ROLLOUT-0042",
+      "schema_version": "1.0",
+      "signal": "api_request_success_ratio",
+      "synthetic": false,
+      "threshold": {
+        "operator": "ge",
+        "value": 0.99,
+        "window": "15m"
+      }
+    }
+  },
+  "operation": "operational_acceptance_check",
+  "source_ref": "tests/fixtures/schemas/operational_acceptance.positive.json",
+  "tags": [],
+  "title": "A service operational acceptance binds signal, threshold, owner and rollback",
+  "trusted": {}
+}

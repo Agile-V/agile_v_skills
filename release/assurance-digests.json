@@ -3,7 +3,7 @@
   "benchmark_corpus_digest": "sha256:9c8a2dfbe886615eda36d220855ebbba3ac0f6040e2117f6062a6a1371906b99",
   "catalog_content_digest": "sha256:4bdcf251f405b4bd3c89d2dbe47fe1be668f40b31c6b7a83712313dce54e4c8e",
   "catalog_ref": "catalog/skills.json",
-  "conformance_corpus_digest": "sha256:45240bbf9582a0eeb30885bd70cfabbab72f74ea7070ea4bc988c8937aedace9",
+  "conformance_corpus_digest": "sha256:ef88deee04651b08e90d340d619c84e57ee4335fb4b7ce1b93fbef9006000f7c",
   "contract_versions_digest": "sha256:a9fb9d62725482ea92599e653e1122cdefd61630b14087a5b9fb6705cd3b35bf",
   "contract_versions_ref": "contracts/versions.yaml",
   "evidence_adapter_catalog_digest": "sha256:06ea94433a41029ba4b71e58591964d4e526d1cfd2eee50ee3d932d68f34c6ed",
