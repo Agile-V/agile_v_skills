@@ -25,6 +25,32 @@ profiles:
       - red-team-verifier
       - agile-v-quality-gates
 
+  - name: agile-v-production-delivery
+    channel: stable
+    description: "Agile-V production delivery: the default end-to-end route for changing an existing production software repository, from scoped requirements to release, operations and Evolve."
+    include:
+      - agile-v-core
+      - discovery-analyst
+      - requirement-architect
+      - logic-gatekeeper
+      - agile-v-pipeline
+      - build-agent
+      - agile-v-behavioral
+      - test-designer
+      - red-team-verifier
+      - agile-v-quality-gates
+      - release-manager
+      - observability-planner
+      - agile-v-lifecycle
+      - threat-modeler
+      - validation-agent
+      - compliance-auditor
+      - system-understanding-agent
+      - impact-analysis-agent
+      - regression-selection-agent
+      - graph-traceability-agent
+      - diff-evidence-agent
+
   - name: agile-v-regulated
     channel: stable
     description: "Agile-V regulated delivery: verified build plus released compliance, safety, security, validation, audit, release and observability skills."

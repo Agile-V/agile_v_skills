@@ -35,6 +35,10 @@ stages:
     fixture: "tests/fixtures/schemas/gate_receipt.positive.json"
     key: null
     schema: "GATE_RECEIPT"
+  - stage: "Workflow status projection (blocked on stale evidence)"
+    fixture: "tests/fixtures/schemas/workflow_status.positive.json"
+    key: null
+    schema: "WORKFLOW_STATUS"
   - stage: "Governance conversion (illustrative control-level change)"
     fixture: "tests/fixtures/schemas/governance_conversion.positive.json"
     key: null

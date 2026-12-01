@@ -44,12 +44,17 @@ compatible_runtimes:
       - approval_binding
       - scope_enforcement
       - verifier_separation
+      - workflow_status_projection
+      - protected_effect_adapter
     notes: >
       agentic_agile_v is a separate implementation repository under active
       hardening (see its own AGILE_V_REPOSITORY_IMPROVEMENT_SPEC.md). It does
       not yet publish a machine-readable compatibility manifest this file can
       check against. Treat every required_capability above as unconfirmed
       until that runtime publishes one and an integration test observes it.
+      trace, operational-acceptance and cycle-review contracts are specified
+      and reference-tested; that is not evidence that a runtime enforces them
+      or that a protected effect route exists.
 
 # Generated/embedded skill copies elsewhere (e.g. a runtime vendoring this
 # repository's SKILL.md files) MUST record their source, per this contract:

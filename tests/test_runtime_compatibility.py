@@ -35,6 +35,7 @@ SCHEMA_KEY_MAP = {
     "context_source_profile": "CONTEXT_SOURCE_PROFILE",
     "runtime_compatibility": "RUNTIME_COMPATIBILITY",
     "agile_v_telemetry_event": "AGILE_V_TELEMETRY_EVENT",
+    "workflow_status": "WORKFLOW_STATUS",
 }
 
 

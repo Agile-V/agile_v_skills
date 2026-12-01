@@ -57,6 +57,14 @@ CONTRACT_SOURCES = {
     "opentelemetry_contract": DOCS / "17_OPENTELEMETRY_CONTRACT.md",
     "delegation_contract": DOCS / "05_AGENT_TOOL_AND_DELEGATION_CONTRACT.md",
     "capability_composition": DOCS / "18_CAPABILITY_COMPOSITION.md",
+    "workflow_route_and_status": DOCS / "19_WORKFLOW_ROUTE_AND_STATUS.md",
+    "execution_plan_contract": DOCS / "20_EXECUTION_PLAN_DOD_AND_TRACE.md",
+    "definition_of_done_contract": DOCS / "20_EXECUTION_PLAN_DOD_AND_TRACE.md",
+    "review_lenses_and_bounded_loops": DOCS / "21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md",
+    "operational_acceptance_contract": DOCS / "22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md",
+    "cycle_review_contract": DOCS / "22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md",
+    "workflow_profiles": ROOT / "profiles" / "workflows" / "workflow-profile.schema.json",
+    "extension_manifest_contract": ROOT / "extensions" / "manifest.schema.json",
     "requirements": "REQUIREMENTS", "trace_graph": "TRACE_GRAPH", "approval": "APPROVAL",
     "approval_v2": "APPROVAL.v2", "evidence_bundle": "EVIDENCE_BUNDLE", "evidence_bundle_v2": "EVIDENCE_BUNDLE.v2",
     "gate_receipt": "GATE_RECEIPT", "exception_decision": "EXCEPTION_DECISION",
@@ -65,6 +73,10 @@ CONTRACT_SOURCES = {
     "evidence_property_profile": "EVIDENCE_PROPERTY_PROFILE", "agent_delegation_record_v2": "AGENT_DELEGATION_RECORD.v2",
     "context_source_profile": "CONTEXT_SOURCE_PROFILE", "runtime_compatibility": "RUNTIME_COMPATIBILITY",
     "agile_v_telemetry_event": "AGILE_V_TELEMETRY_EVENT",
+    "requirements_v2": "REQUIREMENTS.v2", "execution_plan": "EXECUTION_PLAN",
+    "workflow_status": "WORKFLOW_STATUS", "definition_of_done": "DEFINITION_OF_DONE",
+    "definition_of_done_result": "DEFINITION_OF_DONE_RESULT",
+    "operational_acceptance": "OPERATIONAL_ACCEPTANCE", "cycle_review": "CYCLE_REVIEW",
 }
 
 
@@ -98,13 +110,17 @@ def schema_files() -> list[Path]:
 
 
 def conformance_corpus_files() -> list[Path]:
-    return _files("conformance/*", "tests/fixtures/schemas/*.json", "tests/test_runtime_conformance.py",
-                  "tests/admission_support.py", "benchmarks/agilev-bench/manifests/*.json",
-                  "benchmarks/agilev-bench/cases/*/*.json", "benchmarks/agilev-bench/*.schema.json")
+    return _files("conformance/*", "tests/fixtures/schemas/*.json", "tests/fixtures/trace/*.json",
+                  "tests/test_runtime_conformance.py", "tests/admission_support.py",
+                  "benchmarks/agilev-bench/manifests/*.json", "benchmarks/agilev-bench/cases/*/*.json",
+                  "benchmarks/agilev-bench/*.schema.json", "benchmarks/agilev-bench/workflow/*.schema.json",
+                  "benchmarks/agilev-bench/workflow/*.md", "benchmarks/agilev-bench/workflow/v0.2/*.json",
+                  "benchmarks/agilev-bench/workflow/v0.2/*.md", "benchmarks/agilev-bench/workflow/v0.2/cases/*/*.json",
+                  "extensions/manifest.schema.json", "extensions/*/extension.yaml", "extensions/*/*.md")
 
 
 def profile_files() -> list[Path]:
-    return _files("profiles/**/*.yaml", "profiles/*.schema.json")
+    return _files("profiles/**/*.yaml", "profiles/*.schema.json", "profiles/workflows/*.schema.json")
 
 
 def catalog_content_digest() -> str:
@@ -127,7 +143,10 @@ def digests() -> dict:
         "schemas": [p.relative_to(ROOT).as_posix() for p in schema_files()],
         "evidence_adapter_catalog_digest": sha256_file(ROOT / "catalog" / "evidence-adapters.json"),
         "profiles_digest": tree_digest(profile_files()),
-        "reference_semantics_digest": sha256_file(ROOT / "contracts" / "semantics.py"),
+        "reference_semantics_digest": tree_digest([
+            ROOT / "contracts" / "semantics.py",
+            ROOT / "contracts" / "workflow.py",
+        ]),
         "conformance_corpus_digest": tree_digest(conformance_corpus_files()),
         "benchmark_corpus_digest": load_json(ROOT / "benchmarks" / "agilev-bench" / "manifests" / "v0.1.json")["corpus_digest"],
         "agent_plugin_profiles_digest": sha256_file(ROOT / "packaging" / "agent-plugins" / "profiles.yaml"),

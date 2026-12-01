@@ -12,7 +12,7 @@ from tools._common import ROOT, load_json
 
 PROFILES = b.load_profiles()
 SKILLS = b.catalog_skills()
-STABLE = {"agile-v-core", "agile-v-verified-build", "agile-v-regulated", "agile-v-embedded"}
+STABLE = {"agile-v-core", "agile-v-verified-build", "agile-v-production-delivery", "agile-v-regulated", "agile-v-embedded"}
 
 
 def test_vendored_agent_plugins_schemas_are_unmodified():
@@ -24,7 +24,7 @@ def test_vendored_agent_plugins_schemas_are_unmodified():
         assert meta["source_url"].startswith("https://agent-plugins.org/schemas/1.0.0/")
 
 
-def test_four_stable_profiles_defined():
+def test_stable_profiles_defined():
     assert {n for n, p in PROFILES.items() if p["channel"] == "stable"} == STABLE
 
 
