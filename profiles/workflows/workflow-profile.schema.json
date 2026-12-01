@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/workflow-profile.schema.json",
+  "title": "Agile-V workflow profile",
+  "description": "A named workflow profile over the canonical skill catalog. It declares the default production route and conditional extensions. Packaging profiles are generated separately; this contract validates route closure, not runtime enforcement.",
+  "type": "object",
+  "required": ["schema_version", "profile", "version", "description", "risk", "always_load", "stages"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "profile": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"},
+    "description": {"type": "string", "minLength": 10},
+    "risk": {"type": "string", "minLength": 1},
+    "always_load": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "stages": {
+      "type": "object",
+      "required": ["specify", "plan", "build", "prove", "release", "operate", "evolve"],
+      "properties": {
+        "specify": {"$ref": "#/$defs/skillList"},
+        "plan": {"$ref": "#/$defs/skillList"},
+        "build": {"$ref": "#/$defs/skillList"},
+        "prove": {"$ref": "#/$defs/skillList"},
+        "release": {"$ref": "#/$defs/skillList"},
+        "operate": {"$ref": "#/$defs/skillList"},
+        "evolve": {"$ref": "#/$defs/skillList"}
+      },
+      "additionalProperties": false
+    },
+    "conditional": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/skillList"}
+    },
+    "domain_build": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string"},
+      "description": "Domain build skills selectable for the build stage (one per project)."
+    },
+    "preview_skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "approval_required"],
+        "properties": {
+          "skill": {"type": "string"},
+          "approval_required": {"const": true},
+          "reason": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "packaging_profile": {"type": "string"},
+    "load_policy": {
+      "type": "object",
+      "properties": {
+        "progressive": {"type": "boolean"},
+        "always_load_meaning": {"type": "string"},
+        "initial_reading_target_words": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "skillList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+    }
+  }
+}

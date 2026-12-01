@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/WORKFLOW_STATUS.schema.json",
+  "title": "Agile-V workflow status projection",
+  "description": "Read-only projection of the next lifecycle action from validated records. A status projection never grants authority to advance and never executes an effect.",
+  "type": "object",
+  "required": [
+    "schema_version", "task_id", "risk_level", "stage", "status", "reason_codes",
+    "next_action", "next_steps", "owner_role", "enforcement_mode", "authority_granted",
+    "projection_source", "generated_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "task_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
+    "risk_level": {"enum": ["L0", "L1", "L2", "L3", "L4"]},
+    "stage": {
+      "enum": ["classify", "specify", "plan", "build", "prove", "release", "operate", "evolve", "closed"]
+    },
+    "status": {
+      "enum": [
+        "not_initialized", "needs_classification", "draft_needed", "findings_unresolved",
+        "gate_1_pending", "baseline_frozen", "plan_pending", "ready_to_build", "in_progress",
+        "blocked", "verification_pending", "evidence_stale", "gate_2_pending", "release_ready",
+        "operating", "evolve_due", "closed"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "MISSING_SCOPE", "MISSING_NON_GOALS", "FINDINGS_UNRESOLVED", "GATE_1_PENDING",
+          "BASELINE_MISSING", "PLAN_PENDING", "TASK_CYCLE", "WRITE_SCOPE_OVERLAP",
+          "DEPENDENCY_MISSING", "EVIDENCE_STALE", "EVIDENCE_MISSING", "EVIDENCE_CONTRADICTORY",
+          "TEST_ZERO", "THRESHOLD_NOT_APPLIED", "SUBJECT_CHANGED", "APPROVAL_EXPIRED",
+          "AUTHORITY_UNVERIFIED", "RISK_TRIGGER_UNSATISFIED", "OBSERVATION_PENDING",
+          "ROLLBACK_MISSING", "CYCLE_REVIEW_DUE", "EFFECT_DENIED", "TRACE_GAP",
+          "ORPHAN_ARTIFACT", "RELEASE_PAYLOAD_INCOMPLETE", "SIGNAL_MISSING",
+          "INCIDENT_UNTRACED", "UNKNOWN"
+        ]
+      }
+    },
+    "next_action": {"type": "string", "minLength": 1},
+    "next_steps": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "owner_role": {"type": "string", "minLength": 1},
+    "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "enforcement_mode": {
+      "enum": ["advisory", "prompt_only", "local_guard", "runtime_checked", "isolated_execution", "protected_effect"]
+    },
+    "authority_granted": {
+      "const": false,
+      "description": "Always false. Authority is recorded in approval/authority records, never inferred from a status projection."
+    },
+    "projection_source": {"enum": ["runtime", "manual", "unknown"]},
+    "basis": {
+      "type": "object",
+      "properties": {
+        "requirements_digest": {"$ref": "#/$defs/digest"},
+        "plan_digest": {"$ref": "#/$defs/digest"},
+        "policy_digest": {"$ref": "#/$defs/digest"},
+        "evidence_digest": {"$ref": "#/$defs/digest"}
+      },
+      "additionalProperties": false
+    },
+    "unknowns": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "generated_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}

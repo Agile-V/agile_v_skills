@@ -18,10 +18,11 @@ def built(tmp_path_factory):
     return out, b.build_all(out, include_preview=True, make_zip=True, commit="a" * 40)
 
 
-def test_four_stable_packages_and_preview(built):
+def test_stable_packages_and_preview(built):
     _, results = built
     names = {r["name"]: r["channel"] for r in results}
-    assert names == {"agile-v-core": "stable", "agile-v-verified-build": "stable", "agile-v-regulated": "stable",
+    assert names == {"agile-v-core": "stable", "agile-v-verified-build": "stable",
+                     "agile-v-production-delivery": "stable", "agile-v-regulated": "stable",
                      "agile-v-embedded": "stable", "agile-v-regulated-preview": "preview"}
 
 

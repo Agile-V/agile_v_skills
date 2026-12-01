@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AAV-0042",
+  "risk_level": "L2",
+  "stage": "plan",
+  "status": "plan_pending",
+  "reason_codes": [
+    "PLAN_PENDING"
+  ],
+  "next_action": "build_execution_plan",
+  "next_steps": [
+    "Decompose the baselined requirements into bounded tasks with dependency order.",
+    "Declare write scope, exclusive resources and expected evidence for each task.",
+    "Draft the operational acceptance slice before build starts."
+  ],
+  "owner_role": "agile-v-pipeline",
+  "evidence_refs": [
+    "BASELINE-0042"
+  ],
+  "enforcement_mode": "advisory",
+  "authority_granted": false,
+  "projection_source": "manual",
+  "unknowns": [
+    "Runtime enforcement is not installed; this is an advisory projection."
+  ],
+  "generated_at": "2026-12-01T10:00:00Z"
+}

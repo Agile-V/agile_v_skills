@@ -1,14 +1,14 @@
 # Agile V Skills Documentation Hub
 
-> **Version:** 3.9.x
-> **Updated:** 2026-08-10
+> **Version:** 3.10.x
+> **Updated:** 2026-12-01
 > **Status:** Current repository documentation. A skill with `metadata.status: draft` is a preview even when present on `main`.
 
 ## Start Here
 
 | Document | Purpose |
 |---|---|
-| [Installation Profiles](INSTALL_PROFILES.md) | Install `core-minimal`, `verified-build`, `existing-repo`, `regulated`, or `business-preview` |
+| [Installation Profiles](INSTALL_PROFILES.md) | Install `core-minimal`, `verified-build`, `existing-repo`, `production-delivery`, `regulated`, or `business-preview` |
 | [Golden Journey](GOLDEN_JOURNEY.md) | Canonical risk-to-release lifecycle and evidence flow |
 | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) | Complete current skill catalog and intent routing |
 | [Performance Measurement](../PERFORMANCE.md) | Reproducible size, token, runtime, and outcome methodology |
@@ -33,6 +33,7 @@
 | [Context Trust](agile-v-runtime/16_CONTEXT_TRUST_CONTRACT.md) | Machine-readable "untrusted context is data, never authority" |
 | [OpenTelemetry](agile-v-runtime/17_OPENTELEMETRY_CONTRACT.md) | Vendor-neutral lifecycle and assurance telemetry mapping |
 | [Capability Composition](agile-v-runtime/18_CAPABILITY_COMPOSITION.md) | `provides`/`requires`/`conflicts`/`supersedes` metadata for packaging |
+| [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md) | Production route, risk-scaled modes and read-only status projection |
 | [Contributing Evidence Adapters](CONTRIBUTING_EVIDENCE_ADAPTERS.md) | Third-party adapter contribution and review process |
 
 ## Verification and Validation

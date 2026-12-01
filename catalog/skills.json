@@ -229,7 +229,7 @@
     {
       "name": "agile-v-core",
       "path": "agile-v-core/SKILL.md",
-      "version": "1.10",
+      "version": "1.11",
       "status": "released",
       "category": "foundation",
       "routing": {
@@ -272,7 +272,7 @@
     {
       "name": "agile-v-pipeline",
       "path": "agile-v-pipeline/SKILL.md",
-      "version": "1.6",
+      "version": "1.7",
       "status": "released",
       "category": "orchestration",
       "routing": {

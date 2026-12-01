@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AAV-0042",
+  "risk_level": "L2",
+  "stage": "prove",
+  "status": "release_ready",
+  "reason_codes": [],
+  "next_action": "execute_release",
+  "next_steps": [
+    "Execute the approved release."
+  ],
+  "owner_role": "release-manager",
+  "enforcement_mode": "protected_effect",
+  "authority_granted": true,
+  "projection_source": "manual",
+  "generated_at": "2026-12-01T10:00:00Z"
+}

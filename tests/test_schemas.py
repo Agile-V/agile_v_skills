@@ -35,7 +35,13 @@ SKILL_STATUS_CATALOG = {"SKILL_STATUS"}
 EVIDENCE_PROPERTY_CATALOG = {"EVIDENCE_SOURCE_PROFILE", "EVIDENCE_PROPERTY_PROFILE"}
 TRUST_BOUNDARY_CATALOG = {"AGENT_DELEGATION_RECORD.v2", "CONTEXT_SOURCE_PROFILE", "RUNTIME_COMPATIBILITY",
                           "AGILE_V_TELEMETRY_EVENT"}
-CATALOG = TRUST_BOUNDARY_CATALOG | LEGACY_CATALOG | GATE_RECORD_CATALOG | QUALIFICATION_CATALOG | EVIDENCE_V2_CATALOG | GATE_RECEIPT_CATALOG | EXCEPTION_CATALOG | REVALIDATION_CATALOG | RISK_V2_CATALOG | GOVERNANCE_CATALOG | SKILL_STATUS_CATALOG | EVIDENCE_PROPERTY_CATALOG
+WORKFLOW_CATALOG = {
+    "WORKFLOW_STATUS",
+}
+WORKFLOW_FIXTURES = {
+    "WORKFLOW_STATUS": "workflow_status",
+}
+CATALOG = TRUST_BOUNDARY_CATALOG | LEGACY_CATALOG | GATE_RECORD_CATALOG | QUALIFICATION_CATALOG | EVIDENCE_V2_CATALOG | GATE_RECEIPT_CATALOG | EXCEPTION_CATALOG | REVALIDATION_CATALOG | RISK_V2_CATALOG | GOVERNANCE_CATALOG | SKILL_STATUS_CATALOG | EVIDENCE_PROPERTY_CATALOG | WORKFLOW_CATALOG
 
 
 def _load(path: Path) -> dict[str, object]:
@@ -77,6 +83,14 @@ def test_qualification_schema_fixtures(fixture_name: str, valid: bool) -> None:
     for name, instance in fixtures.items():
         errors = list(_validator(name).iter_errors(instance))
         assert bool(errors) is not valid, f"{fixture_name} fixture for {name}: {[e.message for e in errors]}"
+
+
+@pytest.mark.parametrize("schema_name, stem", sorted(WORKFLOW_FIXTURES.items()))
+@pytest.mark.parametrize("fixture_name, valid", [("positive", True), ("negative", False)])
+def test_workflow_schema_fixtures(schema_name: str, stem: str, fixture_name: str, valid: bool) -> None:
+    instance = _load(FIXTURES / f"{stem}.{fixture_name}.json")
+    errors = list(_validator(schema_name).iter_errors(instance))
+    assert bool(errors) is not valid, f"{fixture_name} fixture for {schema_name}: {[e.message for e in errors]}"
 
 
 def test_trace_graph_semantic_references_and_unique_node_ids() -> None:
@@ -161,7 +175,8 @@ def test_yaml_templates_are_schema_valid(template: str, schema_name: str) -> Non
     [("agile-v/POLICY.example.yaml", "POLICY"),
      ("agile-v/CONTROL_MATRIX.example.yaml", "CONTROL_MATRIX"),
      ("agile-v/GATE_RECEIPT.example.yaml", "GATE_RECEIPT"),
-     ("agile-v/APPROVAL.v2.example.yaml", "APPROVAL.v2")],
+     ("agile-v/APPROVAL.v2.example.yaml", "APPROVAL.v2"),
+     ("agile-v/WORKFLOW_STATUS.example.json", "WORKFLOW_STATUS")],
 )
 def test_runtime_yaml_templates_are_schema_valid(template: str, schema_name: str) -> None:
     yaml = pytest.importorskip("yaml")

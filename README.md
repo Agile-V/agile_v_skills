@@ -75,7 +75,7 @@ Choose the smallest profile appropriate to the risk.
 |---|---|
 | **49 skills** | Machine-readable [`catalog/skills.json`](catalog/skills.json) and the [Skill Routing Guide](SKILL_ROUTING_GUIDE.md) |
 | **Executable contract suite** | Run `python -m pytest tests -q` for the current pass/skip counts; deterministic schema, aggregate admission, and repository tests under [`tests/`](tests/) |
-| **40 evidence schemas** | Requirements, risk, builds, tests, verification, validation, approvals, traceability, controls, delegation, and AI provenance in [`schemas/`](schemas/) |
+| **41 evidence schemas** | Requirements, risk, builds, tests, verification, validation, approvals, traceability, controls, delegation, workflow status, and AI provenance in [`schemas/`](schemas/) |
 | **Five build domains** | [Python](domains/build-agent-python/SKILL.md), [JavaScript/TypeScript](domains/build-agent-js/SKILL.md), [NestJS](domains/build-agent-nestjs/SKILL.md), [Dart/Flutter](domains/build-agent-dart/SKILL.md), and [embedded C/C++](domains/build-agent-embedded/SKILL.md) |
 | **Public runtime contracts** | [Lifecycle](docs/agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md), [risk classification](docs/agile-v-runtime/04_RISK_CLASSIFICATION.md), [tool/delegation controls](docs/agile-v-runtime/05_AGENT_TOOL_AND_DELEGATION_CONTRACT.md), [evidence adapter registry](docs/agile-v-runtime/15_EVIDENCE_ADAPTER_REGISTRY.md), [context trust](docs/agile-v-runtime/16_CONTEXT_TRUST_CONTRACT.md), and [OpenTelemetry mapping](docs/agile-v-runtime/17_OPENTELEMETRY_CONTRACT.md) |
 | **Evidence adapter registry** | 15 digest-pinned source profiles (pytest, GitHub Actions, SonarQube, Semgrep, Sigstore, k8s-aibom, KiCad ERC/DRC, Zephyr Twister, Renode, AI provenance sources) in [`profiles/`](profiles/); all `candidate` or `experimental` |
@@ -140,10 +140,11 @@ When separate agents are unavailable, design tests before implementation and use
 | `core-minimal` | Requirements, independent review, and lifecycle guidance |
 | `verified-build` | Baselined implementation, independent test design, and verification |
 | `existing-repo` | Gate 0 understanding, impact analysis, regression selection, and diff evidence |
+| `production-delivery` | Default end-to-end route for a normal production software change: scoped requirements, plan, build, independent verification, release, operations, and Evolve |
 | `regulated` | L3/L4, safety-relevant, sensitive, regulated, or externally assured work |
 | `business-preview` | Locally evaluating draft business and executive-governance contracts |
 
-Preferred: install a published [Agent Plugins 1.0](https://agent-plugins.org/specification) package (`agile-v-core`, `agile-v-verified-build`, `agile-v-regulated`, `agile-v-embedded`) from the [GitHub release assets](https://github.com/Agile-V/agile_v_skills/releases) if your client supports Agent Plugins; see [`packaging/agent-plugins/`](packaging/agent-plugins/). Otherwise the [Installation Profiles](docs/INSTALL_PROFILES.md) document lists exact skill directories and copy commands. Add one implementation domain when building. Agent Skills may be installed at project or user level, depending on the platform.
+Preferred: install a published [Agent Plugins 1.0](https://agent-plugins.org/specification) package (`agile-v-core`, `agile-v-verified-build`, `agile-v-production-delivery`, `agile-v-regulated`, `agile-v-embedded`) from the [GitHub release assets](https://github.com/Agile-V/agile_v_skills/releases) if your client supports Agent Plugins; see [`packaging/agent-plugins/`](packaging/agent-plugins/). Otherwise the [Installation Profiles](docs/INSTALL_PROFILES.md) document lists exact skill directories and copy commands. Add one implementation domain when building. Agent Skills may be installed at project or user level, depending on the platform.
 
 ## Platforms
 

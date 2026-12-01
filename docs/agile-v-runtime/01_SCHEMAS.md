@@ -15,6 +15,7 @@ Copy runtime starters from the repository source directory [`templates/agile-v/`
 | `EVAL_RESULTS.md`       | 1     | Eval runs and thresholds; Human Gate 2 input                 |
 | `CHECKPOINTS.md`        | 2     | Durable HITL: pending/resumed/expired interrupts             |
 | `CONTROL_MATRIX.yaml`   | 2     | Operating control map: data class, tools, model/vendor, logs, rights, Human Gates, tests, costs, rollback, owners |
+| `WORKFLOW_STATUS.json`  | 2     | Read-only stage/status/blocker projection with one to three next actions |
 | `AGENT_TOOL_RECORD.yaml` | 3 | Per-tool/MCP identity, schema, auth, scope, side-effect, and execution evidence; source: [`templates/AGENT_TOOL_RECORD.yaml`](../../templates/AGENT_TOOL_RECORD.yaml) |
 | `AGENT_DELEGATION_RECORD.yaml` | 3 | Authenticated A2A handoff, delegation scope, correlation, expiry, and acceptance evidence; source: [`templates/AGENT_DELEGATION_RECORD.yaml`](../../templates/AGENT_DELEGATION_RECORD.yaml) |
 | `BUILD_MANIFEST.md` | 1 | Build artifact lineage to a specific baselined requirement revision |

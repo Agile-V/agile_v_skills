@@ -1,0 +1,64 @@
+# Agile-V production delivery workflow profile.
+#
+# This profile is the default route for changing an existing production
+# software repository. It installs the skills needed for discovery, scoped
+# requirements, planning, implementation, independent test design and
+# verification, release, operations and Evolve. It is a presentation and
+# installation convenience, never a risk classification or waiver: a risk,
+# safety, data or firmware trigger can escalate the route.
+schema_version: "1.0"
+profile: production-software
+version: "1.0"
+description: "Default end-to-end route for a normal production software change, from scoped requirements to verified release, monitored operation and a lightweight Evolve review."
+risk: derive_from_risk_assessment_v2
+always_load:
+  - agile-v-core
+stages:
+  specify:
+    - discovery-analyst
+    - requirement-architect
+    - logic-gatekeeper
+  plan:
+    - agile-v-pipeline
+  build:
+    - build-agent
+    - agile-v-behavioral
+  prove:
+    - test-designer
+    - red-team-verifier
+    - agile-v-quality-gates
+  release:
+    - release-manager
+  operate:
+    - observability-planner
+  evolve:
+    - agile-v-lifecycle
+conditional:
+  existing_system:
+    - system-understanding-agent
+    - impact-analysis-agent
+    - regression-selection-agent
+    - graph-traceability-agent
+    - diff-evidence-agent
+  delivery_planning:
+    - agile-v-product-owner
+  security_trigger:
+    - threat-modeler
+  intended_use_trigger:
+    - validation-agent
+  high_assurance:  # use the regulated package; production-delivery does not install these by default
+    - agile-v-compliance
+    - agile-v-control-matrix
+    - compliance-auditor
+    - safety-engineer
+domain_build:
+  - build-agent-python
+  - build-agent-js
+  - build-agent-nestjs
+  - build-agent-dart
+  - build-agent-embedded
+packaging_profile: agile-v-production-delivery
+load_policy:
+  progressive: true
+  always_load_meaning: "agile-v-core is the only skill loaded before the current stage is known; it is not the whole installed set."
+  initial_reading_target_words: 1500

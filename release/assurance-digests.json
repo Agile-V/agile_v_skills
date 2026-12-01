@@ -1,15 +1,15 @@
 {
-  "agent_plugin_profiles_digest": "sha256:5fefd87e2a4852a62338b82ec9d9d6e8a7c502fd5f33f7c4ccdccb52adc112dc",
+  "agent_plugin_profiles_digest": "sha256:140bee91e7366cd5ba26f5a93f9348d6a4a012a22a5a890ec24e1bb92dccc1ce",
   "benchmark_corpus_digest": "sha256:9c8a2dfbe886615eda36d220855ebbba3ac0f6040e2117f6062a6a1371906b99",
-  "catalog_content_digest": "sha256:4707fd5b5bbadcff4487aee9331e9fb8d67781795e62f9fe38f8ac0f92618cf7",
+  "catalog_content_digest": "sha256:68b64a4a565ffcfa60a626c70abfdaeea52ac0ef6334940efa8d78de7fd8fcc8",
   "catalog_ref": "catalog/skills.json",
-  "conformance_corpus_digest": "sha256:a6fe97e189129c9e03bd408ab2aa96c1126afd73acdd6eb4821ff06b35c0362e",
-  "contract_versions_digest": "sha256:5742308e29617fb7c7f07b2d13ee2fb8148aa7e7dce1b7d6852a82ef3895e720",
+  "conformance_corpus_digest": "sha256:a53f3b57972f422f0b4883e632dad339f38c24690880274b746e9968c62f6e55",
+  "contract_versions_digest": "sha256:7f3d6d17bd9df40b6fc270b3ca9e3599be994c261bb0678eecf58649195e01bc",
   "contract_versions_ref": "contracts/versions.yaml",
   "evidence_adapter_catalog_digest": "sha256:06ea94433a41029ba4b71e58591964d4e526d1cfd2eee50ee3d932d68f34c6ed",
   "generator_version": "1.0",
-  "profiles_digest": "sha256:9179030e3bbee45823d3c4364b1ebe83a3367ba52bbc63b2631480c34b5a5757",
-  "reference_semantics_digest": "sha256:54897e06a1faf44c9a96dfd91de154a7f25e05705441f0b496479ee069b5d8ee",
+  "profiles_digest": "sha256:7775eb9725df6efd0f383dcce84db162901d8cdb83c1892089404aebd54c7ea0",
+  "reference_semantics_digest": "sha256:173f561eebced67ccd71186b91a1e4ac8c9c6ab720ddc8ef3559767fffae1d99",
   "repository": "Agile-V/agile_v_skills",
   "runtime_conformance_claim": "none",
   "schemas": [
@@ -52,7 +52,8 @@
     "schemas/TRACE_GRAPH.schema.json",
     "schemas/VALIDATION_REPORT.schema.json",
     "schemas/VERIFICATION_RESULT.schema.json",
-    "schemas/VERIFICATION_SUMMARY.schema.json"
+    "schemas/VERIFICATION_SUMMARY.schema.json",
+    "schemas/WORKFLOW_STATUS.schema.json"
   ],
-  "schemas_digest": "sha256:b068efb312b48739bb53088a758df78fe0385d5d724fca6be9e0c2d3a6713442"
+  "schemas_digest": "sha256:06f027e1dc1b7da8dfb856eb13b1473b3a6a434fba8c9613f613dcea9fb3b8c0"
 }

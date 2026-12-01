@@ -23,6 +23,8 @@ contracts:
   opentelemetry_contract: "1.0"
   delegation_contract: "2.0"
   capability_composition: "1.0"
+  workflow_route_and_status: "1.0"
+  workflow_profiles: "1.0"
 
   # Schemas (schemas/) -- value must equal that schema's schema_version const
   requirements: "1.0"
@@ -42,3 +44,4 @@ contracts:
   context_source_profile: "1.0"
   runtime_compatibility: "1.0"
   agile_v_telemetry_event: "1.0"
+  workflow_status: "1.0"
