@@ -7,6 +7,7 @@ This index identifies material external sources and distinguishes adapted conten
 - For adapted skill content, the authoritative record is the skill's YAML `metadata.adapted_from` entry, including source, license, copyright, and adapted sections.
 - For the NestJS upstream material, see `domains/build-agent-nestjs/NOTICE.md` and the skill's `metadata.upstream` entry.
 - For standards, regulations, editions, source status, and public publisher or regulator links, see `docs/standards/SOURCE_REGISTER.md`.
+- For external projects that describe, compare or independently express Agile-V concepts, see [`EXTERNAL_USE_REGISTER.md`](EXTERNAL_USE_REGISTER.md). Inclusion is not an endorsement, peer review, validation or certification.
 - The repository license is `CC-BY-SA-4.0`; see `LICENSE` and the [license deed](https://creativecommons.org/licenses/by-sa/4.0/) or [legal code](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en).
 - Source-specific notices and upstream license terms continue to apply to included or adapted third-party material.
 
@@ -37,6 +38,7 @@ These sources are referenced for formats, compatibility, tooling, or external ou
 
 ## Inspiration and Research
 
+- [Agentic SDLC](https://github.com/ericgandrade/agentic-sdlc), MIT-licensed and reviewed at snapshot `b48825e86810fd64eebe100023fd35cc194e1468`, supplied external hypotheses about onboarding, scope, release/operations and learning loops. No skill body, code or research text is adapted or redistributed. Record, limitations and licence notes: [`EXTERNAL_USE_REGISTER.md`](EXTERNAL_USE_REGISTER.md).
 - [pcbGPT: Automatic PCB Schematic Synthesis from Natural Language Requirements](https://arxiv.org/pdf/2606.01188) informed consideration of natural-language-assisted PCB schematic workflows. It is cited as research inspiration, not identified here as adapted or redistributed content.
 
 ## Standards and Public Sources
@@ -44,6 +46,7 @@ These sources are referenced for formats, compatibility, tooling, or external ou
 Standards and regulatory references provide design, risk, quality, security, safety, or lifecycle context. Citation does not claim compliance, certification, endorsement, or permission to redistribute standards text.
 
 - Authoritative public links, editions, and usage cautions are maintained in `docs/standards/SOURCE_REGISTER.md`.
+- NIST SP 800-218 (SSDF) and SP 800-218A are mapped in [`standards/NIST_SSDF_MAPPING.md`](standards/NIST_SSDF_MAPPING.md) (register entries SRC-SEC-01 and SRC-SEC-02). The mapping is evidence support, not a certification, conformity assessment or implementation claim.
 - Publisher and framework entry points include [ISO](https://www.iso.org/standards.html), [IEC](https://webstore.iec.ch/), [RTCA](https://www.rtca.org/), [FDA](https://www.fda.gov/), [EUR-Lex](https://eur-lex.europa.eu/), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework), [OWASP GenAI Security Project](https://genai.owasp.org/), [MITRE ATLAS](https://atlas.mitre.org/), and [Automotive SPICE](https://vda-qmc.de/en/automotive-spice/).
 - Referenced families include ISO 9001, ISO 13485, ISO/IEC 27001, ISO/IEC 42001, ISO 26262, IEC 61508, IEC 62304, ISO/IEC/IEEE 12207, ISO/IEC/IEEE 15288, ISO/IEC/IEEE 29148, ISO/IEC 25010, ISO/IEC/IEEE 29119, AS9100D, DO-178C/DO-330, GxP/GAMP 5, 21 CFR Part 11, EU Annex 11, the EU AI Act, MISRA C, and AUTOSAR.
 - Many standards are copyrighted and available only under publisher license. This repository references public catalog, regulator, or framework pages and does not purport to reproduce or grant rights in standards text.
