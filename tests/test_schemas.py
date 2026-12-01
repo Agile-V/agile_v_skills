@@ -36,10 +36,15 @@ EVIDENCE_PROPERTY_CATALOG = {"EVIDENCE_SOURCE_PROFILE", "EVIDENCE_PROPERTY_PROFI
 TRUST_BOUNDARY_CATALOG = {"AGENT_DELEGATION_RECORD.v2", "CONTEXT_SOURCE_PROFILE", "RUNTIME_COMPATIBILITY",
                           "AGILE_V_TELEMETRY_EVENT"}
 WORKFLOW_CATALOG = {
-    "WORKFLOW_STATUS",
+    "REQUIREMENTS.v2", "EXECUTION_PLAN", "WORKFLOW_STATUS", "DEFINITION_OF_DONE",
+    "DEFINITION_OF_DONE_RESULT",
 }
 WORKFLOW_FIXTURES = {
+    "REQUIREMENTS.v2": "requirements_v2",
+    "EXECUTION_PLAN": "execution_plan",
     "WORKFLOW_STATUS": "workflow_status",
+    "DEFINITION_OF_DONE": "definition_of_done",
+    "DEFINITION_OF_DONE_RESULT": "definition_of_done_result",
 }
 CATALOG = TRUST_BOUNDARY_CATALOG | LEGACY_CATALOG | GATE_RECORD_CATALOG | QUALIFICATION_CATALOG | EVIDENCE_V2_CATALOG | GATE_RECEIPT_CATALOG | EXCEPTION_CATALOG | REVALIDATION_CATALOG | RISK_V2_CATALOG | GOVERNANCE_CATALOG | SKILL_STATUS_CATALOG | EVIDENCE_PROPERTY_CATALOG | WORKFLOW_CATALOG
 
@@ -176,6 +181,11 @@ def test_yaml_templates_are_schema_valid(template: str, schema_name: str) -> Non
      ("agile-v/CONTROL_MATRIX.example.yaml", "CONTROL_MATRIX"),
      ("agile-v/GATE_RECEIPT.example.yaml", "GATE_RECEIPT"),
      ("agile-v/APPROVAL.v2.example.yaml", "APPROVAL.v2"),
+     ("agile-v/REQUIREMENTS.v2.example.yaml", "REQUIREMENTS.v2"),
+     ("agile-v/EXECUTION_PLAN.example.yaml", "EXECUTION_PLAN"),
+     ("agile-v/DEFINITION_OF_DONE.python.yaml", "DEFINITION_OF_DONE"),
+     ("agile-v/DEFINITION_OF_DONE.js.yaml", "DEFINITION_OF_DONE"),
+     ("agile-v/DEFINITION_OF_DONE_RESULT.example.yaml", "DEFINITION_OF_DONE_RESULT"),
      ("agile-v/WORKFLOW_STATUS.example.json", "WORKFLOW_STATUS")],
 )
 def test_runtime_yaml_templates_are_schema_valid(template: str, schema_name: str) -> None:

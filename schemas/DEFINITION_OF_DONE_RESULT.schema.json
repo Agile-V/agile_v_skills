@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/DEFINITION_OF_DONE_RESULT.schema.json",
+  "title": "Agile-V Definition of Done execution result",
+  "description": "Recorded command evidence for a Definition of Done policy: exact subject before/after, exit status, executed/skipped tests, measurements and evidence locator. A green exit alone is never proof of all requirements.",
+  "type": "object",
+  "required": ["schema_version", "policy_id", "task_id", "baseline_ref", "subject_digest", "results"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "policy_id": {"type": "string", "pattern": "^DODPOL-[A-Z0-9-]+$"},
+    "task_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
+    "baseline_ref": {"type": "string", "pattern": "^BASELINE-[A-Z0-9-]+$"},
+    "subject_digest": {"$ref": "#/$defs/digest"},
+    "executed_by": {"type": "string", "minLength": 1},
+    "environment": {"type": "string", "minLength": 1},
+    "toolchain": {"type": "string", "minLength": 1},
+    "results": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/result"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "result": {
+      "type": "object",
+      "required": ["check_id", "status", "subject_digest_before", "subject_digest_after", "evidence_ref"],
+      "properties": {
+        "check_id": {"type": "string", "pattern": "^DOD-[A-Z0-9-]+$"},
+        "status": {"enum": ["pass", "fail", "skipped", "error"]},
+        "exit_code": {"type": "integer"},
+        "executed_tests": {"type": "integer", "minimum": 0},
+        "failed_tests": {"type": "integer", "minimum": 0},
+        "skipped_tests": {"type": "integer", "minimum": 0},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "subject_digest_before": {"$ref": "#/$defs/digest"},
+        "subject_digest_after": {"$ref": "#/$defs/digest"},
+        "measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "value": {"type": "number"},
+              "unit": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "evidence_ref": {"type": "string", "minLength": 1},
+        "output_locator": {"type": "string", "minLength": 1},
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

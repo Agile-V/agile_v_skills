@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/DEFINITION_OF_DONE.schema.json",
+  "title": "Agile-V Definition of Done policy",
+  "description": "Project/task policy for executable completion checks. Commands are argv arrays, never shell strings. Structural schema checks fields; zero-test passes, skipped required checks, applied thresholds and subject changes are semantic checks in contracts/workflow.py.",
+  "type": "object",
+  "required": ["schema_version", "policy_id", "baseline_ref", "risk_level", "owner_role", "checks"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "policy_id": {"type": "string", "pattern": "^DODPOL-[A-Z0-9-]+$"},
+    "task_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
+    "baseline_ref": {"type": "string", "pattern": "^BASELINE-[A-Z0-9-]+$"},
+    "risk_level": {"enum": ["L0", "L1", "L2", "L3", "L4"]},
+    "owner_role": {"type": "string", "minLength": 1},
+    "policy_digest": {"$ref": "#/$defs/digest"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "checks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/check"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "check": {
+      "type": "object",
+      "required": ["id", "kind", "category", "description", "required_for"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^DOD-[A-Z0-9-]+$"},
+        "kind": {"enum": ["command", "inspection", "measurement", "manual"]},
+        "category": {"enum": ["test", "build", "security", "quality", "operational", "inspection", "measurement"]},
+        "description": {"type": "string", "minLength": 1},
+        "command": {
+          "type": "object",
+          "required": ["argv"],
+          "properties": {
+            "argv": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "cwd": {"type": "string", "minLength": 1},
+            "shell": {"const": false},
+            "timeout_seconds": {"type": "integer", "minimum": 1}
+          },
+          "additionalProperties": false
+        },
+        "selector": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "description": "Explicit test selectors. A pass with no executed tests is not acceptable."
+        },
+        "expected": {
+          "type": "object",
+          "properties": {
+            "exit_code": {"type": "integer"},
+            "min_executed": {"type": "integer", "minimum": 1},
+            "max_failed": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "thresholds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["metric", "operator", "value"],
+            "properties": {
+              "metric": {"type": "string", "minLength": 1},
+              "operator": {"enum": ["ge", "gt", "le", "lt", "eq", "neq"]},
+              "value": {"type": "number"},
+              "unit": {"type": "string"},
+              "window": {"type": "string", "pattern": "^\\d+[smhd]$"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "required_for": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["L0", "L1", "L2", "L3", "L4"]}},
+        "produces": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "allow_write_scope": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "evidence_profile_ref": {"type": "string", "minLength": 1},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

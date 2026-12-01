@@ -24,6 +24,8 @@ contracts:
   delegation_contract: "2.0"
   capability_composition: "1.0"
   workflow_route_and_status: "1.0"
+  execution_plan_contract: "1.0"
+  definition_of_done_contract: "1.0"
   workflow_profiles: "1.0"
 
   # Schemas (schemas/) -- value must equal that schema's schema_version const
@@ -44,4 +46,8 @@ contracts:
   context_source_profile: "1.0"
   runtime_compatibility: "1.0"
   agile_v_telemetry_event: "1.0"
+  requirements_v2: "2.0"
+  execution_plan: "1.0"
   workflow_status: "1.0"
+  definition_of_done: "1.0"
+  definition_of_done_result: "1.0"

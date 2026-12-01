@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0",
+  "baseline_id": "BASELINE-0042",
+  "scope": {
+    "objective": "Preserve trailing dashes in generated identifiers.",
+    "in_scope": [
+      "slugification behavior for generated identifiers"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "REQ-0042",
+      "revision": "2",
+      "baseline_id": "BASELINE-0042",
+      "source_ids": [
+        "OBS-0017"
+      ],
+      "statement": "slugify shall preserve a trailing dash.",
+      "rationale": "Compatibility.",
+      "quality_attributes": [],
+      "acceptance": [
+        "The trailing dash is preserved."
+      ],
+      "verification_method": "test",
+      "status": "baselined"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# Typed execution plan (template).
+# Validate with: python tools/check_execution_plan.py --file .agile-v/EXECUTION_PLAN.yaml --frontier
+schema_version: "1.0"
+plan_id: "PLAN-0042"
+task_id: "AAV-0042"
+baseline_ref: "BASELINE-0042"
+baseline_digest: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+policy_digest: "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+risk_level: "L2"
+nodes:
+  - id: "TASK-1"
+    kind: "implementation"
+    requirements:
+      - "REQ-0042@2"
+    depends_on: []
+    write_scope:
+      - "src/slug.py"
+    expected_evidence:
+      - "test_execution"
+      - "observed_test_outcome"
+    owner_role: "build-agent"
+    budget:
+      attempts: 3
+      minutes: 60
+  - id: "TASK-2"
+    kind: "supporting_change"
+    requirements: []
+    authorization_ref: "CR-0042"
+    depends_on:
+      - "TASK-1"
+    write_scope:
+      - "docs/changes.md"
+    expected_evidence:
+      - "inspection"
+    owner_role: "documentation-agent"
+    budget:
+      attempts: 1
+      minutes: 15

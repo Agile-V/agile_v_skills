@@ -4,9 +4,15 @@ description: Create traceability from Agile V requirements to Understand Anythin
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
+  sections_index:
+    - Purpose
+    - Execution Plan versus System Graph
+    - Stage-Aware Trace
+    - Required behavior
+    - Anti-patterns to avoid
 ---
 
 # Instructions
@@ -16,6 +22,40 @@ metadata:
 Create traceability from Agile V requirements to Understand Anything graph nodes, changed files,
 and tests. This skill ensures that every requirement is linked to a component, every component
 change is linked to a test, and every test result is part of the evidence chain.
+
+## Execution Plan versus System Graph
+
+Do not conflate two different graphs:
+
+| Record | Question | Schema |
+|---|---|---|
+| System knowledge graph / `TRACE_GRAPH` | What is the system, and how do requirement, artifact, test and evidence nodes relate? | `schemas/TRACE_GRAPH.schema.json` |
+| Execution plan | In what order is the approved change built, and which paths/resources may each task write? | `schemas/EXECUTION_PLAN.schema.json` |
+
+The plan validates dependency order, write-scope conflicts and expected
+evidence. It never replaces typed requirement/artifact/test lineage. When a
+plan changes materially, its digest changes and the affected lineage is
+re-verified against the final combined subject.
+
+## Stage-Aware Trace
+
+Validate only the lineage required by the current stage
+(`docs/agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md`):
+
+```bash
+python tools/check_trace.py --graph .agile-v/TRACE_GRAPH.json --stage gate_2 --json
+```
+
+| Stage | Minimum check |
+|---|---|
+| `gate_1` | Every requirement derives from a known source and is not still draft |
+| `build` | Baselined requirement is included by a baseline; no artifact is draft |
+| `gate_2` | Every baselined requirement has an implementing artifact and verifying test; no orphan artifact or test |
+| `release` | Every artifact is included in the exact release payload; the release triggers an expected signal |
+| `operate` | Observed readings, incidents and corrective change requests are linked; pending is not passing |
+
+A complete graph is not semantic satisfaction. Verify the actual change set
+independently; do not trust only user-supplied links.
 
 ---
 

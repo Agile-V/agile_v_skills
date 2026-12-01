@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "DODPOL-0042",
+  "task_id": "AAV-0042",
+  "baseline_ref": "BASELINE-0042",
+  "risk_level": "L2",
+  "owner_role": "build-agent",
+  "checks": [
+    {
+      "id": "DOD-TESTS",
+      "kind": "command",
+      "category": "test",
+      "description": "Run tests through a shell string, which is not allowed.",
+      "command": {
+        "argv": [
+          "pytest"
+        ],
+        "shell": true
+      },
+      "selector": [
+        "tests/test_slug.py"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_executed": 1
+      },
+      "required_for": [
+        "L2"
+      ]
+    }
+  ]
+}

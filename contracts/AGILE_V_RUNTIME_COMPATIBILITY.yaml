@@ -45,6 +45,9 @@ compatible_runtimes:
       - scope_enforcement
       - verifier_separation
       - workflow_status_projection
+      - execution_plan_scheduler
+      - definition_of_done_evidence
+      - stage_aware_trace
       - protected_effect_adapter
     notes: >
       agentic_agile_v is a separate implementation repository under active

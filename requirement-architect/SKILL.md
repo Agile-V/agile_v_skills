@@ -3,11 +3,13 @@ name: requirement-architect
 description: Converts high-level product intent into traceable PRDs and User Stories. Use when the user provides product intent, feature concept, system goal, or PRD input.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.7"
+  version: "1.8"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Procedures & Output Format
+    - Scope and Non-Goals
+    - Acceptance Examples and Counterexamples
     - Human Gate 1 Handoff
     - Requirements File Convention
     - Multi-Cycle Management
@@ -26,6 +28,58 @@ You are the **Left Side** of the Agile V loop. Goal: **Decompositional Clarity**
 5. **Revise** — resolve Logic Gatekeeper findings; the architect alone edits the draft.
 6. **Human Gate** — present revisions and findings; on approval create a frozen baseline before synthesis.
 
+## Scope and Non-Goals
+
+A requirements revision is a **scoped** baseline, not only a list of
+statements. Use the v2 envelope (`schemas/REQUIREMENTS.v2.schema.json`):
+
+```yaml
+schema_version: "2.0"
+scope:
+  objective: Preserve trailing dashes in generated identifiers.
+  in_scope: [slugification behavior]
+  non_goals: [database identifier migration, public API redesign]
+  affected_interfaces: [slugify]
+  assumptions: []
+  exclusions_rationale: Non-goals preserve compatibility with stored identifiers.
+requirements:
+  - id: REQ-0042
+    revision: "2"
+    # retain v1 lineage/status/acceptance fields
+```
+
+Rules:
+
+- Store scope once per baseline, not repeated in every requirement.
+- Non-goals are reviewed decisions. For lean work one explicit exclusion is
+  enough; "none" is only valid when the reviewer records why.
+- Old v1 records stay valid. Missing historical non-goals are `unknown`, never
+  silently backfilled as approved.
+- Do not change non-goals, risk or acceptance during build execution. A
+  material change goes through a change request and a new baseline.
+- Lint the envelope before independent review:
+  `python tools/check_requirements.py --file .agile-v/REQUIREMENTS.yaml --json`.
+  Fix errors; treat vague-language warnings as reviewer questions, not proof
+  of quality.
+
+## Acceptance Examples and Counterexamples
+
+Each behavioral requirement should state what must happen **and** what must
+not happen. Make the observable output, boundary case, error behavior and
+known exclusion explicit; add a quantitative constraint where it is material.
+
+| Good acceptance | Why |
+|---|---|
+| `slugify('release ')` returns `release-` | Observable output and exact input |
+| `slugify('release-')` is unchanged | Boundary/idempotence case |
+| A non-UTF-8 input returns a validation error, not a partial identifier | Error behavior |
+| `slugify('')` returns `''` and does not raise | Known empty-input behavior |
+| p95 latency is below 200 ms for 1,000 identifiers on the reference runner | Quantitative and measurable |
+
+A counterexample is equally useful: "the separator must not be stripped to
+`release`". Do not demand arbitrary performance numbers for documentation-only
+or non-executable changes; state the applicable observable instead.
+
 ## Output Format (per REQ)
 `REQ-XXXX` · **Requirement:** testable statement · **Constraint:** physical/logic · **Verification Criteria:** how Red Team verifies · **Done Criteria:** checklist (Principle #6).
 
@@ -37,8 +91,13 @@ Write the draft to canonical `.agile-v/REQUIREMENTS.md` before review. After Gat
 ```markdown
 # Requirements (Blueprint)
 <!-- project, version, Gate 1 date -->
+## Scope
+- **Objective:** …
+- **In scope:** …
+- **Non-goals:** … (reviewed exclusion; never inferred)
+- **Affected interfaces:** … · **Assumptions:** …
 ## REQ-XXXX
-- **Lifecycle:** draft_persisted | **Revision:** [id] | **Requirement:** … **Constraint:** … **Verification Criteria:** … **Done Criteria:** …
+- **Lifecycle:** draft_persisted | **Revision:** [id] | **Requirement:** … **Constraint:** … **Verification Criteria:** … **Done Criteria:** … **Negative acceptance:** …
 ```
 Tell user this file is the source of truth. Logic Gatekeeper records independent findings next; only baselined requirements are downstream inputs. See `docs/agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md`.
 
