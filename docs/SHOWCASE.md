@@ -44,4 +44,4 @@ Do not fabricate hashes, approvals, test results, runtime observations, independ
 
 Use bounded language such as "the recorded tests passed for configuration X on date Y." Do not claim certification, universal safety, compliance, productivity gains, or quality improvements without the authority and reproducible evidence needed for that claim.
 
-See [Tutorials](tutorials/README.md) for canonical workflow examples and [Comparisons](COMPARISONS.md) for positioning guidance.
+See [Tutorials](tutorials/README.md) for canonical workflow examples and [Comparisons](COMPARISONS.md) for positioning guidance. External projects that describe, compare or independently express Agile-V concepts are recorded separately in the [External Use Register](EXTERNAL_USE_REGISTER.md); inclusion there is not an endorsement or an independent validation claim.

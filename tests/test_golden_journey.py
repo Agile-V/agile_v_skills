@@ -42,7 +42,7 @@ def _load_fixture(relative_path: str) -> dict:
 
 def test_golden_journey_manifest_exists() -> None:
     manifest = _yaml(GOLDEN_MANIFEST)
-    assert len(manifest["stages"]) == 16
+    assert len(manifest["stages"]) == 18
 
 
 def test_negative_manifest_exists() -> None:
@@ -53,7 +53,7 @@ def test_negative_manifest_exists() -> None:
         assert scenario["test_ref"].startswith("tests/test_issue42_trust_closure.py::")
 
 
-@pytest.mark.parametrize("index", range(16))
+@pytest.mark.parametrize("index", range(18))
 def test_golden_journey_stage_fixture_validates(index: int) -> None:
     manifest = _yaml(GOLDEN_MANIFEST)
     stage = manifest["stages"][index]

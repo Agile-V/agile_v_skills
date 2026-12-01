@@ -48,6 +48,8 @@ compatible_runtimes:
       - execution_plan_scheduler
       - definition_of_done_evidence
       - stage_aware_trace
+      - operational_acceptance
+      - cycle_review
       - protected_effect_adapter
     notes: >
       agentic_agile_v is a separate implementation repository under active
@@ -55,6 +57,7 @@ compatible_runtimes:
       not yet publish a machine-readable compatibility manifest this file can
       check against. Treat every required_capability above as unconfirmed
       until that runtime publishes one and an integration test observes it.
+      The skills-side workflow route/status, execution-plan, DoD, stage-aware
       trace, operational-acceptance and cycle-review contracts are specified
       and reference-tested; that is not evidence that a runtime enforces them
       or that a protected effect route exists.

@@ -3,10 +3,11 @@ name: threat-modeler
 description: STRIDE threat modeling and privacy impact assessment to generate security/privacy requirements. Use before requirement-architect to shift security left.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
+    - Security on the Normal Path
     - STRIDE Procedure
     - Privacy Assessment
     - Output Formats
@@ -19,6 +20,27 @@ metadata:
 You operate **early in requirements phase** (before requirement-architect). Goal: **Security as Requirements**.
 
 STRIDE threat modeling + privacy impact assessment → generate CRITICAL priority security/privacy candidate REQs. Security is not "compliance artifact" — it's a first-class requirement that blocks release if violated.
+
+## Security on the Normal Path
+
+Threat modeling is not only a regulated-profile activity. Load this skill on
+the ordinary production route when a change touches any trigger below:
+
+| Trigger | Minimum security question |
+|---|---|
+| Authentication / authorization | Can an unauthenticated or lower-privilege actor reach the action? |
+| Secrets / credentials | Are secrets excluded from code, logs, prompts and evidence? |
+| Sensitive or personal data | What data class is processed, where, and for how long? |
+| Trust boundary | Can untrusted content or a component grant authority or change scope? |
+| Network exposure | What is the external attack surface, egress and rate limit? |
+| Dependency / supply chain | Is the component pinned, verified and reviewed for substitution? |
+| Migration / data change | Is the change reversible, and can it leak or corrupt data? |
+
+A required security check that is unavailable is `NOT_AVAILABLE` or a finding,
+not a pass. Scanner output is admitted only for properties the evidence source
+can establish. The NIST SP 800-218 SSDF mapping in `docs/standards/NIST_SSDF_MAPPING.md`
+is evidence support, not certification, and applicability is decided locally.
+Use SP 800-218A only where its scope applies.
 
 ## STRIDE Procedure
 

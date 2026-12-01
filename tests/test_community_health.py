@@ -52,6 +52,23 @@ def test_root_documentation_stays_focused() -> None:
     assert len((ROOT / "README.md").read_text(encoding="utf-8").splitlines()) <= 350
 
 
+def test_external_use_register_is_bounded() -> None:
+    path = ROOT / "docs/EXTERNAL_USE_REGISTER.md"
+    text = path.read_text(encoding="utf-8").casefold()
+    assert "b48825e86810fd64eebe100023fd35cc194e1468" in text
+    assert "not an endorsement" in text
+    assert "not a certification" in text
+    assert "external use register" in (ROOT / "docs/README.md").read_text(encoding="utf-8").casefold()
+
+
+def test_ssdf_mapping_is_primary_source_and_not_a_conformity_claim() -> None:
+    text = (ROOT / "docs/standards/NIST_SSDF_MAPPING.md").read_text(encoding="utf-8")
+    assert "https://csrc.nist.gov/pubs/sp/800/218/final" in text
+    assert "https://csrc.nist.gov/pubs/sp/800/218/a/final" in text
+    assert "Not a certification" in text or "not a certification" in text
+    assert "SP 800-218A" in text
+
+
 def test_readme_proof_counts_match_catalog_and_schemas():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     catalog = json.loads((ROOT / "catalog/skills.json").read_text())

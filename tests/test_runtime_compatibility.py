@@ -40,6 +40,8 @@ SCHEMA_KEY_MAP = {
     "workflow_status": "WORKFLOW_STATUS",
     "definition_of_done": "DEFINITION_OF_DONE",
     "definition_of_done_result": "DEFINITION_OF_DONE_RESULT",
+    "operational_acceptance": "OPERATIONAL_ACCEPTANCE",
+    "cycle_review": "CYCLE_REVIEW",
 }
 
 

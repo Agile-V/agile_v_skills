@@ -51,6 +51,21 @@ def template(name: str) -> dict:
     return yaml.safe_load((ROOT / "templates" / "agile-v" / name).read_text(encoding="utf-8"))
 
 
+def test_adoption_templates_are_semantically_consistent() -> None:
+    assert not [item for item in workflow.requirements_v2_findings(template("REQUIREMENTS.v2.example.yaml")) if item["severity"] == "error"]
+    assert workflow.execution_plan_findings(template("EXECUTION_PLAN.example.yaml")) == []
+    assert workflow.dod_policy_findings(template("DEFINITION_OF_DONE.python.yaml")) == []
+    assert workflow.dod_policy_findings(template("DEFINITION_OF_DONE.js.yaml")) == []
+    result = template("DEFINITION_OF_DONE_RESULT.example.yaml")
+    assert workflow.dod_result_findings(
+        template("DEFINITION_OF_DONE.python.yaml"), result,
+        current_subject_digest=result["subject_digest"],
+    ) == []
+    assert workflow.operational_acceptance_findings(template("OPERATIONAL_ACCEPTANCE.example.yaml")) == []
+    assert workflow.cycle_review_findings(template("CYCLE_REVIEW.example.yaml")) == []
+    assert workflow.workflow_status_findings(template("WORKFLOW_STATUS.example.json")) == []
+
+
 # ---------------------------------------------------------------------------
 # Requirements v2
 # ---------------------------------------------------------------------------
@@ -298,6 +313,123 @@ def test_manual_status_projection_cannot_claim_protected_effect() -> None:
     instance = fx("workflow_status.positive")
     instance["projection_source"] = "manual"
     assert "STATUS_MANUAL_ENFORCEMENT_OVERCLAIM" in codes(workflow.workflow_status_findings(instance))
+
+
+# ---------------------------------------------------------------------------
+# Operational acceptance and cycle review
+# ---------------------------------------------------------------------------
+
+def test_operational_acceptance_service_positive_fixture_passes() -> None:
+    assert workflow.operational_acceptance_findings(fx("operational_acceptance.positive")) == []
+
+
+def test_operational_acceptance_library_uses_publication_evidence() -> None:
+    library = {
+        "schema_version": "1.0",
+        "requirement_ref": "REQ-0012@1",
+        "artifact_kind": "library",
+        "owner_role": "package-owner",
+        "publication_integrity": "Sigstore attestation and SHA-256 for the published wheel",
+        "install_compatibility": "Install matrix across supported Python versions",
+        "deprecation_recovery": "Yank and re-publish the previous release; consumer notice",
+    }
+    assert workflow.operational_acceptance_findings(library) == []
+    library["signal"] = "download_success_ratio"
+    library["measurement_ref"] = "MET-9"
+    assert "OPERATIONAL_LIBRARY_CANARY" in codes(workflow.operational_acceptance_findings(library))
+
+
+def test_operational_acceptance_firmware_and_pcb_bind_exact_artifacts() -> None:
+    firmware = {
+        "schema_version": "1.0",
+        "requirement_ref": "REQ-0020@3",
+        "artifact_kind": "firmware",
+        "signal": "boot_success_ratio",
+        "measurement_ref": "MET-20",
+        "observed_behavior": "Boots to the application within 4 seconds on the target board",
+        "threshold": {"operator": "ge", "value": 0.99, "window": "1h"},
+        "observation_window": "72h",
+        "image_digest": "sha256:" + "a" * 64,
+        "board_revision": "PCB-REV-C",
+        "bootloader_revision": "BL-3",
+        "target_hardware": "sensor-node-rev-C",
+        "recovery_path": "Signed recovery image on the staging slot",
+        "bench_or_hil_ref": "HIL-2026-11",
+        "rollback_plan_ref": "RB-20",
+        "rollback_verification_ref": "RBV-20",
+        "owner_role": "firmware-owner",
+    }
+    assert workflow.operational_acceptance_findings(firmware) == []
+    firmware["image_digest"] = "sha256:abc"
+    assert "OPERATIONAL_IMAGE_DIGEST" in codes(workflow.operational_acceptance_findings(firmware))
+
+    pcb = {
+        "schema_version": "1.0",
+        "requirement_ref": "REQ-0030@1",
+        "artifact_kind": "pcb",
+        "owner_role": "hardware-owner",
+        "archive_digest": "sha256:" + "b" * 64,
+        "revision": "PCB-REV-C",
+        "bom_ref": "BOM-C",
+        "fabrication_scope": "Two prototype boards, no production order",
+        "fabrication_authorized": True,
+        "fabrication_authorization_ref": "APPROVAL-77",
+        "receiving_inspection": "Incoming visual and dimensional inspection",
+        "bring_up_plan": "Current-limited bring-up and rail measurement",
+        "containment_plan": "Quarantine suspect boards; no rework without disposition",
+    }
+    assert workflow.operational_acceptance_findings(pcb) == []
+    pcb["fabrication_authorized"] = False
+    assert "OPERATIONAL_PCB_AUTHORIZATION" in codes(workflow.operational_acceptance_findings(pcb))
+
+
+def test_operational_acceptance_labels_synthetic_readings() -> None:
+    instance = fx("operational_acceptance.positive")
+    instance["synthetic"] = True
+    assert "OPERATIONAL_SYNTHETIC_LABEL" in codes(workflow.operational_acceptance_findings(instance))
+    instance["synthetic_label"] = "Replayed staging traffic; not a production reading"
+    assert "OPERATIONAL_SYNTHETIC_LABEL" not in codes(workflow.operational_acceptance_findings(instance))
+
+
+def test_cycle_review_positive_fixture_passes() -> None:
+    assert workflow.cycle_review_findings(fx("cycle_review.positive")) == []
+
+
+def test_cycle_review_requires_an_improvement_or_a_rationale() -> None:
+    instance = fx("cycle_review.positive")
+    instance["improvements"] = []
+    assert "CYCLE_IMPROVEMENT_OR_RATIONALE" in codes(workflow.cycle_review_findings(instance))
+    instance["no_material_improvement"] = {"proposed": False, "rationale": "No recurrent failure in this window."}
+    assert "CYCLE_IMPROVEMENT_OR_RATIONALE" not in codes(workflow.cycle_review_findings(instance))
+
+
+def test_cycle_review_cannot_change_its_own_baseline_controls() -> None:
+    instance = fx("cycle_review.positive")
+    improvement = instance["improvements"][0]
+    improvement.update(
+        changes_controls=True,
+        governance_conversion_ref="GOVCONV-1",
+        independent_approval_ref="APPROVAL-9",
+        effective_for_future_baseline=False,
+    )
+    found = codes(workflow.cycle_review_findings(instance, current_baseline_ref="BASELINE-0042"))
+    assert "CYCLE_CONTROL_CHANGE_CURRENT" in found
+
+    improvement.pop("independent_approval_ref")
+    assert "CYCLE_CONTROL_CHANGE_APPROVAL" in codes(workflow.cycle_review_findings(instance, current_baseline_ref="BASELINE-0042"))
+
+    improvement.update(independent_approval_ref="APPROVAL-9", effective_for_future_baseline=True, effective_baseline_ref="BASELINE-0042")
+    assert "SAME_TASK_CONTROL_CHANGE" in codes(workflow.cycle_review_findings(instance, current_baseline_ref="BASELINE-0042"))
+
+
+def test_cycle_review_declares_missing_metric_data() -> None:
+    instance = fx("cycle_review.positive")
+    instance["metrics"][0]["value"] = None
+    assert "CYCLE_METRIC_MISSING" in codes(workflow.cycle_review_findings(instance))
+    instance["metrics"][0]["missing_data"] = True
+    assert "CYCLE_METRIC_REASON" in codes(workflow.cycle_review_findings(instance))
+    instance["metrics"][0]["missing_reason"] = "Collector unavailable"
+    assert "CYCLE_METRIC_REASON" not in codes(workflow.cycle_review_findings(instance))
 
 
 # ---------------------------------------------------------------------------

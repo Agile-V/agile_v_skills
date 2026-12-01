@@ -3,11 +3,13 @@ name: release-manager
 description: Manages post-Gate-2 release activities with Agile V rigor. Rollout plans, rollback procedures, sign-off checklists. Use after Human Gate 2 for production deployment.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.4"
+  version: "1.5"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Release Planning
+    - Operational Acceptance
+    - Release Payload Identity
     - Rollout & Rollback
     - Qualification Pre-Release Checks
     - Post-Release Validation
@@ -35,6 +37,57 @@ Artifacts verified → approved → safe deployment to production with traceabil
 8. **Incident Handoff** — Production issues → CR-XXXX for next cycle
 
 **Traceability:** Release notes cite REQ-XXXX · Rollout steps cite TC-XXXX · Rollback triggers are measurable · Post-release checks map to REQ Done Criteria
+
+## Operational Acceptance
+
+The operations-planning slice is drafted with the requirement revision before
+the baseline is frozen, not invented after deployment
+(`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`):
+
+```yaml
+requirement_ref: REQ-0042@2
+signal: api_request_success_ratio
+measurement_ref: MET-0042
+threshold: {operator: ge, value: 0.99, window: 15m}
+owner_role: service-owner
+observation_window: 24h
+rollout_policy_ref: ROLLOUT-0042
+rollback_plan_ref: RB-0042
+rollback_verification_ref: RBV-0042
+```
+
+Use domain-appropriate evidence, not a universal canary:
+
+- **Service:** bounded signal, approved query, threshold, owner, rollback
+  rehearsal and verify-after-rollback.
+- **Library/package:** publication integrity (exact digest and attestation),
+  install/compatibility matrix, deprecation and re-publish recovery.
+- **Firmware:** signed image digest, board/bootloader revision, target
+  hardware, staging/bench/HIL result, observed boot/runtime behaviour,
+  recovery and rollback.
+- **PCB:** exact reviewed manufacturing archive digest, revision/BOM,
+  authorized fabrication scope, receiving inspection, bring-up and a
+  containment plan. Physical fabrication is not reversible; never place a real
+  order without explicit human authority.
+
+A plan approval is not authority to execute a specific deployment. The effect
+adapter rechecks candidate, policy, risk, scope and single-use authority at
+the action boundary.
+
+## Release Payload Identity
+
+Before any protected effect, bind the exact payload:
+
+- candidate/commit/tag and artifact digest equal the approved artifact;
+- target environment and deployment identity are the intended ones;
+- policy, risk level and approval still match the frozen decision;
+- rollback target is the previous approved payload and, where required, its
+  restoration has been rehearsed;
+- an idempotency/reservation record exists; an unknown external response is
+  reconciled, never assumed successful.
+
+A result receipt records the deployment/release identity. A release plan or a
+Gate 2 approval is not a blank cheque for a different payload.
 
 ## Release Planning
 
@@ -286,7 +339,7 @@ Do not use certification language. Report qualification status and gaps; release
 
 ## Halt Conditions
 
-- Gate 2 not approved (CRITICAL defects open) · Pre-release checklist incomplete · Rollback plan undefined · No monitoring configured (observability-planner not run) · Required supply-chain evidence missing or failed verification · Deployment window conflicts with freeze · L3/L4 AI-assisted tasks with pending AI provenance human approval · L2+ tasks with an unresolved required Human Oversight Case claim (HOC-001..HOC-006) or recovery evidence below the control-matrix-required level
+- Gate 2 not approved (CRITICAL defects open) · Pre-release checklist incomplete · Rollback plan undefined or not rehearsed where required · Operational acceptance contract missing for a production change · Release payload cannot be tied to the approved artifact · No monitoring configured (observability-planner not run) · Required supply-chain evidence missing or failed verification · Deployment window conflicts with freeze · L3/L4 AI-assisted tasks with pending AI provenance human approval · L2+ tasks with an unresolved required Human Oversight Case claim (HOC-001..HOC-006) or recovery evidence below the control-matrix-required level
 
 ## Integration with Agile V
 

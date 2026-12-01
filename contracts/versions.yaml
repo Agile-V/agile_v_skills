@@ -26,6 +26,8 @@ contracts:
   workflow_route_and_status: "1.0"
   execution_plan_contract: "1.0"
   definition_of_done_contract: "1.0"
+  operational_acceptance_contract: "1.0"
+  cycle_review_contract: "1.0"
   review_lenses_and_bounded_loops: "1.0"
   workflow_profiles: "1.0"
 
@@ -52,3 +54,5 @@ contracts:
   workflow_status: "1.0"
   definition_of_done: "1.0"
   definition_of_done_result: "1.0"
+  operational_acceptance: "1.0"
+  cycle_review: "1.0"

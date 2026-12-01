@@ -111,7 +111,7 @@
     {
       "name": "agile-v-compliance",
       "path": "agile-v-compliance/SKILL.md",
-      "version": "1.7",
+      "version": "1.8",
       "status": "released",
       "category": "compliance",
       "routing": {
@@ -249,7 +249,7 @@
     {
       "name": "agile-v-lifecycle",
       "path": "agile-v-lifecycle/SKILL.md",
-      "version": "1.5",
+      "version": "1.6",
       "status": "released",
       "category": "orchestration",
       "routing": {
@@ -295,7 +295,7 @@
     {
       "name": "agile-v-product-owner",
       "path": "agile-v-product-owner/SKILL.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "released",
       "category": "product",
       "routing": {
@@ -855,7 +855,7 @@
     {
       "name": "observability-planner",
       "path": "observability-planner/SKILL.md",
-      "version": "1.2",
+      "version": "1.3",
       "status": "released",
       "category": "operations",
       "routing": {
@@ -945,7 +945,7 @@
     {
       "name": "release-manager",
       "path": "release-manager/SKILL.md",
-      "version": "1.4",
+      "version": "1.5",
       "status": "released",
       "category": "operations",
       "routing": {
@@ -1075,7 +1075,7 @@
     {
       "name": "threat-modeler",
       "path": "threat-modeler/SKILL.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "released",
       "category": "security",
       "routing": {

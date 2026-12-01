@@ -1,13 +1,15 @@
 # Golden Journey (executable fixture map)
 
-> **Scope note.** This is a fixture *map*, not a new set of artifacts: every stage below points to an existing, schema-validated fixture already exercised by the test suite (`tests/test_schemas.py`, `tests/test_evidence_bundle_v2.py`, `tests/test_gate_receipt_and_approval_v2.py`, `tests/test_risk_assessment_v2.py`, `tests/test_exception_and_waiver.py`, `tests/test_governance_conversion.py`). `tests/test_golden_journey.py` re-validates each referenced file against its schema directly from this directory's manifest, so the map cannot silently go stale. Fixture IDs are illustrative per-record examples, not a single globally unified task; see the "ID consistency" note at the end.
+> **Scope note.** This is a fixture *map*, not a new set of artifacts: every stage below points to an existing, schema-validated fixture already exercised by the test suite (`tests/test_schemas.py`, `tests/test_evidence_bundle_v2.py`, `tests/test_gate_receipt_and_approval_v2.py`, `tests/test_risk_assessment_v2.py`, `tests/test_exception_and_waiver.py`, `tests/test_governance_conversion.py`, `tests/test_workflow_contracts.py`, `tests/test_workflow_bench.py`). `tests/test_golden_journey.py` re-validates each referenced file against its schema directly from this directory's manifest, so the map cannot silently go stale. Fixture IDs are illustrative per-record examples, not a single globally unified task; see the "ID consistency" note at the end.
 
 ## Stages
 
 | Stage | Artifact | Fixture |
 |---|---|---|
 | Ambiguous prompt persisted as draft requirement | `REQUIREMENTS` (`REQ-1`, `status: approved`) | `tests/fixtures/schemas/positive.json` (`REQUIREMENTS`) |
+| Scoped requirements envelope v2 (objective, in-scope, non-goals, negative acceptance) | `REQUIREMENTS` v2 | `tests/fixtures/schemas/requirements_v2.positive.json` |
 | Typed trace graph (goal -> requirement -> artifact -> test -> verification) | `TRACE_GRAPH` | `tests/fixtures/schemas/positive.json` (`TRACE_GRAPH`) |
+| Execution plan (typed task DAG, write scope, expected evidence) | `EXECUTION_PLAN` | `tests/fixtures/schemas/execution_plan.positive.json` |
 | Gate 1 human approval of the baselined requirement | `APPROVAL` (v1) | `tests/fixtures/schemas/positive.json` (`APPROVAL`) |
 | Frozen baseline + risk classification with dimension-based rationale | `RISK_ASSESSMENT` | `tests/fixtures/schemas/risk_assessment.positive.json` |
 | Build artifact + independent test design (see `TRACE_GRAPH` `ART-1`/`TC-1`) | — | `tests/fixtures/schemas/positive.json` (`TRACE_GRAPH`) |
@@ -15,7 +17,12 @@
 | Independent verification record | `VERIFICATION_RESULT` | `tests/fixtures/schemas/positive.json` (`VERIFICATION_RESULT`) |
 | Human Gate 2 approval, scoped and expiring | `APPROVAL` v2 | `tests/fixtures/schemas/approval_v2.positive.json` |
 | Gate decision basis (accepted) | `GATE_RECEIPT` | `tests/fixtures/schemas/gate_receipt.positive.json` |
-| Release / accepted state | — | Gate Receipt `decision.status: PASS` above is the accepted outcome; see `docs/agile-v-runtime/13_...` N/A here — release itself is out of this repository's scope (no release-execution schema; `release-manager` skill documents the process). |
+| Read-only workflow status projection with blockers and next actions | `WORKFLOW_STATUS` | `tests/fixtures/schemas/workflow_status.positive.json` |
+| Executable Definition of Done policy | `DEFINITION_OF_DONE` | `tests/fixtures/schemas/definition_of_done.positive.json` |
+| Recorded command evidence (executed tests, subject digest, applied threshold) | `DEFINITION_OF_DONE_RESULT` | `tests/fixtures/schemas/definition_of_done_result.positive.json` |
+| Operational acceptance (signal, threshold, owner, rollback, observation) | `OPERATIONAL_ACCEPTANCE` | `tests/fixtures/schemas/operational_acceptance.positive.json` |
+| Cycle review (Evolve: delivery facts, improvement, same-task guard) | `CYCLE_REVIEW` | `tests/fixtures/schemas/cycle_review.positive.json` |
+| Release / accepted state | — | Gate Receipt `decision.status: PASS` above is the accepted outcome; release execution is out of this repository's scope (no release-execution schema; `release-manager` documents the process). |
 | Change request after release (a later change) | `GOVERNANCE_CONVERSION` (illustrates a control-level change; a REQ-level change request uses the `CHANGE_LOG.md` format in `agile-v-lifecycle`, which is a Markdown record, not a JSON schema) | `tests/fixtures/schemas/governance_conversion.positive.json` |
 | Targeted revalidation after the change | `REVALIDATION_ASSESSMENT` | `tests/fixtures/schemas/revalidation_assessment.positive.json` |
 | An exception used along the way (illustrative, not part of the PASS path above) | `EXCEPTION_DECISION` | `tests/fixtures/schemas/exception_decision.positive.json` |

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "requirement_ref": "REQ-0042@2",
+  "artifact_kind": "software_service",
+  "signal": "api_request_success_ratio",
+  "measurement_ref": "MET-0042",
+  "threshold": {
+    "operator": "ge",
+    "value": 0.99,
+    "window": "15m"
+  },
+  "owner_role": "service-owner",
+  "observation_window": "24h",
+  "rollout_policy_ref": "ROLLOUT-0042",
+  "rollback_plan_ref": "RB-0042",
+  "rollback_verification_ref": "RBV-0042",
+  "synthetic": false
+}

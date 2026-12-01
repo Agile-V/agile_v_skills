@@ -83,3 +83,29 @@ is updated only by a reviewed PR carrying a `verified` record.
 AgileV-Bench v0.1 (`benchmarks/agilev-bench/`) extends the corpus available to
 runtimes; runtimes may publish scored results with `tools/run_agilev_bench.py --score`.
 No runtime result is published for v0.1.
+
+## Skills-side workflow contracts (2026-12-01)
+
+The skills repository now publishes a normal-delivery route and status
+projection, execution-plan and Definition-of-Done contracts, stage-aware trace
+checks, operational acceptance and cycle-review records, and an extension
+manifest. They are implemented as reference semantics and deterministic
+checkers (`contracts/workflow.py`, `tools/check_*.py`) and covered by the
+repository test suite.
+
+**This is specification and reference-conformance evidence only.** No runtime
+is verified to enforce these contracts, no protected effect route is attached,
+and the compatibility declaration remains `unverified` with
+`minimum_version: null`. Installing a skill package is not evidence of runtime
+enforcement. The compatibility record must name the exact supported subset;
+do not replace it with a blanket "supported" claim.
+
+| Capability | Skills-side evidence | Runtime verification |
+|---|---|---|
+| Workflow status projection | `WORKFLOW_STATUS` schema, `contracts/workflow.py`, CLI/fixtures | **NOT EXECUTED** |
+| Execution plan scheduler | `EXECUTION_PLAN` schema, conflict/frontier checks | **NOT EXECUTED** |
+| Definition of Done evidence | policy/result schemas, false-green checks | **NOT EXECUTED** |
+| Stage-aware trace | `TRACE_GRAPH` stage checks | **NOT EXECUTED** |
+| Operational acceptance | `OPERATIONAL_ACCEPTANCE` schema and domain checks | **NOT EXECUTED** |
+| Cycle review | `CYCLE_REVIEW` schema and same-task guard | **NOT EXECUTED** |
+| Protected effect route | No adapter in this repository | **NOT AVAILABLE** |
