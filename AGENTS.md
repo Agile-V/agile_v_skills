@@ -69,6 +69,7 @@ build agents under `domains/`.
 ├── contracts/              # versions.yaml registry, runtime compatibility, reference semantics
 ├── profiles/               # Evidence-source/property, context-source and workflow profiles (policy-side)
 ├── benchmarks/agilev-bench/ # Adversarial assurance benchmark corpus
+├── extensions/             # Declarative, digest-pinned extension manifests and examples
 ├── packaging/agent-plugins/ # Agent Plugins 1.0 distribution profiles (packages are generated)
 ├── release/                # Assurance release manifest schema and committed digests
 ├── tools/                  # Deterministic generators/checkers
@@ -86,6 +87,7 @@ There is no application build or dependency installation. This repository contai
 - **Validation:** run `python -m pytest tests -q` when Python and the dependencies in `requirements-test.txt` are available; otherwise review frontmatter, JSON schemas, fixtures, links, and content manually.
 - **No linter configured** — no `.eslintrc`, `.prettierrc`, or `.editorconfig`.
 - **Generated files (run after changing their inputs; CI runs `--check`):** `python tools/build_evidence_adapter_catalog.py` (profiles → `catalog/evidence-adapters.json`), `python tools/build_agilev_bench.py` (benchmark corpus), `python tools/build_release_manifest.py` (`release/assurance-digests.json`). `python tools/build_agent_plugins.py --check` validates distribution profiles.
+- **Workflow checkers:** `python tools/check_requirements.py`, `tools/check_execution_plan.py`, `tools/check_definition_of_done.py`, `tools/check_trace.py`, `tools/check_workflow_records.py`, `tools/check_workflow_profiles.py` and `tools/check_extensions.py` are deterministic contract checkers, not runtime enforcement.
 
 ### Versioning (CI/CD)
 

@@ -15,13 +15,13 @@ Copy runtime starters from the repository source directory [`templates/agile-v/`
 | `EVAL_RESULTS.md`       | 1     | Eval runs and thresholds; Human Gate 2 input                 |
 | `CHECKPOINTS.md`        | 2     | Durable HITL: pending/resumed/expired interrupts             |
 | `CONTROL_MATRIX.yaml`   | 2     | Operating control map: data class, tools, model/vendor, logs, rights, Human Gates, tests, costs, rollback, owners, bounded repair loops |
-| `WORKFLOW_STATUS.json`  | 2     | Read-only stage/status/blocker projection with one to three next actions |
 | `REQUIREMENTS.yaml`     | 2     | Scoped requirements envelope v2: objective, in-scope, non-goals, acceptance, negative acceptance |
 | `EXECUTION_PLAN.yaml`   | 2     | Typed task DAG with dependency order, write scope, resources, expected evidence and budgets |
 | `DEFINITION_OF_DONE.yaml` | 2   | Executable completion policy (argv commands, selectors, thresholds, risk applicability) |
 | `DEFINITION_OF_DONE_RESULT.yaml` | 2 | Recorded command evidence with subject digests, test counts, measurements and locator |
 | `OPERATIONAL_ACCEPTANCE.yaml` | 2 | Signal, threshold, owner, observation window, rollout/rollback and domain recovery evidence |
 | `CYCLE_REVIEW.yaml`     | 2     | Evolve review: delivery facts, metrics, improvements, owners, effectiveness and same-task guard |
+| `WORKFLOW_STATUS.json`  | 2     | Read-only stage/status/blocker projection with one to three next actions |
 | `AGENT_TOOL_RECORD.yaml` | 3 | Per-tool/MCP identity, schema, auth, scope, side-effect, and execution evidence; source: [`templates/AGENT_TOOL_RECORD.yaml`](../../templates/AGENT_TOOL_RECORD.yaml) |
 | `AGENT_DELEGATION_RECORD.yaml` | 3 | Authenticated A2A handoff, delegation scope, correlation, expiry, and acceptance evidence; source: [`templates/AGENT_DELEGATION_RECORD.yaml`](../../templates/AGENT_DELEGATION_RECORD.yaml) |
 | `BUILD_MANIFEST.md` | 1 | Build artifact lineage to a specific baselined requirement revision |
@@ -245,6 +245,28 @@ From this contract version forward: any **new** `L2`+ gate decision MUST be reco
 | [`RUNTIME_COMPATIBILITY`](../../schemas/RUNTIME_COMPATIBILITY.schema.json) | Validates `contracts/AGILE_V_RUNTIME_COMPATIBILITY.yaml`; `verified` requires an immutable release identity and a clean, skip-free result | [conformance/RUNTIME_STATUS.md](../../conformance/RUNTIME_STATUS.md) |
 
 Additional aggregate evaluators: `evaluate_evidence_bundle_against_registry`, `evaluate_delegation`, `evaluate_context_influence`, `evaluate_revalidation_reuse`, `evaluate_ai_run_manifest`.
+
+### 7.11 Workflow route, plan, DoD and Evolve records
+
+These schemas make the normal delivery path mechanically checkable. They do
+not grant authority, execute commands or replace the aggregate admission
+evaluators.
+
+| Schema | Purpose | Contract |
+|---|---|---|
+| [`REQUIREMENTS.v2`](../../schemas/REQUIREMENTS.v2.schema.json) | Scoped requirements envelope with objective, in-scope work, non-goals and negative acceptance; v1 remains readable | [19](19_WORKFLOW_ROUTE_AND_STATUS.md), [20](20_EXECUTION_PLAN_DOD_AND_TRACE.md) |
+| [`EXECUTION_PLAN`](../../schemas/EXECUTION_PLAN.schema.json) | Typed task DAG with dependency order, write scope, resources, expected evidence and budgets | [20](20_EXECUTION_PLAN_DOD_AND_TRACE.md) |
+| [`DEFINITION_OF_DONE`](../../schemas/DEFINITION_OF_DONE.schema.json) / [`DEFINITION_OF_DONE_RESULT`](../../schemas/DEFINITION_OF_DONE_RESULT.schema.json) | Executable completion policy and recorded command evidence; zero-test/false-green/stale-subject checks | [20](20_EXECUTION_PLAN_DOD_AND_TRACE.md) |
+| [`WORKFLOW_STATUS`](../../schemas/WORKFLOW_STATUS.schema.json) | Read-only stage/status/blocker projection; `authority_granted` is always false | [19](19_WORKFLOW_ROUTE_AND_STATUS.md) |
+| [`OPERATIONAL_ACCEPTANCE`](../../schemas/OPERATIONAL_ACCEPTANCE.schema.json) | Signal, threshold, owner, observation window and domain-specific recovery evidence | [22](22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md) |
+| [`CYCLE_REVIEW`](../../schemas/CYCLE_REVIEW.schema.json) | Evolve record with delivery facts, metrics, improvements, owners and same-task guard | [22](22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md) |
+| [`extensions/manifest`](../../extensions/manifest.schema.json) | Declarative extension identity, digest, capabilities, activation and no-permission-increase rule | [18](18_CAPABILITY_COMPOSITION.md) |
+
+Reference semantics: `contracts/workflow.py`. Checkers:
+`tools/check_requirements.py`, `tools/check_execution_plan.py`,
+`tools/check_definition_of_done.py`, `tools/check_trace.py`,
+`tools/check_workflow_records.py`, `tools/check_extensions.py` and
+`tools/check_workflow_profiles.py`.
 
 ---
 

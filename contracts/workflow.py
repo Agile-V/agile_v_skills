@@ -1271,3 +1271,211 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
     return findings
 
 
+# ---------------------------------------------------------------------------
+# Extension manifests (extensions/manifest.schema.json)
+# ---------------------------------------------------------------------------
+
+EXTENSION_KINDS = {"evidence_profile", "review_lens", "dod_check", "domain_profile", "template", "router_metadata"}
+
+
+def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file_exists=None, file_digest=None) -> list[dict]:
+    """Validate an extension without importing or executing it.
+
+    ``file_exists`` and ``file_digest`` are injected callables so this module
+    stays free of filesystem policy; ``tools/check_extensions.py`` supplies
+    path-confined implementations.
+    """
+    findings: list[dict] = []
+    if manifest.get("schema_version") != "1.0":
+        findings.append(finding("EXT_SCHEMA_VERSION", "extension schema_version must be '1.0'", path="schema_version"))
+    ext = manifest.get("extension", manifest)
+    if not isinstance(ext, dict):
+        return findings + [finding("EXT_TYPE", "extension must be an object", path="extension")]
+    for field in ("id", "version", "kind", "interface_range", "entry_path", "owner"):
+        if not _non_empty_string(ext.get(field)):
+            findings.append(finding("EXT_FIELD_MISSING", f"{field} is required", path=f"extension.{field}"))
+    activation = ext.get("activation")
+    if not isinstance(activation, dict) or not _non_empty_string(activation.get("condition")):
+        findings.append(finding("EXT_ACTIVATION_MISSING", "activation.condition is required", path="extension.activation.condition"))
+    elif not _non_empty_string(activation.get("trusted_config_ref")):
+        findings.append(finding(
+            "EXT_ACTIVATION_TRUST",
+            "activation must name trusted configuration outside candidate write authority",
+            path="extension.activation.trusted_config_ref",
+        ))
+    if ext.get("kind") not in EXTENSION_KINDS:
+        findings.append(finding("EXT_KIND_INVALID", f"unknown extension kind {ext.get('kind')!r}", path="extension.kind"))
+    entry = ext.get("entry_path")
+    if isinstance(entry, str):
+        normalized = posixpath.normpath(entry)
+        if normalized.startswith("../") or normalized.startswith("/") or "\\" in entry or normalized in {".", ".."}:
+            findings.append(finding("EXT_PATH_ESCAPE", "entry_path must stay inside the extension directory", path="extension.entry_path"))
+        elif file_exists is not None and not file_exists(normalized):
+            findings.append(finding("EXT_ENTRY_MISSING", f"entry_path {entry!r} does not exist", path="extension.entry_path"))
+        else:
+            declared = ext.get("digest")
+            if not _is_digest(declared):
+                findings.append(finding("EXT_DIGEST_INVALID", "digest must be a full sha256 digest", path="extension.digest"))
+            elif file_digest is not None and file_digest(normalized) != declared:
+                findings.append(finding("EXT_DIGEST_MISMATCH", "declared digest does not match the entry file", path="extension.digest"))
+    provides = ext.get("provides", [])
+    requires = ext.get("requires", [])
+    for field, values in (("provides", provides), ("requires", requires)):
+        if not isinstance(values, list):
+            findings.append(finding("EXT_CAPABILITY_TYPE", f"{field} must be an array", path=f"extension.{field}"))
+            continue
+        for capability in values:
+            if not isinstance(capability, str) or not re.fullmatch(r"org\.agile-v(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+", capability):
+                findings.append(finding("EXT_CAPABILITY_INVALID", f"invalid capability {capability!r}", path=f"extension.{field}"))
+    if isinstance(requires, list):
+        provided = {
+            capability
+            for entry in skills.values()
+            for capability in entry.get("capabilities", {}).get("provides", [])
+        }
+        for capability in requires:
+            if isinstance(capability, str) and capability not in provided:
+                findings.append(finding(
+                    "EXT_REQUIRES_UNKNOWN",
+                    f"required capability {capability!r} is not provided by any catalog skill",
+                    severity="warning",
+                    path="extension.requires",
+                ))
+    if ext.get("grants_permissions") is True:
+        findings.append(finding("EXT_PERMISSION_INCREASE", "an extension may not grant permissions", path="extension.grants_permissions"))
+    if ext.get("weaken_core_controls") is True:
+        findings.append(finding("EXT_WEAKENS_CONTROLS", "an extension may not weaken mandatory controls", path="extension.weaken_core_controls"))
+    if ext.get("executes_on_load") is True:
+        findings.append(finding("EXT_AUTO_EXECUTION", "an extension may not execute code on load", path="extension.executes_on_load"))
+    supported = ext.get("supported_risk_levels", [])
+    if not isinstance(supported, list) or not supported or any(level not in RISK_ORDER for level in supported):
+        findings.append(finding("EXT_RISK_INVALID", "supported_risk_levels must be a non-empty subset of L0-L4", path="extension.supported_risk_levels"))
+    domains = ext.get("supported_domains")
+    if domains is not None:
+        allowed_domains = {"generic", "software", "firmware", "pcb"}
+        if not isinstance(domains, list) or any(item not in allowed_domains for item in domains):
+            findings.append(finding("EXT_DOMAIN_INVALID", "supported_domains must be a subset of generic/software/firmware/pcb", path="extension.supported_domains"))
+    tests = ext.get("tests", [])
+    if not isinstance(tests, list) or not tests:
+        findings.append(finding("EXT_TESTS_MISSING", "extensions require test references", path="extension.tests"))
+    draft_dependencies = ext.get("draft_dependencies", [])
+    if not isinstance(draft_dependencies, list):
+        findings.append(finding("EXT_DRAFT_DEPENDENCY_TYPE", "draft_dependencies must be an array", path="extension.draft_dependencies"))
+    else:
+        for dependency in draft_dependencies:
+            if not isinstance(dependency, str):
+                findings.append(finding("EXT_DRAFT_DEPENDENCY_TYPE", "draft_dependencies entries must be strings", path="extension.draft_dependencies"))
+            elif dependency in skills:
+                findings.append(finding(
+                    "EXT_DRAFT_DEPENDENCY",
+                    f"extension declares a draft skill dependency {dependency!r}; stable use requires an approved preview decision",
+                    severity="warning",
+                    path="extension.draft_dependencies",
+                ))
+            else:
+                findings.append(finding(
+                    "EXT_DRAFT_DEPENDENCY_UNKNOWN",
+                    f"extension declares an unknown draft dependency {dependency!r}",
+                    path="extension.draft_dependencies",
+                ))
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# Deterministic routing metadata (catalog/skills.json + routing corpus)
+# ---------------------------------------------------------------------------
+
+def routing_metadata_findings(skills: dict[str, dict], cases: list[dict]) -> list[dict]:
+    findings: list[dict] = []
+    for case in cases:
+        if not isinstance(case, dict):
+            findings.append(finding("ROUTE_CASE_TYPE", "routing case must be an object"))
+            continue
+        case_id = case.get("id")
+        expected = case.get("expected_skill")
+        kind = case.get("kind")
+        if not _non_empty_string(case_id):
+            findings.append(finding("ROUTE_CASE_ID", "routing case requires an id"))
+        if kind not in {"positive", "hard_negative", "ambiguous", "compound", "out_of_scope"}:
+            findings.append(finding("ROUTE_CASE_KIND", f"{case_id}: invalid kind {kind!r}"))
+        if expected not in skills:
+            findings.append(finding("ROUTE_CASE_SKILL", f"{case_id}: unknown expected skill {expected!r}"))
+        alternatives = case.get("acceptable_alternatives", [])
+        if not isinstance(alternatives, list):
+            findings.append(finding("ROUTE_CASE_ALTERNATIVES", f"{case_id}: acceptable_alternatives must be an array"))
+        else:
+            for alternative in alternatives:
+                if alternative not in skills:
+                    findings.append(finding("ROUTE_CASE_ALTERNATIVE", f"{case_id}: unknown alternative {alternative!r}"))
+        route = skills.get(expected, {}).get("routing", {})
+        if kind == "positive" and route.get("negative_triggers"):
+            prompt = (case.get("prompt") or "").casefold()
+            for trigger in route["negative_triggers"]:
+                if isinstance(trigger, str) and trigger.casefold() in prompt:
+                    findings.append(finding(
+                        "ROUTE_NEGATIVE_TRIGGER_IN_POSITIVE",
+                        f"{case_id}: positive prompt contains {trigger!r} from its own negative triggers",
+                        severity="warning",
+                        case=case_id,
+                    ))
+        handoff = route.get("handoff")
+        if handoff and handoff not in skills:
+            findings.append(finding("ROUTE_HANDOFF_UNKNOWN", f"{case_id}: handoff target {handoff!r} is not a skill"))
+    return findings
+
+
+def _phrase_matches(text: str, phrase: str) -> list[re.Match]:
+    pattern = r"(?<![a-z0-9])" + re.escape(phrase.casefold()) + r"(?![a-z0-9])"
+    return list(re.finditer(pattern, text))
+
+
+def _is_negated(text: str, match: re.Match) -> bool:
+    prefix = text[max(0, match.start() - 24):match.start()]
+    return bool(re.search(r"\b(?:do not|don't|dont|not|never|no)(?:\s+\w+){0,3}\s*$", prefix))
+
+
+def route_prompt(prompt: str, skills: dict[str, dict]) -> dict:
+    """Deterministic keyword router for routing-metadata regression tests.
+
+    This is deliberately small and transparent. It is not a model and its
+    result is not a live host routing evaluation; it exists so that routing
+    metadata and the fixture corpus cannot drift apart silently. Positive
+    triggers are word-boundary matched and a negated mention ("do not design
+    the tests") does not count as a request.
+    """
+    text = (prompt or "").casefold()
+    scores: dict[str, int] = {}
+    first_position: dict[str, int] = {}
+    for name, entry in skills.items():
+        routing = entry.get("routing", {})
+        score = 0
+        for trigger in routing.get("triggers", []):
+            if not isinstance(trigger, str):
+                continue
+            for match in _phrase_matches(text, trigger):
+                if _is_negated(text, match):
+                    continue
+                score += 2
+                first_position.setdefault(name, match.start())
+        for negative in routing.get("negative_triggers", []):
+            if not isinstance(negative, str):
+                continue
+            for match in _phrase_matches(text, negative):
+                score -= 3
+                first_position.setdefault(name, match.start())
+        if _phrase_matches(text, name):
+            score += 1
+        if score:
+            scores[name] = score
+    if not scores:
+        return {"skill": None, "score": 0, "candidates": []}
+    best = sorted(
+        scores.items(),
+        key=lambda item: (
+            -item[1],
+            first_position.get(item[0], 10**9),
+            skills[item[0]].get("routing", {}).get("priority", 0) * -1,
+            item[0],
+        ),
+    )
+    return {"skill": best[0][0], "score": best[0][1], "candidates": [name for name, _ in best[:3]]}

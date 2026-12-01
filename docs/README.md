@@ -11,6 +11,7 @@
 | [Installation Profiles](INSTALL_PROFILES.md) | Install `core-minimal`, `verified-build`, `existing-repo`, `production-delivery`, `regulated`, or `business-preview` |
 | [Golden Journey](GOLDEN_JOURNEY.md) | Canonical risk-to-release lifecycle and evidence flow |
 | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) | Complete current skill catalog and intent routing |
+| [Routing Evaluation](ROUTING_EVALUATION.md) | Routing metadata corpus and what a live evaluation would require |
 | [Performance Measurement](../PERFORMANCE.md) | Reproducible size, token, runtime, and outcome methodology |
 | [Practical Tutorials](tutorials/README.md) | Authentication, independent verification, AI manifests, and regulated adoption |
 | [Approach Comparisons](COMPARISONS.md) | When to use or combine Agile V with adjacent approaches |
