@@ -1,15 +1,15 @@
 {
   "agent_plugin_profiles_digest": "sha256:140bee91e7366cd5ba26f5a93f9348d6a4a012a22a5a890ec24e1bb92dccc1ce",
   "benchmark_corpus_digest": "sha256:9c8a2dfbe886615eda36d220855ebbba3ac0f6040e2117f6062a6a1371906b99",
-  "catalog_content_digest": "sha256:52fcf5a2b99fd277619b16a3d4ca58c59d6af2e6cde2973a3c92a161383676cc",
+  "catalog_content_digest": "sha256:959af957ce4afb9176a956aed5482c946f0e5a40221cbfb222cc169d895f2b9e",
   "catalog_ref": "catalog/skills.json",
-  "conformance_corpus_digest": "sha256:7bd54264615686bbb61dcbcb20b81a74da2bc5440a8b2593666a6876bef06977",
-  "contract_versions_digest": "sha256:16d28ecbca226b8b5b1053135bd114fcbbe3d4812a8098ca8899d11b9e827f23",
+  "conformance_corpus_digest": "sha256:3eb8efd30dc40b33f1e2db909fb002fd1e90246abb35f0186e252f07a4e9249b",
+  "contract_versions_digest": "sha256:8f624bf6c96ab84836755db2e9c1e9882fec52006ead6bedf67b6dcd40c4c750",
   "contract_versions_ref": "contracts/versions.yaml",
   "evidence_adapter_catalog_digest": "sha256:06ea94433a41029ba4b71e58591964d4e526d1cfd2eee50ee3d932d68f34c6ed",
   "generator_version": "1.0",
   "profiles_digest": "sha256:7775eb9725df6efd0f383dcce84db162901d8cdb83c1892089404aebd54c7ea0",
-  "reference_semantics_digest": "sha256:31b8a9b3d51dfd7563726deab3885cc637c73abc34bb21056bee7782323f63b6",
+  "reference_semantics_digest": "sha256:ad5953f7196459c09b7f494db042147491ee2a68717069df6bbf909b63def0f1",
   "repository": "Agile-V/agile_v_skills",
   "runtime_conformance_claim": "none",
   "schemas": [
@@ -25,6 +25,7 @@
     "schemas/CHECKPOINT.schema.json",
     "schemas/CONTEXT_SOURCE_PROFILE.schema.json",
     "schemas/CONTROL_MATRIX.schema.json",
+    "schemas/CYCLE_REVIEW.schema.json",
     "schemas/DEFINITION_OF_DONE.schema.json",
     "schemas/DEFINITION_OF_DONE_RESULT.schema.json",
     "schemas/EVAL_RESULTS.schema.json",
@@ -36,6 +37,7 @@
     "schemas/EXECUTION_PLAN.schema.json",
     "schemas/GATE_RECEIPT.schema.json",
     "schemas/GOVERNANCE_CONVERSION.schema.json",
+    "schemas/OPERATIONAL_ACCEPTANCE.schema.json",
     "schemas/POLICY.schema.json",
     "schemas/QUALIFICATION_DEVIATION.schema.json",
     "schemas/QUALIFICATION_EXECUTION.schema.json",
@@ -59,5 +61,5 @@
     "schemas/VERIFICATION_SUMMARY.schema.json",
     "schemas/WORKFLOW_STATUS.schema.json"
   ],
-  "schemas_digest": "sha256:13ddf8b676c8c2c4f076e7cac4824fb139271784d8b6b13f58a5181de8052d09"
+  "schemas_digest": "sha256:e2474991ee6e1be0a6fad861f55c62edc1a7e67233d129551067844850b6e5fc"
 }

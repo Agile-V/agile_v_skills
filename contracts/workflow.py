@@ -981,6 +981,177 @@ def workflow_status_findings(instance: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Operational acceptance (schemas/OPERATIONAL_ACCEPTANCE.schema.json)
+# ---------------------------------------------------------------------------
+
+def _required_strings(instance: dict, fields: Iterable[str], prefix: str = "") -> list[dict]:
+    findings: list[dict] = []
+    for field in fields:
+        value = instance.get(field)
+        if not _non_empty_string(value):
+            findings.append(finding("OPERATIONAL_FIELD_MISSING", f"{prefix}{field} is required", path=f"{prefix}{field}"))
+    return findings
+
+
+def _operational_threshold_findings(instance: dict) -> list[dict]:
+    findings: list[dict] = []
+    threshold = instance.get("threshold")
+    if not isinstance(threshold, dict):
+        return [finding("OPERATIONAL_THRESHOLD_MISSING", "threshold object is required", path="threshold")]
+    if threshold.get("operator") not in DOD_OPERATORS:
+        findings.append(finding("OPERATIONAL_THRESHOLD_OPERATOR", "threshold.operator must be ge/gt/le/lt/eq/neq", path="threshold.operator"))
+    if not isinstance(threshold.get("value"), (int, float)) or isinstance(threshold.get("value"), bool):
+        findings.append(finding("OPERATIONAL_THRESHOLD_VALUE", "threshold.value must be numeric", path="threshold.value"))
+    if not isinstance(threshold.get("window"), str) or not DURATION_RE.fullmatch(threshold.get("window", "")):
+        findings.append(finding("OPERATIONAL_THRESHOLD_WINDOW", "threshold.window must be a duration such as 15m or 24h", path="threshold.window"))
+    return findings
+
+
+def operational_acceptance_findings(instance: dict) -> list[dict]:
+    findings: list[dict] = []
+    if instance.get("schema_version") != "1.0":
+        findings.append(finding("OPERATIONAL_SCHEMA_VERSION", "operational acceptance schema_version must be '1.0'", path="schema_version"))
+    findings += _required_strings(instance, ("requirement_ref", "owner_role"))
+    ref = instance.get("requirement_ref")
+    if isinstance(ref, str) and not REQUIREMENT_REF_RE.fullmatch(ref):
+        findings.append(finding("OPERATIONAL_REQUIREMENT_REF", "requirement_ref must be REQ-XXXX@revision", path="requirement_ref"))
+    kind = instance.get("artifact_kind")
+    if kind not in {"software_service", "library", "firmware", "pcb"}:
+        findings.append(finding("OPERATIONAL_ARTIFACT_KIND", "artifact_kind must be software_service, library, firmware or pcb", path="artifact_kind"))
+        return findings
+    if kind in {"software_service", "firmware"}:
+        findings += _operational_threshold_findings(instance)
+        if not isinstance(instance.get("observation_window"), str) or not DURATION_RE.fullmatch(instance.get("observation_window", "")):
+            findings.append(finding("OPERATIONAL_OBSERVATION_WINDOW", "observation_window must be a duration", path="observation_window"))
+    elif instance.get("threshold") is not None:
+        findings += _operational_threshold_findings(instance)
+        if instance.get("observation_window") is not None and (
+            not isinstance(instance.get("observation_window"), str)
+            or not DURATION_RE.fullmatch(instance.get("observation_window", ""))
+        ):
+            findings.append(finding("OPERATIONAL_OBSERVATION_WINDOW", "observation_window must be a duration", path="observation_window"))
+    if kind == "software_service":
+        findings += _required_strings(instance, ("signal", "measurement_ref", "rollout_policy_ref", "rollback_plan_ref", "rollback_verification_ref"))
+    elif kind == "library":
+        findings += _required_strings(instance, ("publication_integrity", "install_compatibility", "deprecation_recovery"))
+        if instance.get("signal") and instance.get("measurement_ref"):
+            findings.append(finding(
+                "OPERATIONAL_LIBRARY_CANARY",
+                "a library has no runtime canary; use publication integrity, install/compatibility and consumer feedback",
+                severity="warning",
+                path="signal",
+            ))
+    elif kind == "firmware":
+        findings += _required_strings(instance, (
+            "signal", "measurement_ref", "observed_behavior", "image_digest", "board_revision",
+            "bootloader_revision", "target_hardware", "recovery_path", "bench_or_hil_ref",
+            "rollback_plan_ref", "rollback_verification_ref",
+        ))
+        if not _is_digest(instance.get("image_digest")):
+            findings.append(finding("OPERATIONAL_IMAGE_DIGEST", "firmware image_digest must be a full sha256 digest", path="image_digest"))
+    elif kind == "pcb":
+        findings += _required_strings(instance, ("archive_digest", "revision", "bom_ref", "fabrication_scope", "receiving_inspection", "bring_up_plan", "containment_plan"))
+        if not _is_digest(instance.get("archive_digest")):
+            findings.append(finding("OPERATIONAL_ARCHIVE_DIGEST", "PCB archive_digest must be a full sha256 digest", path="archive_digest"))
+        if instance.get("fabrication_authorized") is not True:
+            findings.append(finding(
+                "OPERATIONAL_PCB_AUTHORIZATION",
+                "PCB fabrication requires an explicit human authorization reference and scope",
+                path="fabrication_authorized",
+            ))
+        if not _non_empty_string(instance.get("fabrication_authorization_ref")):
+            findings.append(finding("OPERATIONAL_PCB_AUTH_REF", "fabrication_authorization_ref is required for PCB work", path="fabrication_authorization_ref"))
+    if instance.get("synthetic") is True and not _non_empty_string(instance.get("synthetic_label")):
+        findings.append(finding("OPERATIONAL_SYNTHETIC_LABEL", "synthetic readings must be explicitly labelled", path="synthetic_label"))
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# Cycle review / Evolve (schemas/CYCLE_REVIEW.schema.json)
+# ---------------------------------------------------------------------------
+
+def cycle_review_findings(instance: dict, *, current_baseline_ref: str | None = None) -> list[dict]:
+    findings: list[dict] = []
+    if instance.get("schema_version") != "1.0":
+        findings.append(finding("CYCLE_SCHEMA_VERSION", "cycle review schema_version must be '1.0'", path="schema_version"))
+    for field in ("cycle_id", "task_id", "review_date", "review_kind"):
+        if not _non_empty_string(instance.get(field)):
+            findings.append(finding("CYCLE_FIELD_MISSING", f"{field} is required", path=field))
+    if instance.get("review_kind") not in {"release", "merge", "batch", "incident"}:
+        findings.append(finding("CYCLE_REVIEW_KIND", "review_kind must be release, merge, batch or incident", path="review_kind"))
+    if instance.get("review_kind") == "release" and not _non_empty_string(instance.get("release_ref")):
+        findings.append(finding("CYCLE_RELEASE_REF", "release reviews require release_ref", path="release_ref"))
+    if instance.get("observation_window_closed") is not True:
+        findings.append(finding(
+            "CYCLE_OBSERVATION_PENDING",
+            "the observation window is still open; record the review as pending, not closed",
+            severity="warning",
+            path="observation_window_closed",
+        ))
+    metrics = instance.get("metrics", [])
+    if not isinstance(metrics, list):
+        findings.append(finding("CYCLE_METRICS_TYPE", "metrics must be an array", path="metrics"))
+        metrics = []
+    for index, metric in enumerate(metrics):
+        path = f"metrics[{index}]"
+        if not isinstance(metric, dict) or not _non_empty_string(metric.get("name")):
+            findings.append(finding("CYCLE_METRIC_NAME", "metric.name is required", path=f"{path}.name"))
+            continue
+        if not _non_empty_string(metric.get("denominator")):
+            findings.append(finding("CYCLE_METRIC_DENOMINATOR", f"{metric['name']}: denominator must be explicit", path=f"{path}.denominator"))
+        if metric.get("value") is None and metric.get("missing_data") is not True:
+            findings.append(finding("CYCLE_METRIC_MISSING", f"{metric['name']}: missing values must be declared, not treated as zero", path=f"{path}.value"))
+        if metric.get("missing_data") is True and not _non_empty_string(metric.get("missing_reason")):
+            findings.append(finding("CYCLE_METRIC_REASON", f"{metric['name']}: missing_data requires a reason", path=f"{path}.missing_reason"))
+    improvements = instance.get("improvements", [])
+    no_improvement = instance.get("no_material_improvement")
+    if not isinstance(improvements, list):
+        findings.append(finding("CYCLE_IMPROVEMENTS_TYPE", "improvements must be an array", path="improvements"))
+        improvements = []
+    if not improvements:
+        if not isinstance(no_improvement, dict) or no_improvement.get("proposed") is not False or not _non_empty_string(no_improvement.get("rationale")):
+            findings.append(finding(
+                "CYCLE_IMPROVEMENT_OR_RATIONALE",
+                "record at least one improvement, or explicitly state that no material improvement is proposed with a rationale",
+                path="no_material_improvement",
+            ))
+    seen: set[str] = set()
+    for index, improvement in enumerate(improvements):
+        path = f"improvements[{index}]"
+        if not isinstance(improvement, dict):
+            findings.append(finding("CYCLE_IMPROVEMENT_TYPE", "improvement must be an object", path=path))
+            continue
+        improvement_id = improvement.get("id")
+        if not _non_empty_string(improvement_id) or not re.fullmatch(r"IMP-[A-Z0-9-]+", str(improvement_id)):
+            findings.append(finding("CYCLE_IMPROVEMENT_ID", f"invalid improvement id {improvement_id!r}", path=f"{path}.id"))
+        elif improvement_id in seen:
+            findings.append(finding("CYCLE_IMPROVEMENT_DUPLICATE", f"duplicate improvement {improvement_id}", path=f"{path}.id"))
+        else:
+            seen.add(improvement_id)
+        for field in ("owner_role", "due_date", "evidence_refs"):
+            value = improvement.get(field)
+            if field == "evidence_refs":
+                if not isinstance(value, list) or not value:
+                    findings.append(finding("CYCLE_IMPROVEMENT_EVIDENCE", f"{improvement_id}: evidence_refs must be non-empty", path=f"{path}.{field}"))
+            elif not _non_empty_string(value):
+                findings.append(finding("CYCLE_IMPROVEMENT_FIELD", f"{improvement_id}: {field} is required", path=f"{path}.{field}"))
+        if improvement.get("changes_controls") is True:
+            if not _non_empty_string(improvement.get("governance_conversion_ref")):
+                findings.append(finding("CYCLE_CONTROL_CHANGE_UNTRACED", f"{improvement_id}: control changes require a governance_conversion_ref", path=f"{path}.governance_conversion_ref"))
+            if improvement.get("effective_for_future_baseline") is not True:
+                findings.append(finding("CYCLE_CONTROL_CHANGE_CURRENT", f"{improvement_id}: a control change may only take effect in a future baseline", path=f"{path}.effective_for_future_baseline"))
+            if not _non_empty_string(improvement.get("independent_approval_ref")):
+                findings.append(finding("CYCLE_CONTROL_CHANGE_APPROVAL", f"{improvement_id}: control changes require an independent approval reference", path=f"{path}.independent_approval_ref"))
+            if current_baseline_ref and improvement.get("effective_baseline_ref") == current_baseline_ref:
+                findings.append(finding("SAME_TASK_CONTROL_CHANGE", f"{improvement_id}: cannot change the controls of the baseline under review", path=f"{path}.effective_baseline_ref"))
+        if improvement.get("status") == "validated" and not improvement.get("effectiveness_evidence"):
+            findings.append(finding("CYCLE_EFFECTIVENESS_MISSING", f"{improvement_id}: validated status requires effectiveness evidence", path=f"{path}.effectiveness_evidence"))
+        if improvement.get("status") not in {"proposed", "approved", "deployed", "validated", "rejected"}:
+            findings.append(finding("CYCLE_IMPROVEMENT_STATUS", f"{improvement_id}: invalid status", path=f"{path}.status"))
+    return findings
+
+
+# ---------------------------------------------------------------------------
 # Workflow profiles (profiles/workflows/*.yaml)
 # ---------------------------------------------------------------------------
 

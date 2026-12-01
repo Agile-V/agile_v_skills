@@ -20,6 +20,8 @@ Copy runtime starters from the repository source directory [`templates/agile-v/`
 | `EXECUTION_PLAN.yaml`   | 2     | Typed task DAG with dependency order, write scope, resources, expected evidence and budgets |
 | `DEFINITION_OF_DONE.yaml` | 2   | Executable completion policy (argv commands, selectors, thresholds, risk applicability) |
 | `DEFINITION_OF_DONE_RESULT.yaml` | 2 | Recorded command evidence with subject digests, test counts, measurements and locator |
+| `OPERATIONAL_ACCEPTANCE.yaml` | 2 | Signal, threshold, owner, observation window, rollout/rollback and domain recovery evidence |
+| `CYCLE_REVIEW.yaml`     | 2     | Evolve review: delivery facts, metrics, improvements, owners, effectiveness and same-task guard |
 | `AGENT_TOOL_RECORD.yaml` | 3 | Per-tool/MCP identity, schema, auth, scope, side-effect, and execution evidence; source: [`templates/AGENT_TOOL_RECORD.yaml`](../../templates/AGENT_TOOL_RECORD.yaml) |
 | `AGENT_DELEGATION_RECORD.yaml` | 3 | Authenticated A2A handoff, delegation scope, correlation, expiry, and acceptance evidence; source: [`templates/AGENT_DELEGATION_RECORD.yaml`](../../templates/AGENT_DELEGATION_RECORD.yaml) |
 | `BUILD_MANIFEST.md` | 1 | Build artifact lineage to a specific baselined requirement revision |

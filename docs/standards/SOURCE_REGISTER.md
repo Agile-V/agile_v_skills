@@ -1,7 +1,7 @@
 # Public Standards Source Register
 
 > **Status:** Informational; public-scope source register
-> **Checked:** 2026-08-25
+> **Checked:** 2026-12-01
 > **Use:** Verify the current edition, amendments, adoption status, and applicable text before use.
 
 ## Boundaries
@@ -20,6 +20,8 @@ This register links public publisher, regulator, and framework pages. It does no
 | SRC-AI-06 | NIST AI RMF 1.0; GenAI Profile (NIST AI 600-1) | https://www.nist.gov/itl/ai-risk-management-framework | Voluntary guidance; check 2026 revision activity |
 | SRC-AI-07 | ISO/IEC 27001:2022; ISO/IEC 27701:2025 | https://www.iso.org/standard/27001 ; https://www.iso.org/standard/85843.html | Licensed ISMS/PIMS standards; review licensed text and certification scope |
 | SRC-AI-08 | OWASP GenAI Security Project; MITRE ATLAS | https://genai.owasp.org/ ; https://atlas.mitre.org/ | Voluntary threat knowledge; record the release/version used |
+| SRC-SEC-01 | NIST SP 800-218, Secure Software Development Framework (SSDF) | https://csrc.nist.gov/pubs/sp/800/218/final | Voluntary secure-software practices; evidence support, not certification. Verify the current final version before asserting practice coverage |
+| SRC-SEC-02 | NIST SP 800-218A, Secure Software Development Practices for Generative AI and Dual-Use Foundation Models | https://csrc.nist.gov/pubs/sp/800/218/a/final | AI-specific SSDF community profile; apply only where its scope is applicable. Verify the current final version |
 | SRC-LC-01 | ISO/IEC/IEEE 15288:2023 | https://www.iso.org/standard/81702.html | Licensed systems lifecycle standard; review licensed text |
 | SRC-LC-02 | ISO/IEC/IEEE 12207:2026 | https://www.iso.org/standard/63712.html | Licensed software lifecycle standard; confirm publisher record and adoption |
 | SRC-LC-03 | ISO/IEC/IEEE 29148:2018 | https://www.iso.org/standard/72089.html | Licensed requirements-engineering standard; review licensed text |

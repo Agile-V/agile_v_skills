@@ -15,6 +15,7 @@
 | [Practical Tutorials](tutorials/README.md) | Authentication, independent verification, AI manifests, and regulated adoption |
 | [Approach Comparisons](COMPARISONS.md) | When to use or combine Agile V with adjacent approaches |
 | [Community Showcase](SHOWCASE.md) | Submit evidence-based, appropriately redacted case studies |
+| [External Use Register](EXTERNAL_USE_REGISTER.md) | External projects that describe or compare Agile-V concepts, with limitations |
 | [Outreach Kit](OUTREACH_KIT.md) | Factual release, tutorial, and directory submission copy |
 | [Growth Metrics](GROWTH_METRICS.md) | Ethical discovery baseline and weekly measurement method |
 | [Attribution](ATTRIBUTION.md) | Adapted sources, notices, research, and interoperability references |
@@ -36,6 +37,7 @@
 | [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md) | Production route, risk-scaled modes and read-only status projection |
 | [Execution Plans, DoD and Trace](agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md) | Typed task DAG, executable completion checks and stage-aware lineage |
 | [Review Lenses and Bounded Loops](agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md) | Triggered review, finding merge and repair budgets |
+| [Operational Acceptance and Cycle Review](agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md) | Release/observe/evolve records without a new gate or goalpost moving |
 | [Contributing Evidence Adapters](CONTRIBUTING_EVIDENCE_ADAPTERS.md) | Third-party adapter contribution and review process |
 
 ## Verification and Validation
@@ -53,7 +55,7 @@ DQ/IQ/OQ/PQ are **evidence stages**, not agent names — agents **contribute evi
 | Collection | Scope |
 |---|---|
 | [Compliance posture and matrices](compliance/) | ISO 9001, ISO 13485, AS9100D, ISO 27001, and GxP/GAMP 5 support and gaps |
-| [Standards mappings](standards/) | Source register, lifecycle, AI governance, safety profiles, and EU AI Act screening |
+| [Standards mappings](standards/) | Source register, lifecycle, AI governance, safety profiles, EU AI Act screening, and NIST SSDF evidence mapping |
 | [AI influence traceability](ai-influence-traceability.md) | AI run provenance and evidence boundaries |
 
 These materials support engineering and governance processes; they do not establish certification, regulatory approval, or organizational conformity. Proposed profiles and all draft skills require accountable local review and baselining before operational use.

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/OPERATIONAL_ACCEPTANCE.schema.json",
+  "title": "Agile-V operational acceptance contract",
+  "description": "Binds a baselined requirement to the measurable signal, observation window, rollout policy, rollback path and domain-appropriate recovery evidence used after release. Production observation is distinct from verification and intended-use validation.",
+  "type": "object",
+  "required": ["schema_version", "requirement_ref", "artifact_kind", "owner_role"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "requirement_ref": {"type": "string", "pattern": "^REQ-[A-Z0-9-]+@[A-Za-z0-9._-]+$"},
+    "artifact_kind": {"enum": ["software_service", "library", "firmware", "pcb"]},
+    "signal": {"type": "string", "minLength": 1},
+    "measurement_ref": {"type": "string", "minLength": 1},
+    "threshold": {
+      "type": "object",
+      "required": ["operator", "value", "window"],
+      "properties": {
+        "operator": {"enum": ["ge", "gt", "le", "lt", "eq", "neq"]},
+        "value": {"type": "number"},
+        "window": {"type": "string", "pattern": "^\\d+[smhd]$"}
+      },
+      "additionalProperties": false
+    },
+    "owner_role": {"type": "string", "minLength": 1},
+    "observation_window": {"type": "string", "pattern": "^\\d+[smhd]$"},
+    "rollout_policy_ref": {"type": "string", "minLength": 1},
+    "rollback_plan_ref": {"type": "string", "minLength": 1},
+    "rollback_verification_ref": {"type": "string", "minLength": 1},
+    "publication_integrity": {"type": "string", "minLength": 1},
+    "install_compatibility": {"type": "string", "minLength": 1},
+    "deprecation_recovery": {"type": "string", "minLength": 1},
+    "observed_behavior": {"type": "string", "minLength": 1},
+    "image_digest": {"$ref": "#/$defs/digest"},
+    "board_revision": {"type": "string", "minLength": 1},
+    "bootloader_revision": {"type": "string", "minLength": 1},
+    "target_hardware": {"type": "string", "minLength": 1},
+    "recovery_path": {"type": "string", "minLength": 1},
+    "bench_or_hil_ref": {"type": "string", "minLength": 1},
+    "archive_digest": {"$ref": "#/$defs/digest"},
+    "revision": {"type": "string", "minLength": 1},
+    "bom_ref": {"type": "string", "minLength": 1},
+    "fabrication_scope": {"type": "string", "minLength": 1},
+    "fabrication_authorized": {"type": "boolean"},
+    "fabrication_authorization_ref": {"type": "string", "minLength": 1},
+    "receiving_inspection": {"type": "string", "minLength": 1},
+    "bring_up_plan": {"type": "string", "minLength": 1},
+    "containment_plan": {"type": "string", "minLength": 1},
+    "synthetic": {"type": "boolean"},
+    "synthetic_label": {"type": "string", "minLength": 1},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"artifact_kind": {"const": "software_service"}}, "required": ["artifact_kind"]},
+      "then": {"required": ["signal", "measurement_ref", "threshold", "observation_window", "rollout_policy_ref", "rollback_plan_ref", "rollback_verification_ref"]}
+    },
+    {
+      "if": {"properties": {"artifact_kind": {"const": "library"}}, "required": ["artifact_kind"]},
+      "then": {"required": ["publication_integrity", "install_compatibility", "deprecation_recovery"]}
+    },
+    {
+      "if": {"properties": {"artifact_kind": {"const": "firmware"}}, "required": ["artifact_kind"]},
+      "then": {"required": ["signal", "measurement_ref", "observed_behavior", "threshold", "observation_window", "image_digest", "board_revision", "bootloader_revision", "target_hardware", "recovery_path", "bench_or_hil_ref", "rollback_plan_ref", "rollback_verification_ref"]}
+    },
+    {
+      "if": {"properties": {"artifact_kind": {"const": "pcb"}}, "required": ["artifact_kind"]},
+      "then": {"required": ["archive_digest", "revision", "bom_ref", "fabrication_scope", "fabrication_authorized", "fabrication_authorization_ref", "receiving_inspection", "bring_up_plan", "containment_plan"]}
+    }
+  ],
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}

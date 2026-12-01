@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/CYCLE_REVIEW.schema.json",
+  "title": "Agile-V cycle review (Evolve)",
+  "description": "Lightweight post-release or post-merge review that turns delivery facts and operating outcomes into evidence-backed improvements for a future baseline. It cannot weaken the acceptance rules of the task under review.",
+  "type": "object",
+  "required": ["schema_version", "cycle_id", "task_id", "review_date", "review_kind", "observation_window_closed", "metrics", "improvements"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "cycle_id": {"type": "string", "pattern": "^C[0-9]+$"},
+    "task_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
+    "review_date": {"type": "string", "format": "date-time"},
+    "review_kind": {"enum": ["release", "merge", "batch", "incident"]},
+    "release_ref": {"type": "string", "minLength": 1},
+    "observation_window_closed": {"type": "boolean"},
+    "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
+    "improvements": {"type": "array", "items": {"$ref": "#/$defs/improvement"}},
+    "no_material_improvement": {
+      "type": "object",
+      "required": ["proposed", "rationale"],
+      "properties": {
+        "proposed": {"const": false},
+        "rationale": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "delivery_facts": {"type": "object"},
+    "synthetic": {"type": "boolean"},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "required": ["name", "value", "denominator", "missing_data"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "value": {"type": ["number", "null"]},
+        "unit": {"type": "string"},
+        "denominator": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "missing_data": {"type": "boolean"},
+        "missing_reason": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "improvement": {
+      "type": "object",
+      "required": ["id", "description", "owner_role", "due_date", "evidence_refs", "status", "changes_controls"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^IMP-[A-Z0-9-]+$"},
+        "description": {"type": "string", "minLength": 1},
+        "root_cause_hypothesis": {"type": "string"},
+        "affected_requirement": {"type": "string"},
+        "owner_role": {"type": "string", "minLength": 1},
+        "due_date": {"type": "string", "format": "date"},
+        "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "status": {"enum": ["proposed", "approved", "deployed", "validated", "rejected"]},
+        "changes_controls": {"type": "boolean"},
+        "governance_conversion_ref": {"type": "string", "minLength": 1},
+        "independent_approval_ref": {"type": "string", "minLength": 1},
+        "effective_for_future_baseline": {"type": "boolean"},
+        "effective_baseline_ref": {"type": "string", "minLength": 1},
+        "effectiveness_evidence": {"type": "string", "minLength": 1},
+        "capa_ref": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

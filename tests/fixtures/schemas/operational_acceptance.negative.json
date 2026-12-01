@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "requirement_ref": "REQ-0042@2",
+  "artifact_kind": "software_service",
+  "signal": "api_request_success_ratio",
+  "measurement_ref": "MET-0042",
+  "owner_role": "service-owner",
+  "observation_window": "24h"
+}

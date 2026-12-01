@@ -3,10 +3,11 @@ name: observability-planner
 description: Defines metrics, events, dashboards, alerts, and SLOs to monitor production systems. Use after Gate 2 or with release-manager to ensure production observability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
+    - Operations Planning Before Baseline
     - Metrics, Events & Trace Context
     - Dashboards & Alerts
     - SLOs & Error Budgets
@@ -23,6 +24,26 @@ Requirements are continuously validated in production. Every metric maps to REQ-
 
 **Position:** Stage 5 (Acceptance) → RELEASE → **OPERATE** (You)
 **Checkpoint Type:** Auto (monitoring) + Human-Verify (thresholds) + Human-Action (incidents)
+
+## Operations Planning Before Baseline
+
+For a production change, contribute a small operational acceptance slice while
+the requirement revision is still being baselined
+(`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`):
+
+- Map the requirement to a bounded signal and an approved measurement query.
+- Declare threshold, window, owner and observation period.
+- State the rollout policy and rollback verification path.
+- Label synthetic/staging readings; a production reading is distinct from
+  verification and intended-use validation.
+- For a library, use publication integrity, install/compatibility and
+  deprecation recovery rather than a meaningless canary.
+- For firmware or PCB, bind the exact image/archive, hardware revision and
+  bench/HIL or receiving-inspection evidence.
+
+Missing measurements are `pending` or `unknown`, never zero and never passing.
+A new metric with no requirement mapping is a debugging metric or a missing
+requirement, not an operational acceptance signal.
 
 ## Core Responsibilities
 

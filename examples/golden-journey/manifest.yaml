@@ -55,10 +55,18 @@ stages:
     fixture: "tests/fixtures/schemas/definition_of_done_result.positive.json"
     key: null
     schema: "DEFINITION_OF_DONE_RESULT"
+  - stage: "Operational acceptance (software service)"
+    fixture: "tests/fixtures/schemas/operational_acceptance.positive.json"
+    key: null
+    schema: "OPERATIONAL_ACCEPTANCE"
   - stage: "Governance conversion (illustrative control-level change)"
     fixture: "tests/fixtures/schemas/governance_conversion.positive.json"
     key: null
     schema: "GOVERNANCE_CONVERSION"
+  - stage: "Cycle review (Evolve, no goalpost moving)"
+    fixture: "tests/fixtures/schemas/cycle_review.positive.json"
+    key: null
+    schema: "CYCLE_REVIEW"
   - stage: "Targeted revalidation after change"
     fixture: "tests/fixtures/schemas/revalidation_assessment.positive.json"
     key: null

@@ -10,6 +10,14 @@ Copy these files into your **project** `.agile-v/` directory and adjust `policy_
 | `EVAL_RESULTS.example.md`         | `EVAL_RESULTS.md`         | Eval runs and Gate 2 input |
 | `CHECKPOINTS.example.md`          | `CHECKPOINTS.md`          | Durable HITL checkpoints |
 | `CONTROL_MATRIX.example.yaml`     | `CONTROL_MATRIX.yaml`     | Operating control map for agentic execution |
+| `REQUIREMENTS.v2.example.yaml`    | `REQUIREMENTS.yaml`       | Scoped requirements envelope (objective, in-scope, non-goals, negative acceptance) |
+| `EXECUTION_PLAN.example.yaml`     | `EXECUTION_PLAN.yaml`     | Typed task DAG with write scope, resources and expected evidence |
+| `DEFINITION_OF_DONE.python.yaml`  | `DEFINITION_OF_DONE.yaml` | Python completion policy (pytest + coverage) |
+| `DEFINITION_OF_DONE.js.yaml`      | `DEFINITION_OF_DONE.yaml` | JavaScript/TypeScript completion policy (test + build + lint) |
+| `DEFINITION_OF_DONE_RESULT.example.yaml` | `DEFINITION_OF_DONE_RESULT.yaml` | Recorded command evidence with exact subject digests |
+| `OPERATIONAL_ACCEPTANCE.example.yaml` | `OPERATIONAL_ACCEPTANCE.yaml` | Signal, threshold, owner, observation and rollback for a service |
+| `CYCLE_REVIEW.example.yaml`       | `CYCLE_REVIEW.yaml`       | Evolve review with delivery facts, metrics, improvement and owner |
+| `WORKFLOW_STATUS.example.json`    | `WORKFLOW_STATUS.json`    | Read-only status projection with blockers and next actions |
 | `HUMAN_OVERSIGHT_CASE.example.yaml` | `HUMAN_OVERSIGHT_CASE_<task_id>.yaml` | Bainbridge-aware Human Oversight Case (claims, independence, surprises, recovery) |
 | `SOP_BINDING.example.yaml`         | `SOP_BINDING.yaml`        | Bind controlled SOPs to Agile-V controls/gates |
 | `QUALIFICATION_PLAN.example.yaml`  | `qualification/QUALIFICATION_PLAN.yaml`  | **[Draft]** GxP qualification plan and tailoring |
@@ -33,3 +41,21 @@ mkdir -p .agile-v
 cp <skills-repo>/templates/agile-v/CONTROL_MATRIX.example.yaml .agile-v/CONTROL_MATRIX.yaml
 # Edit: owners, vendor/model, data class, tool rules, cost limits, rollback, status: active
 ```
+
+## Quick start: production route
+
+```bash
+mkdir -p .agile-v
+cp <skills-repo>/templates/agile-v/REQUIREMENTS.v2.example.yaml .agile-v/REQUIREMENTS.yaml
+cp <skills-repo>/templates/agile-v/EXECUTION_PLAN.example.yaml .agile-v/EXECUTION_PLAN.yaml
+cp <skills-repo>/templates/agile-v/DEFINITION_OF_DONE.python.yaml .agile-v/DEFINITION_OF_DONE.yaml
+cp <skills-repo>/templates/agile-v/OPERATIONAL_ACCEPTANCE.example.yaml .agile-v/OPERATIONAL_ACCEPTANCE.yaml
+cp <skills-repo>/templates/agile-v/CYCLE_REVIEW.example.yaml .agile-v/CYCLE_REVIEW.yaml
+# Replace the illustrative values and digests, then run the checkers:
+python <skills-repo>/tools/check_requirements.py --file .agile-v/REQUIREMENTS.yaml --json
+python <skills-repo>/tools/check_execution_plan.py --file .agile-v/EXECUTION_PLAN.yaml --frontier --json
+python <skills-repo>/tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml --json
+python <skills-repo>/tools/check_workflow_records.py --kind operational --file .agile-v/OPERATIONAL_ACCEPTANCE.yaml --json
+```
+
+The result of these checks is evidence about the records, not runtime enforcement.
