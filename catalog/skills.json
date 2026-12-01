@@ -234,7 +234,19 @@
       "category": "foundation",
       "routing": {
         "intent": "Load foundational Agile V values, directives, traceability, and context rules.",
-        "prerequisites": []
+        "prerequisites": [],
+        "triggers": [
+          "where do i start",
+          "what is the next step",
+          "current stage",
+          "workflow status"
+        ],
+        "negative_triggers": [
+          "write the code",
+          "deploy the release"
+        ],
+        "handoff": "requirement-architect",
+        "priority": 90
       },
       "capabilities": {
         "provides": [
@@ -256,7 +268,21 @@
         "intent": "Manage later cycles, change requests, re-entry, archival, and impact analysis.",
         "prerequisites": [
           "agile-v-core"
-        ]
+        ],
+        "triggers": [
+          "next cycle",
+          "change request",
+          "cycle review",
+          "evolve",
+          "retrospective"
+        ],
+        "negative_triggers": [
+          "deploy the release",
+          "verify the implementation",
+          "write requirements"
+        ],
+        "handoff": "requirement-architect",
+        "priority": 75
       },
       "capabilities": {
         "provides": [
@@ -279,7 +305,21 @@
         "intent": "Orchestrate multi-agent workflow stages, waves, gates, and handoffs.",
         "prerequisites": [
           "agile-v-core"
-        ]
+        ],
+        "triggers": [
+          "orchestrate",
+          "pipeline",
+          "multi-agent",
+          "handoff between agents",
+          "execution plan"
+        ],
+        "negative_triggers": [
+          "write requirements",
+          "implement the feature",
+          "deploy the release"
+        ],
+        "handoff": "agile-v-core",
+        "priority": 60
       },
       "capabilities": {
         "provides": [
@@ -325,7 +365,21 @@
         "intent": "Apply interface, test quality, data type, and time allocation gates.",
         "prerequisites": [
           "agile-v-core"
-        ]
+        ],
+        "triggers": [
+          "quality gate",
+          "definition of done",
+          "test quality",
+          "dod",
+          "false green"
+        ],
+        "negative_triggers": [
+          "write requirements",
+          "deploy the release",
+          "approve the release"
+        ],
+        "handoff": "red-team-verifier",
+        "priority": 70
       },
       "capabilities": {
         "provides": [
@@ -349,7 +403,21 @@
         "prerequisites": [
           "agile-v-core",
           "logic-gatekeeper"
-        ]
+        ],
+        "triggers": [
+          "implement",
+          "build this",
+          "write the code",
+          "change the code",
+          "fix the bug"
+        ],
+        "negative_triggers": [
+          "design the tests",
+          "verify it",
+          "review the code"
+        ],
+        "handoff": "test-designer",
+        "priority": 70
       },
       "capabilities": {
         "provides": [
@@ -549,7 +617,20 @@
         "intent": "Audit decision rationale and requirement traceability for regulatory evidence.",
         "prerequisites": [
           "agile-v-core"
-        ]
+        ],
+        "triggers": [
+          "audit evidence",
+          "decision log",
+          "traceability audit",
+          "compliance audit"
+        ],
+        "negative_triggers": [
+          "deploy the release",
+          "write the code",
+          "design the tests"
+        ],
+        "handoff": "release-manager",
+        "priority": 70
       },
       "capabilities": {
         "provides": [
@@ -839,7 +920,21 @@
         "intent": "Check generated requirements for ambiguity and physical constraints before synthesis.",
         "prerequisites": [
           "requirement-architect"
-        ]
+        ],
+        "triggers": [
+          "review the requirements",
+          "check the requirements",
+          "find ambiguity",
+          "validate requirements",
+          "requirement review"
+        ],
+        "negative_triggers": [
+          "write requirements",
+          "draft requirements",
+          "implement the feature"
+        ],
+        "handoff": "requirement-architect",
+        "priority": 80
       },
       "capabilities": {
         "provides": [
@@ -862,7 +957,21 @@
         "intent": "Define production metrics, events, dashboards, alerts, and SLOs.",
         "prerequisites": [
           "agile-v-core"
-        ]
+        ],
+        "triggers": [
+          "monitoring",
+          "observability",
+          "dashboards",
+          "slo",
+          "alerts"
+        ],
+        "negative_triggers": [
+          "plan a release",
+          "verify the implementation",
+          "write requirements"
+        ],
+        "handoff": "agile-v-lifecycle",
+        "priority": 70
       },
       "capabilities": {
         "provides": [
@@ -904,7 +1013,21 @@
         "intent": "Independently challenge and verify built artifacts against requirements.",
         "prerequisites": [
           "test-designer"
-        ]
+        ],
+        "triggers": [
+          "verify it",
+          "independent verification",
+          "red team",
+          "audit the code",
+          "challenge the implementation"
+        ],
+        "negative_triggers": [
+          "design the tests",
+          "build the feature",
+          "approve the release"
+        ],
+        "handoff": "validation-agent",
+        "priority": 85
       },
       "capabilities": {
         "provides": [
@@ -952,7 +1075,22 @@
         "intent": "Plan production rollout, rollback, deployment, and release sign-off.",
         "prerequisites": [
           "red-team-verifier"
-        ]
+        ],
+        "triggers": [
+          "plan a release",
+          "rollout plan",
+          "rollback",
+          "deploy to production",
+          "release notes"
+        ],
+        "negative_triggers": [
+          "verify the implementation",
+          "design the tests",
+          "approve requirements",
+          "deploy the release"
+        ],
+        "handoff": "observability-planner",
+        "priority": 80
       },
       "capabilities": {
         "provides": [
@@ -973,7 +1111,22 @@
       "category": "requirements",
       "routing": {
         "intent": "Convert product intent, feature concepts, and goals into formal requirements.",
-        "prerequisites": []
+        "prerequisites": [],
+        "triggers": [
+          "write requirements",
+          "formalize requirements",
+          "turn this into requirements",
+          "product intent",
+          "define acceptance criteria"
+        ],
+        "negative_triggers": [
+          "review the requirements",
+          "check the requirements",
+          "find ambiguity",
+          "design the tests"
+        ],
+        "handoff": "logic-gatekeeper",
+        "priority": 80
       },
       "capabilities": {
         "provides": [
@@ -1059,7 +1212,20 @@
         "intent": "Design independent verification cases from approved baselined requirements.",
         "prerequisites": [
           "logic-gatekeeper"
-        ]
+        ],
+        "triggers": [
+          "design the tests",
+          "test plan",
+          "test cases from requirements",
+          "verification suite"
+        ],
+        "negative_triggers": [
+          "run the tests",
+          "execute tests",
+          "verify the implementation"
+        ],
+        "handoff": "red-team-verifier",
+        "priority": 80
       },
       "capabilities": {
         "provides": [
@@ -1080,7 +1246,20 @@
       "category": "security",
       "routing": {
         "intent": "Perform STRIDE and privacy analysis before formalizing requirements.",
-        "prerequisites": []
+        "prerequisites": [],
+        "triggers": [
+          "threat model",
+          "stride",
+          "security risk",
+          "privacy impact"
+        ],
+        "negative_triggers": [
+          "plan a release",
+          "deploy the release",
+          "write the code"
+        ],
+        "handoff": "requirement-architect",
+        "priority": 85
       },
       "capabilities": {
         "provides": [
@@ -1120,7 +1299,20 @@
         "intent": "Assess intended use with representative users and operational conditions.",
         "prerequisites": [
           "red-team-verifier"
-        ]
+        ],
+        "triggers": [
+          "validate intended use",
+          "user validation",
+          "representative users",
+          "acceptance in operation"
+        ],
+        "negative_triggers": [
+          "verify the implementation",
+          "run the unit tests",
+          "plan a release"
+        ],
+        "handoff": "release-manager",
+        "priority": 75
       },
       "capabilities": {
         "provides": [

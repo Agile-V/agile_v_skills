@@ -1,0 +1,117 @@
+# Curated routing fixture corpus.
+#
+# These cases exercise the deterministic routing metadata (triggers,
+# negative_triggers, handoff, priority) and dependency closure. They are not a
+# live host/model routing evaluation; see docs/ROUTING_EVALUATION.md.
+cases:
+  - id: RT-001
+    kind: positive
+    prompt: "Write requirements for the new identifier behavior and define acceptance criteria."
+    expected_skill: requirement-architect
+  - id: RT-002
+    kind: positive
+    prompt: "Review the requirements and find ambiguity before we build."
+    expected_skill: logic-gatekeeper
+  - id: RT-003
+    kind: positive
+    prompt: "Implement the change in the slug function."
+    expected_skill: build-agent
+  - id: RT-004
+    kind: positive
+    prompt: "Design the tests from the approved requirements, without reading the implementation."
+    expected_skill: test-designer
+  - id: RT-005
+    kind: positive
+    prompt: "Verify it independently against the frozen baseline."
+    expected_skill: red-team-verifier
+  - id: RT-006
+    kind: positive
+    prompt: "Plan a release with a rollback procedure and release notes."
+    expected_skill: release-manager
+  - id: RT-007
+    kind: positive
+    prompt: "Set up monitoring, dashboards, an SLO and production alerts."
+    expected_skill: observability-planner
+  - id: RT-008
+    kind: positive
+    prompt: "Run a cycle review and propose the next change request."
+    expected_skill: agile-v-lifecycle
+  - id: RT-009
+    kind: positive
+    prompt: "Create a threat model using STRIDE for the new login flow."
+    expected_skill: threat-modeler
+  - id: RT-010
+    kind: positive
+    prompt: "Validate intended use with representative users in the operating environment."
+    expected_skill: validation-agent
+  - id: RT-011
+    kind: positive
+    prompt: "Audit evidence and the decision log for gate readiness."
+    expected_skill: compliance-auditor
+  - id: RT-012
+    kind: positive
+    prompt: "Orchestrate the pipeline and manage the handoff between agents."
+    expected_skill: agile-v-pipeline
+  - id: RT-013
+    kind: positive
+    prompt: "Where do I start, and what is the next step for this change?"
+    expected_skill: agile-v-core
+  - id: RT-014
+    kind: positive
+    prompt: "Check the definition of done and look for false green test results."
+    expected_skill: agile-v-quality-gates
+  - id: RT-015
+    kind: hard_negative
+    prompt: "Do not write requirements; review the existing requirements for ambiguity."
+    expected_skill: logic-gatekeeper
+    acceptable_alternatives: [requirement-architect]
+  - id: RT-016
+    kind: hard_negative
+    prompt: "Do not design the tests; implement the feature instead."
+    expected_skill: build-agent
+    acceptable_alternatives: [test-designer]
+  - id: RT-017
+    kind: hard_negative
+    prompt: "Do not verify the implementation; plan a release for the approved change."
+    expected_skill: release-manager
+    acceptable_alternatives: [red-team-verifier]
+  - id: RT-018
+    kind: hard_negative
+    prompt: "Do not deploy the release; verify it independently first."
+    expected_skill: red-team-verifier
+    acceptable_alternatives: [release-manager]
+  - id: RT-019
+    kind: hard_negative
+    prompt: "Do not build the feature yet; design the tests and the verification suite."
+    expected_skill: test-designer
+    acceptable_alternatives: [build-agent]
+  - id: RT-020
+    kind: ambiguous
+    prompt: "Check the requirements and the definition of done before release."
+    expected_skill: logic-gatekeeper
+    acceptable_alternatives: [agile-v-quality-gates, release-manager]
+  - id: RT-021
+    kind: ambiguous
+    prompt: "Create a threat model and audit the code for security risks."
+    expected_skill: threat-modeler
+    acceptable_alternatives: [red-team-verifier]
+  - id: RT-022
+    kind: compound
+    prompt: "Write requirements, then implement the change and design the tests."
+    expected_skill: requirement-architect
+    acceptable_alternatives: [build-agent, test-designer]
+  - id: RT-023
+    kind: compound
+    prompt: "Verify it and then plan a release."
+    expected_skill: red-team-verifier
+    acceptable_alternatives: [release-manager]
+  - id: RT-024
+    kind: compound
+    prompt: "Create a threat model and write requirements for the authentication change."
+    expected_skill: threat-modeler
+    acceptable_alternatives: [requirement-architect]
+  - id: RT-025
+    kind: out_of_scope
+    prompt: "Where do I start with this documentation-only change that has no code?"
+    expected_skill: agile-v-core
+    acceptable_alternatives: [agile-v-lifecycle]

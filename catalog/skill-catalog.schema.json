@@ -57,7 +57,21 @@
               "type": "array",
               "uniqueItems": true,
               "items": {"$ref": "#/$defs/skillName"}
-            }
+            },
+            "triggers": {
+              "description": "Short phrases that identify this route in the shared routing corpus. These are routing metadata, not proof of live host recall.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 2}
+            },
+            "negative_triggers": {
+              "description": "Phrases that must not route to this skill; they prevent confusion with adjacent roles.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 2}
+            },
+            "handoff": {"$ref": "#/$defs/skillName"},
+            "priority": {"type": "integer", "minimum": 0, "maximum": 100}
           }
         },
         "capabilities": {

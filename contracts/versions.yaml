@@ -30,6 +30,7 @@ contracts:
   cycle_review_contract: "1.0"
   review_lenses_and_bounded_loops: "1.0"
   workflow_profiles: "1.0"
+  extension_manifest_contract: "1.0"
 
   # Schemas (schemas/) -- value must equal that schema's schema_version const
   requirements: "1.0"

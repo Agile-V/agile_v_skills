@@ -1,0 +1,34 @@
+schema_version: "1.0"
+extension:
+  id: EXT-SECURITY-REVIEW-LENS
+  version: "1.0.0"
+  kind: review_lens
+  description: "Example declarative security review lens for risk-triggered changes."
+  interface_range: ">=1.0 <2.0"
+  entry_path: "lens.md"
+  digest: "sha256:465ccb25eaaf4c8a4c82095136417d0c40432cf31b6866705aa780f183a32571"
+  provides:
+    - org.agile-v.review.security-lens
+  requires:
+    - org.agile-v.core.lifecycle
+  supported_risk_levels:
+    - L1
+    - L2
+    - L3
+    - L4
+  supported_domains:
+    - generic
+    - software
+    - firmware
+    - pcb
+  activation:
+    condition: "change touches authentication, access control, secrets, sensitive data, a trust boundary, network exposure, dependencies or a migration"
+    trusted_config_ref: "project POLICY.yaml security_trigger section"
+  owner: "agile-v.org"
+  enforcement_claim: advisory
+  tests:
+    - "tests/test_workflow_contracts.py::test_extension_manifest_example_is_valid"
+  grants_permissions: false
+  weaken_core_controls: false
+  executes_on_load: false
+  notes: "The lens adds review scope only; it cannot replace core verification or approve its own findings."

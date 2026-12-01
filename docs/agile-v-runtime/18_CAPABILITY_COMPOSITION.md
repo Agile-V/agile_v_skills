@@ -33,3 +33,26 @@ Missing required capability; duplicate exclusive capability; direct conflict; st
 `org.agile-v.requirements.baseline`, `org.agile-v.verification.independent`, `org.agile-v.validation.intended-use`, `org.agile-v.risk.classification`, `org.agile-v.evidence.admission`, `org.agile-v.ai-influence.inventory`, `org.agile-v.hardware.schematic`.
 
 Manual skill installation remains supported; capability metadata is advisory for manual installs.
+
+## Extension attachment points
+
+A project may attach a versioned extension (`extensions/manifest.schema.json`)
+for an evidence profile, review lens, DoD check, domain adapter, template or
+router metadata. Extensions compose through the same capability vocabulary:
+
+| Field | Rule |
+|---|---|
+| `provides` / `requires` | Reverse-domain capability names; a missing requirement is a composition error |
+| `interface_range` | The extension declares the contract range it supports |
+| `entry_path` + `digest` | Fully digest-pinned and confined to the extension directory |
+| `activation` | Selected by trusted configuration outside candidate write authority |
+| `grants_permissions` / `weaken_core_controls` / `executes_on_load` | Must be `false`; there is no override |
+| `supported_risk_levels` | Declares applicability; it does not raise or lower a risk floor |
+| `enforcement_claim` | One of the observed enforcement classes; an advisory extension cannot claim runtime enforcement |
+
+An extension may strengthen a package; it may not replace a mandatory
+independent role, remove required checks or bypass the baseline. Conflicting
+controls are resolved by trusted policy, not first-match or last-wins
+ambiguity. Generated portable host shims must remain traceable to canonical
+source and digest. Validate with `python tools/check_extensions.py`; see
+[Extensions](../../extensions/README.md).

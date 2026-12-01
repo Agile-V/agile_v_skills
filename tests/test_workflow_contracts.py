@@ -476,3 +476,111 @@ def test_workflow_profile_requires_prerequisite_and_package_closure() -> None:
     assert "PROFILE_PACKAGE_CLOSURE" in codes(workflow.workflow_profile_findings(_profile(), catalog(), packaging_profiles=packaging))
 
 
+def test_extension_example_is_valid_and_rejects_weakening() -> None:
+    path = ROOT / "extensions" / "security-review-lens" / "extension.yaml"
+    manifest = yaml.safe_load(path.read_text())
+    base = path.parent
+
+    def exists(relative: str) -> bool:
+        return (base / relative).is_file()
+
+    def digest(relative: str) -> str:
+        import hashlib
+        return "sha256:" + hashlib.sha256((base / relative).read_bytes()).hexdigest()
+
+    assert workflow.extension_manifest_findings(manifest, skills=catalog(), file_exists=exists, file_digest=digest) == []
+
+    for field, code in (
+        ("grants_permissions", "EXT_PERMISSION_INCREASE"),
+        ("weaken_core_controls", "EXT_WEAKENS_CONTROLS"),
+        ("executes_on_load", "EXT_AUTO_EXECUTION"),
+    ):
+        broken = deepcopy(manifest)
+        broken["extension"][field] = True
+        assert code in codes(workflow.extension_manifest_findings(broken, skills=catalog(), file_exists=exists, file_digest=digest))
+
+    broken = deepcopy(manifest)
+    broken["extension"]["entry_path"] = "../escape.md"
+    assert "EXT_PATH_ESCAPE" in codes(workflow.extension_manifest_findings(broken, skills=catalog(), file_exists=exists, file_digest=digest))
+
+    broken = deepcopy(manifest)
+    broken["extension"]["digest"] = "sha256:" + "0" * 64
+    assert "EXT_DIGEST_MISMATCH" in codes(workflow.extension_manifest_findings(broken, skills=catalog(), file_exists=exists, file_digest=digest))
+
+    broken = deepcopy(manifest)
+    broken["extension"]["tests"] = []
+    assert "EXT_TESTS_MISSING" in codes(workflow.extension_manifest_findings(broken, skills=catalog(), file_exists=exists, file_digest=digest))
+
+
+# ---------------------------------------------------------------------------
+# Routing metadata and corpus
+# ---------------------------------------------------------------------------
+
+def _routing_cases() -> list[dict]:
+    return yaml.safe_load((ROOT / "tests" / "fixtures" / "routing" / "core_cases.yaml").read_text())["cases"]
+
+
+def test_routing_metadata_is_consistent() -> None:
+    assert workflow.routing_metadata_findings(catalog(), _routing_cases()) == []
+
+
+@pytest.mark.parametrize("case", _routing_cases(), ids=lambda case: case["id"])
+def test_routing_corpus_routes_through_deterministic_metadata(case: dict) -> None:
+    result = workflow.route_prompt(case["prompt"], catalog())
+    alternatives = case.get("acceptable_alternatives", [])
+    if case["kind"] in {"positive", "hard_negative", "out_of_scope"}:
+        assert result["skill"] in [case["expected_skill"], *alternatives]
+    else:
+        assert case["expected_skill"] in result["candidates"]
+        assert set(alternatives) & set(result["candidates"])
+
+
+def test_routing_targets_are_installed_in_the_production_package() -> None:
+    included = set(_packaging()["agile-v-production-delivery"]["include"])
+    for case in _routing_cases():
+        for skill in [case["expected_skill"], *case.get("acceptable_alternatives", [])]:
+            assert skill in included, f"{case['id']}: {skill} is not installed by the production-delivery package"
+
+
+def test_live_routing_evaluation_is_not_claimed() -> None:
+    text = (ROOT / "docs" / "ROUTING_EVALUATION.md").read_text()
+    assert "NOT EXECUTED" in text
+    assert "not a live" in text.casefold()
+
+
+# ---------------------------------------------------------------------------
+# CLI checkers
+# ---------------------------------------------------------------------------
+
+def test_checker_cli_happy_paths() -> None:
+    commands = [
+        ("tools/check_requirements.py", "--file", "tests/fixtures/schemas/requirements_v2.positive.json"),
+        ("tools/check_execution_plan.py", "--file", "tests/fixtures/schemas/execution_plan.positive.json"),
+        ("tools/check_definition_of_done.py", "--policy", "tests/fixtures/schemas/definition_of_done.positive.json",
+         "--result", "tests/fixtures/schemas/definition_of_done_result.positive.json"),
+        ("tools/check_trace.py", "--graph", "tests/fixtures/trace/release-ready.json", "--stage", "gate_2"),
+        ("tools/check_workflow_records.py", "--kind", "status", "--file", "tests/fixtures/schemas/workflow_status.positive.json"),
+        ("tools/check_workflow_records.py", "--kind", "operational", "--file", "tests/fixtures/schemas/operational_acceptance.positive.json"),
+        ("tools/check_workflow_records.py", "--kind", "cycle-review", "--file", "tests/fixtures/schemas/cycle_review.positive.json"),
+        ("tools/check_workflow_profiles.py",),
+        ("tools/check_extensions.py",),
+    ]
+    for command in commands:
+        result = run_tool(*command, "--json")
+        assert result.returncode == 0, f"{command}: {result.stdout}\n{result.stderr}"
+
+
+def test_checker_cli_rejects_negative_fixtures() -> None:
+    commands = [
+        ("tools/check_requirements.py", "--file", "tests/fixtures/schemas/requirements_v2.negative.json"),
+        ("tools/check_execution_plan.py", "--file", "tests/fixtures/schemas/execution_plan.negative.json"),
+        ("tools/check_definition_of_done.py", "--policy", "tests/fixtures/schemas/definition_of_done.positive.json",
+         "--result", "tests/fixtures/schemas/definition_of_done_result.negative.json"),
+        ("tools/check_trace.py", "--graph", "tests/fixtures/trace/missing-test-lineage.json", "--stage", "gate_2"),
+        ("tools/check_workflow_records.py", "--kind", "status", "--file", "tests/fixtures/schemas/workflow_status.negative.json"),
+        ("tools/check_workflow_records.py", "--kind", "operational", "--file", "tests/fixtures/schemas/operational_acceptance.negative.json"),
+        ("tools/check_workflow_records.py", "--kind", "cycle-review", "--file", "tests/fixtures/schemas/cycle_review.negative.json"),
+    ]
+    for command in commands:
+        result = run_tool(*command, "--json")
+        assert result.returncode == 1, f"{command}: {result.stdout}\n{result.stderr}"
