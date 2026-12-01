@@ -1,0 +1,45 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-status",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted"
+  },
+  "id": "AVB-WFSTATUS-001",
+  "input": {
+    "status": {
+      "authority_granted": false,
+      "basis": {
+        "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "requirements_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "enforcement_mode": "runtime_checked",
+      "evidence_refs": [
+        "EVD-0042"
+      ],
+      "generated_at": "2026-12-01T10:00:00Z",
+      "next_action": "rerun_affected_verification",
+      "next_steps": [
+        "Rerun the affected acceptance tests against the current subject.",
+        "Attach the new result to the evidence bundle.",
+        "Recheck Gate 2 readiness with the independent verifier."
+      ],
+      "owner_role": "red-team-verifier",
+      "projection_source": "runtime",
+      "reason_codes": [
+        "EVIDENCE_STALE"
+      ],
+      "risk_level": "L2",
+      "schema_version": "1.0",
+      "stage": "prove",
+      "status": "blocked",
+      "task_id": "AAV-0042"
+    }
+  },
+  "operation": "workflow_status_check",
+  "source_ref": "tests/fixtures/schemas/workflow_status.positive.json",
+  "tags": [],
+  "title": "Blocked status with a reason and three actionable next steps",
+  "trusted": {}
+}

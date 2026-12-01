@@ -1,0 +1,42 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-operations",
+  "domain": "firmware",
+  "expected": {
+    "reason_codes": [
+      "OPERATIONAL_IMAGE_DIGEST"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFOPS-003",
+  "input": {
+    "record": {
+      "artifact_kind": "firmware",
+      "bench_or_hil_ref": "HIL-2026-11",
+      "board_revision": "PCB-REV-C",
+      "bootloader_revision": "BL-3",
+      "image_digest": "sha256:abc",
+      "measurement_ref": "MET-20",
+      "observation_window": "72h",
+      "observed_behavior": "Boots to the application within 4 seconds on the target board",
+      "owner_role": "firmware-owner",
+      "recovery_path": "Signed recovery image on the staging slot",
+      "requirement_ref": "REQ-0020@3",
+      "rollback_plan_ref": "RB-20",
+      "rollback_verification_ref": "RBV-20",
+      "schema_version": "1.0",
+      "signal": "boot_success_ratio",
+      "target_hardware": "sensor-node-rev-C",
+      "threshold": {
+        "operator": "ge",
+        "value": 0.99,
+        "window": "1h"
+      }
+    }
+  },
+  "operation": "operational_acceptance_check",
+  "source_ref": "schemas/OPERATIONAL_ACCEPTANCE.schema.json",
+  "tags": [],
+  "title": "A firmware operational record requires an exact image digest",
+  "trusted": {}
+}
