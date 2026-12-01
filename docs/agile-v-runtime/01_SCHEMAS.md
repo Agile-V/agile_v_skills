@@ -14,7 +14,7 @@ Copy runtime starters from the repository source directory [`templates/agile-v/`
 | `TRACE_LOG.md`          | 1     | Append-only trace spans (optional, recommended)              |
 | `EVAL_RESULTS.md`       | 1     | Eval runs and thresholds; Human Gate 2 input                 |
 | `CHECKPOINTS.md`        | 2     | Durable HITL: pending/resumed/expired interrupts             |
-| `CONTROL_MATRIX.yaml`   | 2     | Operating control map: data class, tools, model/vendor, logs, rights, Human Gates, tests, costs, rollback, owners |
+| `CONTROL_MATRIX.yaml`   | 2     | Operating control map: data class, tools, model/vendor, logs, rights, Human Gates, tests, costs, rollback, owners, bounded repair loops |
 | `WORKFLOW_STATUS.json`  | 2     | Read-only stage/status/blocker projection with one to three next actions |
 | `REQUIREMENTS.yaml`     | 2     | Scoped requirements envelope v2: objective, in-scope, non-goals, acceptance, negative acceptance |
 | `EXECUTION_PLAN.yaml`   | 2     | Typed task DAG with dependency order, write scope, resources, expected evidence and budgets |

@@ -140,6 +140,18 @@ controls:
       review_cycle_days: 90
       reviewer_role: "security_owner"
 
+# Bounded repair-loop policy (docs/agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md).
+# A restart must not reset the attempt count; unknown cost/token usage is not zero.
+repair_loops:
+  attempts_per_cause: 3
+  max_elapsed_minutes: 120
+  max_cost: 2.00
+  max_tokens: 250000
+  no_progress_signature: "same failure signature without new evidence"
+  environment_fault_route: "escalate"
+  halt_on: ["risk ambiguity", "scope ambiguity", "authority ambiguity", "cap exhaustion"]
+  ledger: ".agile-v/REPAIR_LEDGER.jsonl"
+
 # Optional qualification policy (see agile-v-gxp-qualification). Applicability is decided by the
 # local quality profile, not inferred from L0-L4; L0-L4 only scale rigor after applicability.
 qualification:

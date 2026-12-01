@@ -12,6 +12,21 @@
     "default_log_storage": {"type": "string"},
     "default_retention_days": {"type": "integer", "minimum": 1},
     "controls": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/control"}},
+    "repair_loops": {
+      "type": "object",
+      "description": "Bounded repair-loop policy (docs/agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md). Attempts and budgets are durable across fresh sessions; unknown usage is not zero.",
+      "properties": {
+        "attempts_per_cause": {"type": "integer", "minimum": 1},
+        "max_elapsed_minutes": {"type": "integer", "minimum": 1},
+        "max_cost": {"type": "number", "minimum": 0},
+        "max_tokens": {"type": "integer", "minimum": 0},
+        "no_progress_signature": {"type": "string", "minLength": 1},
+        "environment_fault_route": {"enum": ["halt", "escalate", "retry_once"]},
+        "halt_on": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "ledger": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
     "qualification": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "profile": {"type": "string"}, "subject_types": {"type": "array", "items": {"type": "string"}}, "stages_required": {"type": "object"}, "combined_ioq_allowed": {"type": "boolean"}, "supplier_evidence_reuse": {"type": "string"}, "approved_protocol_required": {"type": "boolean"}, "protocol_integrity_required": {"type": "boolean"}, "baseline_drift_action": {"type": "string"}, "independent_review_required_from": {"type": "string"}, "quality_approval_required_from": {"type": "string"}, "representative_data_required_for_pq": {"type": "boolean"}, "recovery_demonstration_required_from": {"type": "string"}, "external_signature_control_required": {"type": "boolean"}, "conditional_release": {"type": "object"}, "requalification": {"type": "object"}}}
   },
   "$defs": {

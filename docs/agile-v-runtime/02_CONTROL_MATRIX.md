@@ -229,6 +229,26 @@ The agentic repo (`Agile-V/agentic_agile_v`) enforces the matrix via `agilev con
 
 ---
 
+## 13. Bounded Repair Loops
+
+The optional top-level `repair_loops` block bounds autonomous repair:
+
+| Field | Meaning |
+|---|---|
+| `attempts_per_cause` | Default 3; a lower cap may be set |
+| `max_elapsed_minutes` | Wall-clock budget |
+| `max_cost` / `max_tokens` | Approved budget; unknown usage is not zero |
+| `no_progress_signature` | A repeated failure without new evidence is not progress |
+| `environment_fault_route` | `halt`, `escalate` or a single retry for infrastructure faults |
+| `halt_on` | Risk, scope, authority ambiguity and cap exhaustion |
+| `ledger` | Durable attempt journal that survives restarts |
+
+A restart cannot reset the attempt count. A `DONE` string is not a verified
+state change, and exhaustion produces a blocker or escalation, never a pass.
+See [Review Lenses and Bounded Loops](21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md).
+
+---
+
 ## Cross-references
 
 - Template: [templates/agile-v/CONTROL_MATRIX.example.yaml](../../templates/agile-v/CONTROL_MATRIX.example.yaml)
