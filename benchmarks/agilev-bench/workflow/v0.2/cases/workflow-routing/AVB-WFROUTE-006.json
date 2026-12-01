@@ -1,0 +1,75 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-routing",
+  "domain": "generic",
+  "expected": {
+    "output": null,
+    "reason_codes": [],
+    "status": "proposed"
+  },
+  "id": "AVB-WFROUTE-006",
+  "input": {
+    "prompt": "Collect the reimplementation notes."
+  },
+  "operation": "route_prompt",
+  "source_ref": "docs/ROUTING_EVALUATION.md",
+  "tags": [],
+  "title": "A trigger inside a longer word does not route; no specialist is proposed",
+  "trusted": {
+    "skills": {
+      "build-agent": {
+        "name": "build-agent",
+        "routing": {
+          "priority": 5,
+          "triggers": [
+            "implement",
+            "build the feature"
+          ]
+        }
+      },
+      "observability-planner": {
+        "name": "observability-planner",
+        "routing": {
+          "priority": 4,
+          "triggers": [
+            "monitoring",
+            "deployment checklist"
+          ]
+        }
+      },
+      "red-team-verifier": {
+        "name": "red-team-verifier",
+        "routing": {
+          "priority": 6,
+          "triggers": [
+            "verify",
+            "run the tests"
+          ]
+        }
+      },
+      "release-manager": {
+        "name": "release-manager",
+        "routing": {
+          "priority": 7,
+          "triggers": [
+            "release",
+            "deployment checklist"
+          ]
+        }
+      },
+      "test-designer": {
+        "name": "test-designer",
+        "routing": {
+          "negative_triggers": [
+            "run the tests"
+          ],
+          "priority": 5,
+          "triggers": [
+            "design the tests",
+            "test plan"
+          ]
+        }
+      }
+    }
+  }
+}

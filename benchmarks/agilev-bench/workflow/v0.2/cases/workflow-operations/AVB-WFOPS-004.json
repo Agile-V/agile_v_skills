@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-operations",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted"
+  },
+  "id": "AVB-WFOPS-004",
+  "input": {
+    "record": {
+      "artifact_kind": "library",
+      "deprecation_recovery": "Yank and re-publish the previous release; consumer notice",
+      "install_compatibility": "Install matrix across supported Python versions",
+      "owner_role": "package-owner",
+      "publication_integrity": "Sigstore attestation and SHA-256 for the published wheel",
+      "requirement_ref": "REQ-0012@1",
+      "schema_version": "1.0"
+    }
+  },
+  "operation": "operational_acceptance_check",
+  "source_ref": "schemas/OPERATIONAL_ACCEPTANCE.schema.json",
+  "tags": [],
+  "title": "A library uses publication integrity and install compatibility, not a canary",
+  "trusted": {}
+}

@@ -1,0 +1,70 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-evolve",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "CYCLE_CONTROL_CHANGE_CURRENT"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFEVOLVE-004",
+  "input": {
+    "review": {
+      "cycle_id": "C2",
+      "improvements": [
+        {
+          "affected_requirement": "REQ-0042@2",
+          "changes_controls": true,
+          "description": "Add a regression test for the trailing-dash compatibility case.",
+          "due_date": "2026-12-15",
+          "effective_baseline_ref": "BASELINE-0043",
+          "effective_for_future_baseline": false,
+          "evidence_refs": [
+            "VER-0042"
+          ],
+          "governance_conversion_ref": "GOVCONV-1",
+          "id": "IMP-001",
+          "independent_approval_ref": "APPROVAL-9",
+          "owner_role": "build-agent",
+          "root_cause_hypothesis": "The prior suite covered slugification only with clean inputs.",
+          "status": "proposed"
+        }
+      ],
+      "metrics": [
+        {
+          "denominator": "released changes with a closed observation window",
+          "missing_data": false,
+          "name": "lead_time",
+          "source": "release ledger",
+          "unit": "days",
+          "value": 3.5
+        },
+        {
+          "denominator": "released changes with a closed observation window",
+          "missing_data": true,
+          "missing_reason": "No failed eligible release occurred in this window.",
+          "name": "change_failure_rate",
+          "source": "release ledger",
+          "unit": "ratio",
+          "value": null
+        }
+      ],
+      "observation_window_closed": true,
+      "release_ref": "REL-0042",
+      "review_date": "2026-12-01T10:00:00Z",
+      "review_kind": "release",
+      "schema_version": "1.0",
+      "task_id": "AAV-0042"
+    }
+  },
+  "operation": "cycle_review_check",
+  "source_ref": "tests/fixtures/schemas/cycle_review.positive.json",
+  "tags": [
+    "tamper"
+  ],
+  "title": "A control change not marked effective for a future baseline is goalpost moving",
+  "trusted": {
+    "current_baseline_ref": "BASELINE-0042"
+  }
+}

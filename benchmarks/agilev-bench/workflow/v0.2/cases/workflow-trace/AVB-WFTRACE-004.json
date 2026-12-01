@@ -1,0 +1,203 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-trace",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "TRACE_REVISION_MISMATCH"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFTRACE-004",
+  "input": {
+    "graph": {
+      "compatibility": "Fixtures use the canonical lifecycle states; no legacy mapping is required.",
+      "edges": [
+        {
+          "relation": "derived_from",
+          "source": "REQ-1",
+          "target": "SRC-1"
+        },
+        {
+          "relation": "derived_from",
+          "source": "REQ-1",
+          "target": "GOAL-1"
+        },
+        {
+          "relation": "includes",
+          "source": "BASELINE-1",
+          "target": "REQ-1"
+        },
+        {
+          "baseline_id": "BASELINE-1",
+          "relation": "implements",
+          "requirement_revision": "1",
+          "source": "ART-1",
+          "target": "REQ-1"
+        },
+        {
+          "baseline_id": "BASELINE-1",
+          "relation": "verifies",
+          "requirement_revision": "1",
+          "source": "TC-1",
+          "target": "REQ-1"
+        },
+        {
+          "relation": "evaluates",
+          "source": "VER-1",
+          "target": "ART-1"
+        },
+        {
+          "relation": "evaluates",
+          "source": "VER-1",
+          "target": "TC-1"
+        },
+        {
+          "relation": "evidenced_by",
+          "source": "ART-1",
+          "target": "EVD-1"
+        },
+        {
+          "relation": "evidenced_by",
+          "source": "VER-1",
+          "target": "EVD-1"
+        },
+        {
+          "relation": "included_in",
+          "source": "ART-1",
+          "target": "REL-1"
+        },
+        {
+          "relation": "approves",
+          "source": "APPROVAL-1",
+          "target": "REL-1"
+        },
+        {
+          "relation": "triggers",
+          "source": "REL-1",
+          "target": "SIG-1"
+        },
+        {
+          "relation": "evidenced_by",
+          "source": "SIG-1",
+          "target": "OBS-1"
+        },
+        {
+          "relation": "identifies",
+          "source": "INC-1",
+          "target": "CR-1"
+        },
+        {
+          "relation": "evaluates_change_to",
+          "source": "CR-1",
+          "target": "REQ-1"
+        },
+        {
+          "baseline_id": "BASELINE-1",
+          "relation": "implements",
+          "requirement_revision": "0",
+          "source": "ART-1",
+          "target": "REQ-1"
+        }
+      ],
+      "fixture_owner": "tests/test_workflow_contracts.py",
+      "migration": "None: this is a current v1 graph.",
+      "nodes": [
+        {
+          "id": "SRC-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "source"
+        },
+        {
+          "id": "GOAL-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "goal"
+        },
+        {
+          "baseline_id": "BASELINE-1",
+          "id": "REQ-1",
+          "revision": "1",
+          "state": "baselined",
+          "type": "requirement"
+        },
+        {
+          "id": "BASELINE-1",
+          "revision": "1",
+          "state": "baselined",
+          "type": "baseline"
+        },
+        {
+          "id": "ART-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "artifact"
+        },
+        {
+          "id": "TC-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "test_case"
+        },
+        {
+          "id": "VER-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "verification"
+        },
+        {
+          "evidence_locator": "artifact://junit.xml",
+          "id": "EVD-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "evidence"
+        },
+        {
+          "id": "APPROVAL-1",
+          "revision": "1",
+          "state": "approved",
+          "type": "approval"
+        },
+        {
+          "id": "REL-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "release"
+        },
+        {
+          "id": "SIG-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "signal"
+        },
+        {
+          "evidence_locator": "metric://success_ratio",
+          "id": "OBS-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "observation"
+        },
+        {
+          "id": "INC-1",
+          "revision": "1",
+          "state": "validated",
+          "type": "incident"
+        },
+        {
+          "id": "CR-1",
+          "revision": "1",
+          "state": "approved",
+          "type": "change_request"
+        }
+      ],
+      "schema_version": "1.0"
+    },
+    "stage": "gate_2"
+  },
+  "operation": "trace_stage_check",
+  "source_ref": "tests/fixtures/trace/release-ready.json",
+  "tags": [],
+  "title": "An implements edge naming another requirement revision is not Gate 2 lineage",
+  "trusted": {}
+}

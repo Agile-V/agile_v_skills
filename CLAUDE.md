@@ -22,6 +22,7 @@ Load `agile-v-core` first, then use the smallest complete [installation profile]
 | `core-minimal` | Requirements, review, and lifecycle guidance |
 | `verified-build` | Baselined implementation, independent test design, and verification |
 | `existing-repo` | Existing-code understanding, impact, regression, and diff evidence |
+| `production-delivery` | Recommended default for a production software change: scoped requirements, plan, build, independent verification, release, operations, and Evolve |
 | `regulated` | Risk, controls, safety, security, intended-use validation, and release evidence |
 | `business-preview` | Locally reviewed draft business and C-Suite contracts |
 

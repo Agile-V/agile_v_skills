@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "DODPOL-0042",
+  "task_id": "AAV-0042",
+  "baseline_ref": "BASELINE-0042",
+  "risk_level": "L2",
+  "owner_role": "build-agent",
+  "created_at": "2026-12-01T09:00:00Z",
+  "checks": [
+    {
+      "id": "DOD-TESTS",
+      "kind": "manual",
+      "category": "test",
+      "description": "Tester reads the test log by hand.",
+      "selector": [
+        "tests/test_slug.py"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "min_executed": 3,
+        "max_failed": 0
+      },
+      "required_for": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "produces": [
+        "test_result",
+        "observed_test_outcome"
+      ],
+      "allow_write_scope": [
+        ".pytest_cache",
+        "build"
+      ]
+    },
+    {
+      "id": "DOD-COVERAGE",
+      "kind": "measurement",
+      "category": "quality",
+      "description": "Measure line coverage for the changed module.",
+      "thresholds": [
+        {
+          "metric": "line_coverage",
+          "operator": "ge",
+          "value": 85,
+          "unit": "percent"
+        }
+      ],
+      "required_for": [
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "produces": [
+        "requirement_satisfaction"
+      ]
+    }
+  ]
+}

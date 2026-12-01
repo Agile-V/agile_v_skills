@@ -7,68 +7,66 @@ Usage:
 Checks schema, unique task IDs, self/missing dependencies, dependency cycles,
 requirement lineage, ambiguous write scope, overlapping parallel writes and
 exclusive resource conflicts. It does not execute tasks.
+
+Relative paths are resolved against the current working directory. Exit
+codes: 0 no error findings, 1 error findings, 2 the input could not be
+checked (missing, unreadable or malformed file; with --json a JSON object
+``{"status": "error", "error": ..., "file": ...}`` is printed). Semantic
+checks run only on schema-valid records.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 try:
-    from tools._common import ROOT, load_json, load_yaml
+    from tools._common import (
+        ROOT, CheckerInputError, dumps_report, finding_counts, guarded, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 except ImportError:  # executed as a script
-    from _common import ROOT, load_json, load_yaml  # noqa: E402
+    from _common import (  # noqa: E402
+        ROOT, CheckerInputError, dumps_report, finding_counts, guarded, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 
 from contracts import workflow  # noqa: E402
 
 SCHEMA = ROOT / "schemas" / "EXECUTION_PLAN.schema.json"
 
 
-def _load(path: Path) -> dict:
-    return load_json(path) if path.suffix == ".json" else load_yaml(path)
-
-
 def check(path: Path, *, frontier: bool = False) -> dict:
-    plan = _load(path)
-    findings = [
-        workflow.finding("SCHEMA_INVALID", f"{list(error.path)}: {error.message}")
-        for error in Draft202012Validator(load_json(SCHEMA)).iter_errors(plan)
-    ]
-    findings += workflow.execution_plan_findings(plan)
+    """Check one plan; raises CheckerInputError when it cannot be read or evaluated."""
+    plan = load_record(path, label="execution plan")
+    findings = [workflow.finding("SCHEMA_INVALID", message) for message in schema_errors(plan, SCHEMA)]
+    schema_valid = not findings
+    if schema_valid:
+        findings = guarded(workflow.execution_plan_findings, plan, path=path)
     result = {
         "file": path.as_posix(),
         "plan_digest": workflow.execution_plan_digest(plan),
         "findings": findings,
     }
     if frontier:
-        result["frontier"] = workflow.execution_plan_frontier(plan)
+        result["frontier"] = guarded(workflow.execution_plan_frontier, plan, path=path) if schema_valid else []
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--file", required=True, help="execution plan YAML/JSON file")
+    parser.add_argument("--file", required=True, help="execution plan YAML/JSON file (relative to the current directory)")
     parser.add_argument("--frontier", action="store_true", help="also print the plan frontier")
     parser.add_argument("--json", action="store_true", help="emit machine-readable findings")
     args = parser.parse_args(argv)
-    path = Path(args.file)
-    if not path.is_absolute():
-        path = ROOT / path
-    if not path.exists():
-        print(f"execution plan not found: {path}", file=sys.stderr)
-        return 2
-    result = check(path, frontier=args.frontier)
-    payload = {
-        "status": workflow.findings_status(result["findings"]),
-        "errors": sum(1 for item in result["findings"] if item["severity"] == "error"),
-        "warnings": sum(1 for item in result["findings"] if item["severity"] == "warning"),
-        **result,
-    }
+    path = resolve_user_path(args.file)
+    try:
+        result = check(path, frontier=args.frontier)
+    except CheckerInputError as error:
+        return report_input_error(error, as_json=args.json)
+    payload = {**finding_counts(result["findings"]), **result}
     if args.json:
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        print(dumps_report(payload))
     else:
         print(f"{payload['status'].upper()} {path.name} ({payload['errors']} errors, {payload['warnings']} warnings)")
         for item in payload["findings"]:
@@ -79,4 +77,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

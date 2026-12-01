@@ -1,0 +1,74 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-extensions",
+  "domain": "generic",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted",
+    "warning_codes": [
+      "EXT_REQUIRES_UNKNOWN"
+    ]
+  },
+  "id": "AVB-WFEXT-006",
+  "input": {
+    "manifest": {
+      "extension": {
+        "activation": {
+          "condition": "change touches authentication, secrets or a trust boundary",
+          "trusted_config_ref": "project POLICY.yaml security_trigger section"
+        },
+        "description": "Declarative security review lens for risk-triggered changes.",
+        "digest": "sha256:a141e3c89ed641db2a5deffb44b3ddcf47fdd8138112e4c5f47a50d5ec486c46",
+        "enforcement_claim": "advisory",
+        "entry_path": "lens.md",
+        "executes_on_load": false,
+        "grants_permissions": false,
+        "id": "EXT-BENCH-SECURITY-LENS",
+        "interface_range": ">=1.0 <2.0",
+        "kind": "review_lens",
+        "owner": "agile-v.org",
+        "provides": [
+          "org.agile-v.review.security-lens"
+        ],
+        "requires": [
+          "org.agile-v.review.unknown-lens"
+        ],
+        "supported_domains": [
+          "generic",
+          "software"
+        ],
+        "supported_risk_levels": [
+          "L1",
+          "L2",
+          "L3",
+          "L4"
+        ],
+        "tests": [
+          "benchmarks/agilev-bench/workflow AVB-WFEXT-001"
+        ],
+        "version": "1.0.0",
+        "weaken_core_controls": false
+      },
+      "schema_version": "1.0"
+    }
+  },
+  "operation": "extension_manifest_check",
+  "source_ref": "extensions/manifest.schema.json",
+  "tags": [],
+  "title": "A required capability no catalog skill provides is a warning, not a rejection",
+  "trusted": {
+    "files": {
+      "lens.md": "# Security review lens\n\nAdds review scope for risk-triggered changes. It approves nothing.\n"
+    },
+    "skills": {
+      "agile-v-core": {
+        "capabilities": {
+          "provides": [
+            "org.agile-v.core.lifecycle"
+          ]
+        },
+        "name": "agile-v-core"
+      }
+    }
+  }
+}

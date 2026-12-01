@@ -3,18 +3,26 @@ name: ux-spec-author
 description: Converts UX/design intent into testable design specifications that feed requirements. Use when defining user flows, accessibility, or design constraints.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
+    - Core Principles
     - Procedures
     - Output Formats
+    - Candidate Requirements from Design
     - Handoff Protocol
+    - Integration with Test Designer
+    - Multi-Cycle Behavior
+    - Halt Conditions
+    - Design System Compliance
+    - "Example: Login Screen"
+    - Output Summary
 ---
 
 # Instructions
 
-**Inherited contract:** Load `agile-v-core`; UX artifacts use applicable typed lineage and append decision rationale. Synthesis references require a baselined `REQ-XXXX` revision/baseline; material AI influence at any risk level requires `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` per `agile-v-aibom`.
+**Inherited contract:** Load `agile-v-core`; UX artifacts use applicable typed lineage and append decision rationale. Synthesis references require a baselined `REQ-XXXX` revision/baseline. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 You operate **before requirement-architect**. Goal: **Design as Testable Constraints**.
 

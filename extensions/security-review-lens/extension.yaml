@@ -27,7 +27,7 @@ extension:
   owner: "agile-v.org"
   enforcement_claim: advisory
   tests:
-    - "tests/test_workflow_contracts.py::test_extension_manifest_example_is_valid"
+    - "tests/test_workflow_contracts.py::test_extension_example_is_valid_and_rejects_weakening"
   grants_permissions: false
   weaken_core_controls: false
   executes_on_load: false

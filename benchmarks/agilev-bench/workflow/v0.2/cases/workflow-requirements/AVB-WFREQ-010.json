@@ -1,0 +1,63 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-requirements",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted"
+  },
+  "id": "AVB-WFREQ-010",
+  "input": {
+    "requirements": {
+      "baseline_id": "BASELINE-0042",
+      "requirements": [
+        {
+          "acceptance": [
+            "slugify('release ') returns 'release-'.",
+            "slugify('release-') returns 'release-' unchanged.",
+            "p95 latency < 200 ms when load > 100 rps."
+          ],
+          "baseline_id": "BASELINE-0042",
+          "id": "REQ-0042",
+          "negative_acceptance": [
+            "slugify('release ') does not strip the separator to 'release'."
+          ],
+          "quality_attributes": [
+            "compatibility"
+          ],
+          "rationale": "Stored identifiers rely on the trailing dash as a namespace separator.",
+          "revision": "2",
+          "source_ids": [
+            "OBS-0017"
+          ],
+          "statement": "slugify shall preserve a trailing dash when the input ends with one or more spaces.",
+          "status": "baselined",
+          "verification_method": "test"
+        }
+      ],
+      "schema_version": "2.0",
+      "scope": {
+        "affected_interfaces": [
+          "slugify"
+        ],
+        "assumptions": [
+          "Existing callers pass UTF-8 strings."
+        ],
+        "exclusions_rationale": "Non-goals preserve compatibility with stored identifiers and the public API.",
+        "in_scope": [
+          "slugification behavior for generated identifiers"
+        ],
+        "non_goals": [
+          "database identifier migration",
+          "public API redesign"
+        ],
+        "objective": "Preserve trailing dashes in generated identifiers."
+      }
+    }
+  },
+  "operation": "requirements_lint",
+  "source_ref": "tests/fixtures/schemas/requirements_v2.positive.json",
+  "tags": [],
+  "title": "Comparison operators in an acceptance criterion are not template placeholders",
+  "trusted": {}
+}

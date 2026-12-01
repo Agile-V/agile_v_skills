@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/benchmarks/agilev-bench/workflow/result.schema.json",
+  "title": "AgileV-Bench workflow-conformance per-case result (v0.2, one JSON object per line)",
+  "description": "Same shape as the v0.1 result schema with benchmark_version 0.2. actual_reason_codes lists error-severity codes only; warning-severity diagnostics go to actual_warning_codes. actual_output carries the operation-specific output for execution_plan_frontier and route_prompt cases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["benchmark_version", "runtime", "case_id", "expected_status", "actual_status",
+               "expected_reason_codes", "actual_reason_codes", "latency_ms", "notes"],
+  "properties": {
+    "benchmark_version": {"const": "0.2"},
+    "runtime": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["reference", "runtime-release", "runtime-development", "live-agent-platform"]},
+        "release": {"type": "string"},
+        "artifact_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "case_id": {"type": "string", "pattern": "^AVB-WF[A-Z]+-[0-9]{3}$"},
+    "expected_status": {"enum": ["admitted", "rejected", "proposed"]},
+    "actual_status": {"enum": ["admitted", "rejected", "proposed", "error", "not_executed"]},
+    "expected_reason_codes": {"type": "array", "items": {"type": "string"}},
+    "actual_reason_codes": {"type": "array", "items": {"type": "string"}},
+    "actual_warning_codes": {"type": "array", "items": {"type": "string"}},
+    "actual_output": {},
+    "latency_ms": {"type": ["number", "null"], "minimum": 0},
+    "token_cost": {"type": ["number", "null"], "minimum": 0},
+    "human_review_time_s": {"type": ["number", "null"], "minimum": 0},
+    "notes": {"type": "string"}
+  }
+}

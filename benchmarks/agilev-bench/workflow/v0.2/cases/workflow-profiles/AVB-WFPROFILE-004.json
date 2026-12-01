@@ -1,0 +1,201 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-profiles",
+  "domain": "generic",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted"
+  },
+  "id": "AVB-WFPROFILE-004",
+  "input": {
+    "profile": {
+      "always_load": [
+        "agile-v-core"
+      ],
+      "description": "Benchmark delivery route from scoped requirements to monitored operation and Evolve.",
+      "packaging_profile": "bench-package",
+      "preview_skills": [
+        {
+          "approval_required": true,
+          "skill": "agile-v-aibom"
+        }
+      ],
+      "profile": "bench-delivery",
+      "schema_version": "1.0",
+      "stages": {
+        "build": [
+          "build-agent",
+          "test-designer"
+        ],
+        "evolve": [
+          "agile-v-lifecycle"
+        ],
+        "operate": [
+          "observability-planner"
+        ],
+        "plan": [
+          "agile-v-pipeline",
+          "agile-v-control-matrix"
+        ],
+        "prove": [
+          "test-designer",
+          "red-team-verifier"
+        ],
+        "release": [
+          "release-manager"
+        ],
+        "specify": [
+          "requirement-architect",
+          "logic-gatekeeper"
+        ]
+      },
+      "version": "1.0"
+    }
+  },
+  "operation": "workflow_profile_check",
+  "source_ref": "profiles/workflows/workflow-profile.schema.json",
+  "tags": [],
+  "title": "A draft skill listed as an approval-required preview is admitted",
+  "trusted": {
+    "packaging_profiles": {
+      "bench-package": {
+        "channel": "stable",
+        "include": [
+          "agile-v-aibom",
+          "agile-v-control-matrix",
+          "agile-v-core",
+          "agile-v-lifecycle",
+          "agile-v-pipeline",
+          "build-agent",
+          "logic-gatekeeper",
+          "observability-planner",
+          "red-team-verifier",
+          "release-manager",
+          "requirement-architect",
+          "test-designer"
+        ],
+        "name": "bench-package"
+      }
+    },
+    "skills": {
+      "agile-v-aibom": {
+        "name": "agile-v-aibom",
+        "path": "agile-v-aibom/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "draft"
+      },
+      "agile-v-control-matrix": {
+        "name": "agile-v-control-matrix",
+        "path": "agile-v-control-matrix/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "agile-v-core": {
+        "name": "agile-v-core",
+        "path": "agile-v-core/SKILL.md",
+        "routing": {
+          "prerequisites": []
+        },
+        "status": "stable"
+      },
+      "agile-v-lifecycle": {
+        "name": "agile-v-lifecycle",
+        "path": "agile-v-lifecycle/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "agile-v-pipeline": {
+        "name": "agile-v-pipeline",
+        "path": "agile-v-pipeline/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "build-agent": {
+        "name": "build-agent",
+        "path": "build-agent/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-pipeline"
+          ]
+        },
+        "status": "stable"
+      },
+      "logic-gatekeeper": {
+        "name": "logic-gatekeeper",
+        "path": "logic-gatekeeper/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "requirement-architect"
+          ]
+        },
+        "status": "stable"
+      },
+      "observability-planner": {
+        "name": "observability-planner",
+        "path": "observability-planner/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "red-team-verifier": {
+        "name": "red-team-verifier",
+        "path": "red-team-verifier/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "test-designer"
+          ]
+        },
+        "status": "stable"
+      },
+      "release-manager": {
+        "name": "release-manager",
+        "path": "release-manager/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "requirement-architect": {
+        "name": "requirement-architect",
+        "path": "requirement-architect/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "agile-v-core"
+          ]
+        },
+        "status": "stable"
+      },
+      "test-designer": {
+        "name": "test-designer",
+        "path": "test-designer/SKILL.md",
+        "routing": {
+          "prerequisites": [
+            "requirement-architect"
+          ]
+        },
+        "status": "stable"
+      }
+    }
+  }
+}

@@ -83,6 +83,8 @@ is updated only by a reviewed PR carrying a `verified` record.
 AgileV-Bench v0.1 (`benchmarks/agilev-bench/`) extends the corpus available to
 runtimes; runtimes may publish scored results with `tools/run_agilev_bench.py --score`.
 No runtime result is published for v0.1.
+The v0.2 workflow-conformance extension (106 cases,
+`benchmarks/agilev-bench/workflow/`) likewise has no published runtime result.
 
 ## Skills-side workflow contracts (2026-12-01)
 

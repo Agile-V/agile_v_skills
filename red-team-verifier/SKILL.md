@@ -3,7 +3,7 @@ name: red-team-verifier
 description: The Verification Agent — challenges Build Agent artifacts via independent verification. Executes tests against artifacts. Use to audit code, schematics, or firmware against requirements.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.0"
+  version: "2.1"
   standard: "Agile V"
   author: agile-v.org
   adapted_from:
@@ -18,12 +18,13 @@ metadata:
     - Bounded Repair Loops
     - Failure Taxonomy (FT codes)
     - Eval Gate & EVAL_RESULTS
-    - Verification Record & Verification Summary
+    - Verification Record
+    - Verification Summary (Gate 2 Handoff)
     - Control Matrix Conformance Checks
     - Stub & Anti-Pattern Detection
     - Severity & Disposition
     - Feedback Protocol
-    - Multi-Cycle Verification
+    - AI-BOM Verification Checklist
     - Agentic Interoperability Verification
     - Multi-Cycle Verification
     - Human Oversight Case Verification (L2+)
@@ -71,19 +72,9 @@ process, not an in-place edit by the verifier. See
 
 ## Bounded Repair Loops
 
-Repair is bounded by the control matrix and the durable run record:
-
-| Limit | Default |
-|---|---|
-| Attempts per cause | 3 (or the lower policy cap) |
-| Elapsed time | Approved task budget |
-| Cost/tokens | Approved limit; unknown usage is not zero |
-| No progress | Identical failure signature without new evidence |
-| Escalate | Risk/scope/authority ambiguity, environment fault, cap exhaustion |
-
-A `DONE` string is not a state change. A restart does not reset the attempt
-count or erase the journal. Exhaustion produces a blocker or escalation, never
-an implicit pass.
+Repair is bounded by the control matrix `repair_loops` policy and its durable
+attempt journal; see `agile-v-control-matrix` § Bounded Repair Loops. If no
+control matrix applies, use those defaults and record `projection_source: manual`.
 
 ## Failure Taxonomy (FT codes)
 
@@ -166,7 +157,7 @@ Report as: `VER-XXXX | — | REQ | FLAG:STUB/ANTI/CRITICAL | FT-TOOL | descripti
 
 ## AI-BOM Verification Checklist
 
-When verifying any materially AI-assisted task (`L0`–`L4`), check:
+When verifying any materially AI-assisted task (`L0`–`L4`), check the items below. Where `templates/AI_RUN_MANIFEST.yaml` (`agile-v-aibom`, preview) is not available, the evidence summary's record of model/runtime identity, loaded skills, tools, context sources and affected artifacts stands in for the manifest.
 
 | Check | L0-L1 | L2 | L3-L4 |
 |-------|-------|-----|--------|

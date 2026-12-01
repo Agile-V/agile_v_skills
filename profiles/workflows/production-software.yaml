@@ -6,6 +6,11 @@
 # verification, release, operations and Evolve. It is a presentation and
 # installation convenience, never a risk classification or waiver: a risk,
 # safety, data or firmware trigger can escalate the route.
+#
+# Stages start at `specify`; the `classify` entry step (risk classification) is
+# performed by agile-v-core before it. Test design starts at `build` in
+# parallel with implementation, so test-designer is listed under both `build`
+# and `prove` (test execution and independent verification).
 schema_version: "1.0"
 profile: production-software
 version: "1.0"
@@ -20,9 +25,11 @@ stages:
     - logic-gatekeeper
   plan:
     - agile-v-pipeline
+    - agile-v-control-matrix
   build:
     - build-agent
     - agile-v-behavioral
+    - test-designer
   prove:
     - test-designer
     - red-team-verifier
@@ -46,10 +53,8 @@ conditional:
     - threat-modeler
   intended_use_trigger:
     - validation-agent
-  high_assurance:  # use the regulated package; production-delivery does not install these by default
+  high_assurance:  # use the regulated package; production-delivery does not install these
     - agile-v-compliance
-    - agile-v-control-matrix
-    - compliance-auditor
     - safety-engineer
 domain_build:
   - build-agent-python

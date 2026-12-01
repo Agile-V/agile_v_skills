@@ -3,15 +3,17 @@ name: logic-gatekeeper
 description: Validates requirements for ambiguity and physical hardware constraints. Use this after requirements are generated but before code/hardware synthesis begins.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.8"
+  version: "1.9"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
-    - Requirements Source & Procedures
+    - Requirements Source
+    - Procedures
     - Scope and Non-Goals Review
-    - Multi-Cycle Re-Validation
+    - Multi-Cycle Re-Validation (C2+)
     - Halt Conditions
     - Human-Origin Evidence Preservation
+    - Qualification Boundary
 ---
 
 # Instructions
@@ -31,19 +33,20 @@ You are the **Verification shadow** for the Requirement Architect. Goal: prevent
 ## Scope and Non-Goals Review
 
 A revision with strong statements but no reviewed exclusions is not a complete
-baseline. Review the v2 scope envelope as a first-class artifact:
+baseline (`agile-v-core` Directive 13). Review the v2 scope envelope as a
+first-class artifact; record each failed check as `FND-XXXX` with this category:
 
-| Check | Finding |
+| Check | Finding category |
 |---|---|
-| Objective names the intended change, not the solution | `FND-SCOPE-OBJECTIVE` |
-| In-scope list covers the changed behavior and interfaces | `FND-SCOPE-INCOMPLETE` |
-| Non-goals are explicit and reviewed (one line is enough for lean work) | `FND-SCOPE-NONGOAL` |
-| Exclusions have a rationale when compatibility or interfaces are affected | `FND-SCOPE-RATIONALE` |
-| Every requirement has observable acceptance and, where behavioral, a negative example | `FND-ACCEPTANCE-GAP` |
-| Scope was not changed in place during build | `FND-SCOPE-DRIFT` |
+| `scope.objective` names the intended change, not the solution | `SCOPE-OBJECTIVE` |
+| `scope.in_scope` covers the changed behavior and `scope.affected_interfaces` | `SCOPE-INCOMPLETE` |
+| `scope.non_goals` are explicit and reviewed (one line is enough for lean work) | `SCOPE-NONGOAL` |
+| `scope.exclusions_rationale` is present when compatibility or interfaces are affected | `SCOPE-RATIONALE` |
+| Every requirement has observable acceptance and, where behavioral, a negative example | `ACCEPTANCE-GAP` |
+| Scope matches the last baselined scope digest (C2+) | `SCOPE-DRIFT` |
 
 Run `python tools/check_requirements.py --file .agile-v/REQUIREMENTS.yaml --json`
-as a deterministic pre-check. Fix structural errors; treat vague-language
+as a deterministic pre-check. If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually. Fix structural errors; treat vague-language
 warnings as questions requiring reviewer judgment, not as proof of quality.
 Never edit the scope, acceptance criteria or baseline to resolve your own
 finding — the Requirement Architect revises.

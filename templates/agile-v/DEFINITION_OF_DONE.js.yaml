@@ -1,4 +1,6 @@
 # JavaScript/TypeScript Definition of Done template.
+# Authored by test-designer with agile-v-pipeline at plan time and fixed before build;
+# the Build Agent executes it and records the result, but never edits or relaxes it.
 # Validate with:
 #   python tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml --json
 schema_version: "1.0"
@@ -6,7 +8,7 @@ policy_id: "DODPOL-JS-0042"
 task_id: "AAV-0042"
 baseline_ref: "BASELINE-0042"
 risk_level: "L2"
-owner_role: "build-agent"
+owner_role: "test-designer"
 checks:
   - id: "DOD-UNIT"
     kind: "command"

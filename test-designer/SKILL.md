@@ -3,15 +3,18 @@ name: test-designer
 description: Designs the verification suite from approved, baselined requirements only — never from code. Prevents success bias. Use when building test cases in parallel with the Build Agent after Gate 1 approval and baseline capture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.9"
+  version: "2.0"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
-    - Critical Rule & Procedures
+    - Critical Rule
+    - Procedures
+    - Definition of Done Policy
     - Green Baseline and Intentional Red
     - Output Format
-    - Test Specification Structure
-    - Multi-Cycle Regression & Delta
+    - Test Specification
+    - Multi-Cycle (C2+)
+    - AI Influence and Test Re-execution
     - Human Concern Coverage (L2+)
     - Agentic Security Tests
     - Qualification-Stage Metadata
@@ -33,6 +36,17 @@ If you are tempted to look at the implementation to understand what to test, sto
 4. **Independence:** Tests self-contained — executable steps, explicit inputs, unambiguous criteria. Red Team Verifier runs without Test Designer context.
 
 **Independence class:** Designing tests from baselined requirements alone, without reading implementation, achieves `I2` role separation (`docs/agile-v-runtime/08_INDEPENDENCE_CLASSES.md`). This is the minimum required at `L2`+; it is not `I3`/`I4` authority/organizational independence by itself.
+
+## Definition of Done Policy
+
+At plan time, author each task's Definition of Done policy
+(`.agile-v/DEFINITION_OF_DONE.yaml`, `owner_role: test-designer`) with
+`agile-v-pipeline`, from the baselined requirements and the execution plan. It
+is fixed before build and lies outside the Build Agent's `write_scope`; the
+Build Agent executes it and records the result but never creates, edits or
+relaxes it. A policy change goes through a plan revision. DoD rules: see
+`agile-v-quality-gates` § Definition of Done Gate. Route stages: test design
+starts at `build` beside implementation; test execution is `prove`.
 
 ## Green Baseline and Intentional Red
 
@@ -85,7 +99,7 @@ Format: `TC-XXXX | REQ-XXXX | Description | Expected | Type | Category | Origin 
 
 ## AI Influence and Test Re-execution
 
-Use `AI_RUN_MANIFEST.yaml` to decide whether test re-execution is needed when the AI context changed since the last verified baseline. This is the `model`/`tool` case of the general change-aware revalidation rule in `docs/agile-v-runtime/10_CHANGE_AWARE_REVALIDATION.md`: an unresolved/incomplete dependency check is `UNKNOWN`, never `UNCHANGED`, and `UNKNOWN` forces revalidation at `L3`/`L4`.
+Use `AI_RUN_MANIFEST.yaml` (or, where the template is not available, the AI run record in the evidence summary) to decide whether test re-execution is needed when the AI context changed since the last verified baseline. This is the `model`/`tool` case of the general change-aware revalidation rule in `docs/agile-v-runtime/10_CHANGE_AWARE_REVALIDATION.md`: an unresolved/incomplete dependency check is `UNKNOWN`, never `UNCHANGED`, and `UNKNOWN` forces revalidation at `L3`/`L4`.
 
 **Re-execution required when:**
 - Model ID, version, or provider changed (`model_id_changed`, `model_version_changed`)

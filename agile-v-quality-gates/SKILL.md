@@ -3,7 +3,7 @@ name: agile-v-quality-gates
 description: Quality validation gates for Agile V agents. Adds interface validation, test quality checks, data type awareness, and time allocation guidance to prevent common failure patterns identified in comprehensive testing.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.2"
+  version: "2.3"
   standard: "Agile V"
   compliance: "Supports ISO 9001/ISO 27001-aligned design controls; not a conformity or certification claim"
   author: agile-v.org
@@ -17,6 +17,9 @@ metadata:
     - Data Type Awareness Gate
     - Time Allocation Gate
     - Common Failure Patterns
+    - Usage in Workflow
+    - AI-BOM Quality Gates (AIBOM-G0..AIBOM-G7)
+    - Companion Skills
 ---
 
 # Instructions
@@ -155,18 +158,30 @@ def test_publish():
 
 ## Definition of Done Gate
 
-A green exit code is not a Definition of Done. Use a task policy
+This section owns the Definition of Done (DoD) rules; other skills point here.
+A green exit code is not a Definition of Done (`agile-v-core` Directive 14).
+Use a task policy `.agile-v/DEFINITION_OF_DONE.yaml`
 (`schemas/DEFINITION_OF_DONE.schema.json`) and a recorded result
-(`schemas/DEFINITION_OF_DONE_RESULT.schema.json`):
+`.agile-v/DEFINITION_OF_DONE_RESULT.yaml`
+(`schemas/DEFINITION_OF_DONE_RESULT.schema.json`).
+
+**Ownership:** the policy is authored by `test-designer` with
+`agile-v-pipeline` at plan time, fixed before build and outside the Build
+Agent's `write_scope`. The Build Agent executes it and records the result; it
+never creates, edits or relaxes the policy. A policy change goes through a plan
+revision.
 
 - Commands are **argv arrays with explicit selectors**, not shell strings.
 - Test checks declare `expected.min_executed >= 1`; a pass with zero executed
   tests is a failure.
+- A check is required when its `required_for` contains the policy risk level.
 - Record exit code, executed/failed/skipped counts, measurements, subject
   digests before and after, and an evidence locator.
-- Reject a pass when the exit code is non-zero, a required check was skipped,
-  a threshold was not applied, the subject changed during execution, or the
-  result is bound to a stale subject.
+- Every required check whose status is not `pass` blocks completion. Reject a
+  pass when the exit code is non-zero (expected `0` unless declared),
+  `failed_tests` exceeds `expected.max_failed`, a threshold was not applied
+  or its unit differs, the subject changed during execution, or the result
+  is bound to a stale subject or another policy, baseline or task.
 - Keep the **green baseline** on the unchanged base commit separate from the
   **intentional red** acceptance run. Prove the expected failure on an
   isolated subject; do not require the baseline itself to fail.
@@ -174,11 +189,14 @@ A green exit code is not a Definition of Done. Use a task policy
   the existing Evidence Bundle v2 / adapter route decide admissibility.
 
 ```bash
-python tools/check_definition_of_done.py --policy DOD.yaml --result result.yaml --subject-digest sha256:... --json
+python tools/check_definition_of_done.py --policy .agile-v/DEFINITION_OF_DONE.yaml --result .agile-v/DEFINITION_OF_DONE_RESULT.yaml --subject-digest sha256:... --json
 ```
 
-A command that no tool provides is `NOT_AVAILABLE`, not a pass. Do not invent
-commands for an absent toolchain.
+If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
+A command that no tool provides is likewise `NOT_AVAILABLE`, recorded in the
+result as `status: error` with `notes: NOT_AVAILABLE`, never a pass. Do not
+invent commands for an absent toolchain. Normative detail:
+`docs/agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md` § 2.
 
 ## Data Type Awareness Gate
 
@@ -336,10 +354,10 @@ TOTAL MINIMUM: 240 minutes (4 hours)
 
 **From testing data:**
 
-| Task Complexity | Rushed Time | Quality | Adequate Time | Quality |
-|----------------|-------------|---------|---------------|---------|
-| **Simple** | 7 min | 100% | 30 min | 100% | ← Same quality
-| **Complex** | 36 min | 68% | 65 min | 100% | ← Time matters!
+| Task Complexity | Rushed Time | Quality | Adequate Time | Quality | Note |
+|----------------|-------------|---------|---------------|---------|------|
+| **Simple** | 7 min | 100% | 30 min | 100% | Same quality |
+| **Complex** | 36 min | 68% | 65 min | 100% | Time matters |
 
 **Lesson:** Simple tasks can be fast. Complex tasks need adequate time.
 
@@ -510,7 +528,6 @@ This skill works with:
 
 ---
 
-**Version:** 2.1  
 **Based on:** Comprehensive framework testing (May 2026)  
 **Prevents:** Interface bugs, type errors, test gaps, rushed implementations  
 **Expected Impact:** +12% quality improvement on complex tasks

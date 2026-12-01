@@ -11,7 +11,14 @@
 ## 1. Operations planning moves left
 
 For a production change, the operational acceptance contract is drafted with
-the requirement revision, before Gate 1 freezes the baseline. The plan answers:
+the requirement revision, before Gate 1 freezes the baseline.
+`observability-planner` drafts it with `release-manager`;
+`requirement-architect` includes it in the revision presented at Gate 1.
+During `plan`, `agile-v-pipeline` only confirms that it still matches the
+frozen baseline. `release-manager` owns the record contract. After Gate 2,
+`release-manager` and `observability-planner` work in parallel (monitoring is
+live before rollout), followed by operate, the cycle review and
+`agile-v-lifecycle`. The plan answers:
 
 - Which requirement revision is being observed?
 - What is the measurable signal and its owner?
@@ -24,7 +31,23 @@ plan. Approval of a release plan and authority to execute a specific
 deployment remain distinct decisions.
 
 Schema: [`schemas/OPERATIONAL_ACCEPTANCE.schema.json`](../../schemas/OPERATIONAL_ACCEPTANCE.schema.json).
+Reference semantics: `contracts/workflow.py::operational_acceptance_findings`.
 Checker: `python tools/check_workflow_records.py --kind operational --file ...`.
+
+The optional `stage` field records where the record is evaluated:
+`specify`, `plan`, `build` or `prove` for the drafted plan, `release` or
+`operate` once it is used for the release decision. A record without `stage`
+is evaluated as a release record. Artifact identity and fabrication
+authorization that cannot exist before the artifact does (firmware
+`image_digest`; PCB `archive_digest`, `fabrication_authorized`,
+`fabrication_authorization_ref`) are required from `release`; when present
+earlier they are still checked.
+
+Checks for every kind: `schema_version` is `1.0`; `requirement_ref` is
+`REQ-XXXX@revision`; `owner_role` is set; `artifact_kind` is one of the four
+kinds below. A `threshold` has an operator (`ge`, `gt`, `le`, `lt`, `eq`,
+`neq`), a numeric value and a duration window such as `15m`; an
+`observation_window` is a duration.
 
 ## 2. Domain-appropriate evidence
 
@@ -56,10 +79,10 @@ reported as a warning, not silently treated as a service SLO.
 
 ### 2.3 Firmware
 
-Required: `image_digest`, `board_revision`, `bootloader_revision`,
-`target_hardware`, `recovery_path`, `bench_or_hil_ref`, `observed_behavior`,
-`threshold`, `observation_window`, `rollback_plan_ref`,
-`rollback_verification_ref`.
+Required: `signal`, `measurement_ref`, `board_revision`,
+`bootloader_revision`, `target_hardware`, `recovery_path`, `bench_or_hil_ref`,
+`observed_behavior`, `threshold`, `observation_window`, `rollback_plan_ref`,
+`rollback_verification_ref`; from `release`, `image_digest` (full sha256).
 
 The signed image, target board and bootloader are bound by exact identity. A
 simulator or HIL result is labelled as such; it does not become a physical
@@ -68,9 +91,12 @@ target or an explicitly equivalent staging configuration.
 
 ### 2.4 PCB
 
-Required: `archive_digest`, `revision`, `bom_ref`, `fabrication_scope`,
-`fabrication_authorized`, `fabrication_authorization_ref`,
-`receiving_inspection`, `bring_up_plan`, `containment_plan`.
+Required: `revision`, `bom_ref`, `fabrication_scope`,
+`receiving_inspection`, `bring_up_plan`, `containment_plan`; from `release`,
+`archive_digest` (full sha256), `fabrication_authorized: true` and
+`fabrication_authorization_ref`. The record drafted before Gate 1 declares
+`stage: specify` and leaves fabrication unauthorized; `fabrication_authorized:
+true` at any stage requires `fabrication_authorization_ref`.
 
 The exact reviewed manufacturing archive is identified by full digest. Physical
 fabrication requires explicit human authorization and an appropriate
@@ -104,9 +130,18 @@ boundary and records a result receipt.
 ## 4. Cycle review (Evolve)
 
 Schema: [`schemas/CYCLE_REVIEW.schema.json`](../../schemas/CYCLE_REVIEW.schema.json).
+Reference semantics: `contracts/workflow.py::cycle_review_findings`.
 Checker: `python tools/check_workflow_records.py --kind cycle-review --file ...`.
-When the review qualifies a control change, the runtime may pass
-`--current-baseline-ref BASELINE-...` to enforce the same-task guard.
+The review names the baseline under review in `baseline_ref`; a trusted caller
+may additionally pass `--current-baseline-ref BASELINE-...`. The same-task
+guard compares every control change with both (§4.3).
+
+Checks: `review_kind` is `release`, `merge`, `batch` or `incident`; a
+`release` review has `release_ref`; an open observation window
+(`observation_window_closed` not `true`) is reported as pending (warning), not
+closed. Each improvement has a unique `IMP-` id, `owner_role`, `due_date`,
+non-empty `evidence_refs` and a status (`proposed`, `approved`, `deployed`,
+`validated`, `rejected`); `validated` requires `effectiveness_evidence`.
 
 A cycle review is a compact view over existing records, not a new
 corrective-action ontology. It links delivery facts, operating outcomes,
@@ -134,7 +169,9 @@ escalation.
 - Effectiveness evidence once the improvement is validated.
 
 The review may say `no_material_improvement: {proposed: false, rationale: ...}`.
-It never demands a fabricated defect or a finding quota.
+It never demands a fabricated defect or a finding quota. A review with an
+empty `improvements` list must say so this way (schema and
+`CYCLE_IMPROVEMENT_OR_RATIONALE`).
 
 ### 4.3 No goalpost moving
 
@@ -147,14 +184,23 @@ conversion lifecycle:
 3. obtain independent owner approval (the proposer is not the approver);
 4. activate in a **future** versioned baseline.
 
-The current task cannot weaken its own acceptance rules. A review that tries to
-make a control change effective for the baseline under review is rejected by
+The current task cannot weaken its own acceptance rules. An improvement with
+`changes_controls: true` needs `governance_conversion_ref`,
+`independent_approval_ref`, `effective_for_future_baseline: true` and an
+`effective_baseline_ref` naming the future baseline
+(`CYCLE_CONTROL_CHANGE_BASELINE_MISSING` without it). A review that makes a
+control change effective for the baseline under review (`baseline_ref`) or
+the trusted current baseline is rejected by
 `contracts/workflow.py::cycle_review_findings` (`SAME_TASK_CONTROL_CHANGE`).
 Rollback of a deployed control is itself a governance change.
 
 ### 4.4 Metrics
 
 Report definitions, denominators and missing data. Do not rank individuals.
+Every metric has an explicit `denominator`. `value` is a number, or `null`
+with `missing_data: true` and a `missing_reason`; a metric that declares
+`missing_data: true` must not also carry a value, and a `null` value without
+`missing_data: true` is rejected (missing is not zero).
 
 | Metric | Measurement |
 |---|---|
@@ -176,7 +222,7 @@ denominators and sample sizes support the comparison.
 
 ## 5. Acceptance and limits
 
-- A normal release automatically reaches a pending Evolve review.
+- A conforming runtime moves a normal release to a pending Evolve review.
 - Pending operational windows are revisited; missing data stays explicit.
 - A seeded recurrent failure produces a governance-conversion proposal and
   passes held-out valid/invalid checks.

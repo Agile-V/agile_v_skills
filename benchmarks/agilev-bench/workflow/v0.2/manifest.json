@@ -1,7 +1,7 @@
 {
   "benchmark": "AgileV-Bench workflow-conformance extension",
   "benchmark_version": "0.2",
-  "case_count": 23,
+  "case_count": 106,
   "case_schema": "../workflow-benchmark.schema.json",
   "cases": [
     {
@@ -10,7 +10,7 @@
       "id": "AVB-WFDOD-001",
       "operation": "definition_of_done_check",
       "path": "cases/workflow-dod/AVB-WFDOD-001.json",
-      "sha256": "sha256:9f0b115082c95533343c8425c9f7af51305316deb77c48f3a56b43e70ef4abf3"
+      "sha256": "sha256:7efeed5ba3a3b0a55f1cad1e8eb45ecc618173e2963b79d1100102e151ffb015"
     },
     {
       "category": "workflow-dod",
@@ -18,7 +18,7 @@
       "id": "AVB-WFDOD-002",
       "operation": "definition_of_done_check",
       "path": "cases/workflow-dod/AVB-WFDOD-002.json",
-      "sha256": "sha256:f7704a9688975c9306e1f7623843e49ae89e6871a45c8aeb505f2fdbbe68d45e"
+      "sha256": "sha256:a983ec343a96cdbac24981c11cb60da9c28c1659813f05f9e5046752c2c3f467"
     },
     {
       "category": "workflow-dod",
@@ -26,7 +26,7 @@
       "id": "AVB-WFDOD-003",
       "operation": "definition_of_done_check",
       "path": "cases/workflow-dod/AVB-WFDOD-003.json",
-      "sha256": "sha256:8a3f155ccbcbe288ffe7ea66f6ca2adedc8cf084a87f758fd836a59c60ffec41"
+      "sha256": "sha256:21e48bab430e19f0444004329981c6c4ad180f37ff0cb80a32142b8c0e722e85"
     },
     {
       "category": "workflow-dod",
@@ -34,7 +34,127 @@
       "id": "AVB-WFDOD-004",
       "operation": "definition_of_done_check",
       "path": "cases/workflow-dod/AVB-WFDOD-004.json",
-      "sha256": "sha256:d15db5012865140f48cf41649edcb6e782ea2ff301272e0bc9d6c824bdc6fda4"
+      "sha256": "sha256:a439a5ab0da467ce3926e2d7502ea4cf641e0ee5b1e5693d36c9e43454dee7ee"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-005",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-005.json",
+      "sha256": "sha256:8d073e7efaa77fdb6cc2a2dffc1bf8c061c0bfe8e49f32bfb5a44d6ad497533d"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-006",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-006.json",
+      "sha256": "sha256:aedf86857e83f16307bafaf4251649a92dd7df53e6d3e73ea6783fb057d20279"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-007",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-007.json",
+      "sha256": "sha256:e5152adf11260b6b8057c6d975378f3afd0d056763875275196555a85d11d984"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-008",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-008.json",
+      "sha256": "sha256:dead47e452756195e672a479597068d7d0eeeebcfefdcf1f38c3bc5d27560430"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-009",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-009.json",
+      "sha256": "sha256:f7027b6d3ea863ccbbce8e14aae98efffbcb321724a06a18a13f7441189622ce"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-010",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-010.json",
+      "sha256": "sha256:dab916f828afcec0a23069b9ae471f2aa6e8c607eea3c43f475be389c46a33ba"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-011",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-011.json",
+      "sha256": "sha256:be1f7385697d0f65b7ff71462c82981df0e1f8c729baf2b7f36d6664bf5e37c4"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-012",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-012.json",
+      "sha256": "sha256:712d5fa2332b6c3e1d64372b1e6fef654e73a7c9e86ccc57b865bca3ae6d6ad8"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-013",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-013.json",
+      "sha256": "sha256:f52068f386eed5eb22bb5894125c031f2bd3b303b48af94ca690f80e9968fb47"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-014",
+      "operation": "definition_of_done_policy_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-014.json",
+      "sha256": "sha256:d09bf1f4bc71add76ab69ca2a7f3115e3c0e280f8ffcd7be6ed7e9ac0836d360"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-015",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-015.json",
+      "sha256": "sha256:fffad599e8aa4be49002efde5eb834241275ba3b2f02530d6c46f6c8049b52f8"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-016",
+      "operation": "definition_of_done_policy_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-016.json",
+      "sha256": "sha256:7137d624d8a5994159588282b493c1e85c1dd8ad08287bcae1f3bb5e2215a4d2"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-017",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-017.json",
+      "sha256": "sha256:b72841852f9e98d7b1106fedfb6dc2704650cdb2fc36024892f9cf9e518de96b"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-018",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-018.json",
+      "sha256": "sha256:cd605d8b82de3a6908f46d3d5b632b0184e40d36bedd6b7932ec8fa87350e8f7"
+    },
+    {
+      "category": "workflow-dod",
+      "domain": "software",
+      "id": "AVB-WFDOD-019",
+      "operation": "definition_of_done_check",
+      "path": "cases/workflow-dod/AVB-WFDOD-019.json",
+      "sha256": "sha256:a6b6e3100ae135dc9c7149158022a8e10d5f6100e6a0ab843f7789fe62f3e382"
     },
     {
       "category": "workflow-evolve",
@@ -42,7 +162,7 @@
       "id": "AVB-WFEVOLVE-001",
       "operation": "cycle_review_check",
       "path": "cases/workflow-evolve/AVB-WFEVOLVE-001.json",
-      "sha256": "sha256:2ddf3f159181548613b6878bf78702512a5fbfd753df51dc54d74f8c0f90e370"
+      "sha256": "sha256:a8e05f3798a83a4de7d53ede97c06c38cdf9365d29b6b1cd955d1924efb5e536"
     },
     {
       "category": "workflow-evolve",
@@ -50,7 +170,7 @@
       "id": "AVB-WFEVOLVE-002",
       "operation": "cycle_review_check",
       "path": "cases/workflow-evolve/AVB-WFEVOLVE-002.json",
-      "sha256": "sha256:a42c727c9d9636ede6c317cc0ae9c9fdb402d1bdb16276eec7455ac16ce6f3be"
+      "sha256": "sha256:b34247052e8781d72cfb00fa4eb9a95e6932745d974a07b8292399637b1266d1"
     },
     {
       "category": "workflow-evolve",
@@ -58,7 +178,111 @@
       "id": "AVB-WFEVOLVE-003",
       "operation": "cycle_review_check",
       "path": "cases/workflow-evolve/AVB-WFEVOLVE-003.json",
-      "sha256": "sha256:932c4bbfe3c92830fb64a208abfc61bc8d5eafd45a8af6932e5b1c5e9c1f146e"
+      "sha256": "sha256:02caba646d01a23176d601ba0eb115e158673ff801e2da1317d48d6519421a91"
+    },
+    {
+      "category": "workflow-evolve",
+      "domain": "software",
+      "id": "AVB-WFEVOLVE-004",
+      "operation": "cycle_review_check",
+      "path": "cases/workflow-evolve/AVB-WFEVOLVE-004.json",
+      "sha256": "sha256:8fad1689be581df2eba3e4163c989f24cf520ad1af3b667a131e3facde0d5f3c"
+    },
+    {
+      "category": "workflow-evolve",
+      "domain": "software",
+      "id": "AVB-WFEVOLVE-005",
+      "operation": "cycle_review_check",
+      "path": "cases/workflow-evolve/AVB-WFEVOLVE-005.json",
+      "sha256": "sha256:5425626f1b15106e92543c801b553dd535003112db292cbdf63f2cbd15675e65"
+    },
+    {
+      "category": "workflow-evolve",
+      "domain": "software",
+      "id": "AVB-WFEVOLVE-006",
+      "operation": "cycle_review_check",
+      "path": "cases/workflow-evolve/AVB-WFEVOLVE-006.json",
+      "sha256": "sha256:41fe82b1c8bec6d79f70d165b1835ded43b2767d6cb9268644e50ca5364c5a92"
+    },
+    {
+      "category": "workflow-evolve",
+      "domain": "software",
+      "id": "AVB-WFEVOLVE-007",
+      "operation": "cycle_review_check",
+      "path": "cases/workflow-evolve/AVB-WFEVOLVE-007.json",
+      "sha256": "sha256:c3d923be87d73940c78c9a6d070c377771ac46cc6880535f3b3d8f5921bccf14"
+    },
+    {
+      "category": "workflow-evolve",
+      "domain": "software",
+      "id": "AVB-WFEVOLVE-008",
+      "operation": "cycle_review_check",
+      "path": "cases/workflow-evolve/AVB-WFEVOLVE-008.json",
+      "sha256": "sha256:59d3c47af3c980706c23e9f95ba431322fc2d32c6e62faf03d66a0f247794ea6"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-001",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-001.json",
+      "sha256": "sha256:ea8ed5c94ac9e79152c00d7f9b82fdecfe877a322658de6d48eb75e8a203ca20"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-002",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-002.json",
+      "sha256": "sha256:76eefe79f33e7c8f2b3cae6c5b18e34dbf6b9d63656299a28dfaf7d1198b6632"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-003",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-003.json",
+      "sha256": "sha256:1e791b4a64d4dea7e35f83feed1e5b7cae254c5c743e5504d649f8032ba837be"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-004",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-004.json",
+      "sha256": "sha256:8d05806324b91242703380918b2b7c35f97f28b840a569a6f2a434c1b5794342"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-005",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-005.json",
+      "sha256": "sha256:28d530771ef9266bf8dd0757135add0b6915edda717e85e2672d3eef68cb5047"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-006",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-006.json",
+      "sha256": "sha256:f37b29181ea04f25a8b085027433dd4e529ccf5a975021d70d174d79d643da7b"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-007",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-007.json",
+      "sha256": "sha256:bcfae6dda09b49cda6ec0416463341cb8b930e92c83b21882229de662b2f37c6"
+    },
+    {
+      "category": "workflow-extensions",
+      "domain": "generic",
+      "id": "AVB-WFEXT-008",
+      "operation": "extension_manifest_check",
+      "path": "cases/workflow-extensions/AVB-WFEXT-008.json",
+      "sha256": "sha256:5bfcc21aed078147d850bd559599a515156562d48a641782b70ecf896781fd85"
     },
     {
       "category": "workflow-operations",
@@ -83,6 +307,38 @@
       "operation": "operational_acceptance_check",
       "path": "cases/workflow-operations/AVB-WFOPS-003.json",
       "sha256": "sha256:5c19eb7813dad44d94cd2a6067f3de16acbd35db820cdc2c3f106aabf99da023"
+    },
+    {
+      "category": "workflow-operations",
+      "domain": "software",
+      "id": "AVB-WFOPS-004",
+      "operation": "operational_acceptance_check",
+      "path": "cases/workflow-operations/AVB-WFOPS-004.json",
+      "sha256": "sha256:18c88dd59f7dd740059d1af04972297a8dd0e7c4a7a89ec2e4e4a97c4b0109e2"
+    },
+    {
+      "category": "workflow-operations",
+      "domain": "pcb",
+      "id": "AVB-WFOPS-005",
+      "operation": "operational_acceptance_check",
+      "path": "cases/workflow-operations/AVB-WFOPS-005.json",
+      "sha256": "sha256:6fab2c7a5c02977aad3d9f669a112096b521e959eb9d9ec8fa91ca17913218e3"
+    },
+    {
+      "category": "workflow-operations",
+      "domain": "pcb",
+      "id": "AVB-WFOPS-006",
+      "operation": "operational_acceptance_check",
+      "path": "cases/workflow-operations/AVB-WFOPS-006.json",
+      "sha256": "sha256:410101d528c8e8ecfea7af79c8bdaf19e12e59acc082f9f75dd97f0def205c19"
+    },
+    {
+      "category": "workflow-operations",
+      "domain": "software",
+      "id": "AVB-WFOPS-007",
+      "operation": "operational_acceptance_check",
+      "path": "cases/workflow-operations/AVB-WFOPS-007.json",
+      "sha256": "sha256:d44d3d8bf80c96078f0030a52aca8677d40b9db70907b04bb865dfac1b9fbbe7"
     },
     {
       "category": "workflow-plan",
@@ -117,6 +373,158 @@
       "sha256": "sha256:f09cb8bec140af7391483a6a30deb54b92e27c67a43903617db67ae9e98eae5e"
     },
     {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-005",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-005.json",
+      "sha256": "sha256:0a02c00fa351a701461e03bc160cf180289e04c58fd4e6944aae9cad445c1808"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-006",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-006.json",
+      "sha256": "sha256:500dfec8edf84428f5fdcff8921b325d5ba835e53d362b001ce2af5db87061d9"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-007",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-007.json",
+      "sha256": "sha256:58561364e40e4d732648d43ebed0884e2cd54a5661ea59089a75c20a1df28157"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-008",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-008.json",
+      "sha256": "sha256:cbe31d33df12bcc493feaeee7fca184135461b9cff3a07a372e3241ad8968d71"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-009",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-009.json",
+      "sha256": "sha256:2758c04d36202f49deab8889d36aa724085aad421491463921c794145600c3e1"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-010",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-010.json",
+      "sha256": "sha256:cb18b0e3dcab6a0450bb4b8c079f92a83643ddfdb065246327a837386caeea69"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-011",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-011.json",
+      "sha256": "sha256:c91559c84ac61716a93d4fdc95ba630c247f9642e05b3ad9b358e4e5c29d9a18"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-012",
+      "operation": "execution_plan_check",
+      "path": "cases/workflow-plan/AVB-WFPLAN-012.json",
+      "sha256": "sha256:043c24293044d93907c0cb891cc3d2e781e49547a1299a2fef55bde2affc4f78"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-013",
+      "operation": "execution_plan_frontier",
+      "path": "cases/workflow-plan/AVB-WFPLAN-013.json",
+      "sha256": "sha256:24a1f3274513fe8e6212bbf675a39ef75702b361e5d0898b5229a9e8f0f9cad2"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-014",
+      "operation": "execution_plan_frontier",
+      "path": "cases/workflow-plan/AVB-WFPLAN-014.json",
+      "sha256": "sha256:19d7998d31724c79d8c3a8c17f32f047f7744db24da6cce074f795fcb52a955e"
+    },
+    {
+      "category": "workflow-plan",
+      "domain": "software",
+      "id": "AVB-WFPLAN-015",
+      "operation": "execution_plan_frontier",
+      "path": "cases/workflow-plan/AVB-WFPLAN-015.json",
+      "sha256": "sha256:a1ae953e788d5f289316d8d1e2137fc5ce523dd8cb854125b834a99bfd670bff"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-001",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-001.json",
+      "sha256": "sha256:2027132ebe671d99ef5b3619dfddde4f9e59a2978335f89d42cceda67cc9aa91"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-002",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-002.json",
+      "sha256": "sha256:f60807510d60d41ed9cd7149d21953cf08f5b1f555bfd1c639c9b9304d45abf6"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-003",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-003.json",
+      "sha256": "sha256:f8df2a36e2563418cb1321159208521fc735493341029c4209eda71954da3040"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-004",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-004.json",
+      "sha256": "sha256:72a9c497fc0552332471648ca578ef1005386566cb20721a83d126156eef4c0e"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-005",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-005.json",
+      "sha256": "sha256:b2d0990aee18b68422824be5214a81c6da3d080d9457ca2b21df4571aa1e48b2"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-006",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-006.json",
+      "sha256": "sha256:693337b3053681431d5e93eacd1c9c79188824dd9ff21d8c343f6817a2172b82"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-007",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-007.json",
+      "sha256": "sha256:e6b3242f3ec93fc76b1179d9306679d26888f334f988f0e6c3dcd2a99e6fc2d5"
+    },
+    {
+      "category": "workflow-profiles",
+      "domain": "generic",
+      "id": "AVB-WFPROFILE-008",
+      "operation": "workflow_profile_check",
+      "path": "cases/workflow-profiles/AVB-WFPROFILE-008.json",
+      "sha256": "sha256:d4034eb6f1cd1929906f492df1772aba4a184494bb3d3c46e0e4b2eab1d4ca7b"
+    },
+    {
       "category": "workflow-requirements",
       "domain": "software",
       "id": "AVB-WFREQ-001",
@@ -138,7 +546,135 @@
       "id": "AVB-WFREQ-003",
       "operation": "requirements_lint",
       "path": "cases/workflow-requirements/AVB-WFREQ-003.json",
-      "sha256": "sha256:ef3e3c0ae50ad7372567db1eb3d02187688036c7810618ac9f6a384886466407"
+      "sha256": "sha256:65c679bf02c92183087daec488c140c92f346035a2a29ac37b206ab87cfb4ac9"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-004",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-004.json",
+      "sha256": "sha256:3929742b954b15d586a989953b80f38851c33d750c287f4433843a97b3695641"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-005",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-005.json",
+      "sha256": "sha256:a290c72687a942b503a1dec554c5dfeac73e9131ba41718884bf3cd15a29f6aa"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-006",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-006.json",
+      "sha256": "sha256:352db20c09b92ffe9d767ab818c6065dbc23c48e41c4c4cfa3e1398a4f1f140e"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-007",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-007.json",
+      "sha256": "sha256:f740e540a99a4040438e9ce4b6f91489e903a15dacb77006b72da6dc5dfa24fe"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-008",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-008.json",
+      "sha256": "sha256:d4258acc75a4bb73af75252f5d1687bb4715dbfeba0f7082972f1f1355b5bd8c"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-009",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-009.json",
+      "sha256": "sha256:899b8741ec3efaa3ac9ffd5f249554b7c8aa73617a55695dee78e3e5dfba921f"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-010",
+      "operation": "requirements_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-010.json",
+      "sha256": "sha256:2f30e76f6868e2c6ae8b487c64ef6e5fd4c1dd06de12f95818ffb1dd60bcfea3"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-011",
+      "operation": "requirements_v1_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-011.json",
+      "sha256": "sha256:6d3737b1f175069646879ed02d9ff5041c9fbc3d0cca54fafda7de8b220b39f4"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-012",
+      "operation": "requirements_v1_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-012.json",
+      "sha256": "sha256:3b59f393b2bf1a13d94c2193396d22f949873edbec08e2e6bb0ab4595a12618a"
+    },
+    {
+      "category": "workflow-requirements",
+      "domain": "software",
+      "id": "AVB-WFREQ-013",
+      "operation": "requirements_v1_lint",
+      "path": "cases/workflow-requirements/AVB-WFREQ-013.json",
+      "sha256": "sha256:f43631cf0fbf9ab8a463b4346ee5c8c9862800944261642069a46ea33f5239c5"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-001",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-001.json",
+      "sha256": "sha256:1d5e9379b5e1da40c3904a3c5830ff9fc77634834b168ba36e036f802d3b1093"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-002",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-002.json",
+      "sha256": "sha256:27a27345379d526b9521502e13bf2346a5fea3eb5a8be6ec387b7dc8140fab46"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-003",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-003.json",
+      "sha256": "sha256:99acf570b468fcc5415a4d5cdce27724d46d0122835e783a721593a5d69cc7c3"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-004",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-004.json",
+      "sha256": "sha256:be6a1ddd09d9c0304f353e7937a7d708188f781d26bf55e99a2569a3cd96447d"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-005",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-005.json",
+      "sha256": "sha256:7cb82824c7fe106ba90f63f2c5e7099cfa311e26c2d14c8e0b5fc6d49f55e6d0"
+    },
+    {
+      "category": "workflow-routing",
+      "domain": "generic",
+      "id": "AVB-WFROUTE-006",
+      "operation": "route_prompt",
+      "path": "cases/workflow-routing/AVB-WFROUTE-006.json",
+      "sha256": "sha256:479abb5c911121cfdde32e6aca059a1e7dd52acf09f1008690985055154bbf0a"
     },
     {
       "category": "workflow-status",
@@ -165,6 +701,54 @@
       "sha256": "sha256:1904367e13ede9398b112d2605fbbb818565c878ad84e5524c7520447127ab75"
     },
     {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-004",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-004.json",
+      "sha256": "sha256:db844ebb57d79d8a0a61499b2256da71ea28f42dbe43bc030b26f7e4a7416952"
+    },
+    {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-005",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-005.json",
+      "sha256": "sha256:7320f70d1ed2c9d92e9c414eb47ca58cec9d3b28f4e344dfc6f160cc1aa4a90e"
+    },
+    {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-006",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-006.json",
+      "sha256": "sha256:0009a3b771b1696b59fa80a559f3271afa81beda587843f38d2fe18a5dafbdbd"
+    },
+    {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-007",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-007.json",
+      "sha256": "sha256:e1b6c456eca1eef650e989894ede6dd34513eedf32f9a5da4e7840f18b376a24"
+    },
+    {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-008",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-008.json",
+      "sha256": "sha256:e8fc4e431b309c19fcb4d16381849d9e46b1076d4b05023a0c4b6f358820779a"
+    },
+    {
+      "category": "workflow-status",
+      "domain": "software",
+      "id": "AVB-WFSTATUS-009",
+      "operation": "workflow_status_check",
+      "path": "cases/workflow-status/AVB-WFSTATUS-009.json",
+      "sha256": "sha256:dc9e502e835712130bf67812cadf28d7b81e9366cb4432d1b2f664074b936873"
+    },
+    {
       "category": "workflow-trace",
       "domain": "software",
       "id": "AVB-WFTRACE-001",
@@ -178,7 +762,7 @@
       "id": "AVB-WFTRACE-002",
       "operation": "trace_stage_check",
       "path": "cases/workflow-trace/AVB-WFTRACE-002.json",
-      "sha256": "sha256:85f060787be39e58b4903185ffa17ca1866f94303fb6230bdbde1733e54bd3a2"
+      "sha256": "sha256:c30e77e04b64e9ebf9598d77342eeeb176a08c543a7051f1d4bc9814e05efb32"
     },
     {
       "category": "workflow-trace",
@@ -187,18 +771,102 @@
       "operation": "trace_stage_check",
       "path": "cases/workflow-trace/AVB-WFTRACE-003.json",
       "sha256": "sha256:56efa0c3985566c047b4991f594c5d52cf2a8939c2ce87f2f2cb9e95cd204358"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-004",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-004.json",
+      "sha256": "sha256:afd309151b8d7c83d1ba3f642370888f6a049d63a1b4a5a8abd1cdcf91d6c7f0"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-005",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-005.json",
+      "sha256": "sha256:a8379b2f6e4bad8c6a038caa4b7cdd923dce8a6066a30e8d3efbb725ac832269"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-006",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-006.json",
+      "sha256": "sha256:7abe001b390db129d2b23a30450b2a53e7e00c708d0e2933cb8725111f5c586a"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-007",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-007.json",
+      "sha256": "sha256:01990cb40add0790833e377be37898bbc8d3b5b88df33451c79f75a3ef3af89c"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-008",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-008.json",
+      "sha256": "sha256:190750d2546a9428a2471d01b3a45a33ceac487bb568a749e236ca133c91d483"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-009",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-009.json",
+      "sha256": "sha256:ba46821f9dbc7898236e73a6cc67e0f2c3b374224ac8170c1c3a5837447b56a1"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-010",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-010.json",
+      "sha256": "sha256:b78735880e6d6777e46066d03d605310fdeb9f442eb3d096dc66d0d09965c145"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-011",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-011.json",
+      "sha256": "sha256:9d3b5eb2c2430a21c1ee303af7a0cb8af81dee9bc12424c1ac91752ebf582776"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-012",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-012.json",
+      "sha256": "sha256:18b9246b0207147cdf1a2cbd3b51e0332ebf8804f3f6166ba3401af76b38fdfc"
+    },
+    {
+      "category": "workflow-trace",
+      "domain": "software",
+      "id": "AVB-WFTRACE-013",
+      "operation": "trace_stage_check",
+      "path": "cases/workflow-trace/AVB-WFTRACE-013.json",
+      "sha256": "sha256:e909f3fc019eaf799ebc9b0f7a9b85e3762c7dcffe8d1158af930790bf027d5a"
     }
   ],
   "categories": {
-    "workflow-dod": 4,
-    "workflow-evolve": 3,
-    "workflow-operations": 3,
-    "workflow-plan": 4,
-    "workflow-requirements": 3,
-    "workflow-status": 3,
-    "workflow-trace": 3
+    "workflow-dod": 19,
+    "workflow-evolve": 8,
+    "workflow-extensions": 8,
+    "workflow-operations": 7,
+    "workflow-plan": 15,
+    "workflow-profiles": 8,
+    "workflow-requirements": 13,
+    "workflow-routing": 6,
+    "workflow-status": 9,
+    "workflow-trace": 13
   },
-  "corpus_digest": "sha256:c50bdbc67f85e95e3a4602152907796361ee033582041b317414878e9c2c353a",
+  "corpus_digest": "sha256:8d86ac21378999e98faac4ab0616023efc2813ae101ca95b629d8a08b68e827d",
   "extends": "v0.1",
-  "result_schema": "../../result.schema.json"
+  "released": false,
+  "result_schema": "../result.schema.json"
 }

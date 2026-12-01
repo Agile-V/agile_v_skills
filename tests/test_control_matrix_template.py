@@ -208,3 +208,72 @@ def test_minimum_risk_level_valid():
 def test_default_fail_mode_valid():
     data = _load_example()
     assert data.get("default_fail_mode") in ("closed", "open")
+
+
+# ---------------------------------------------------------------------------
+# Bounded repair loops and strict top level
+# ---------------------------------------------------------------------------
+
+
+def _schema_errors(instance: dict) -> list[str]:
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = _load_schema()
+    jsonschema.Draft202012Validator.check_schema(schema)
+    validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+    return [error.message for error in validator.iter_errors(instance)]
+
+
+def test_template_validates_with_format_checking():
+    assert _schema_errors(_load_example()) == []
+
+
+def test_template_declares_repair_loops_within_cap():
+    loops = _load_example()["repair_loops"]
+    assert 1 <= loops["attempts_per_cause"] <= 3
+    assert loops["ledger"] == ".agile-v/REPAIR_LEDGER.jsonl"
+
+
+@pytest.mark.parametrize("attempts", [1, 2, 3])
+def test_attempts_per_cause_up_to_three_accepted(attempts):
+    data = _load_example()
+    data["repair_loops"]["attempts_per_cause"] = attempts
+    assert _schema_errors(data) == []
+
+
+@pytest.mark.parametrize("attempts", [0, 4, 10])
+def test_attempts_per_cause_outside_cap_rejected(attempts):
+    data = _load_example()
+    data["repair_loops"]["attempts_per_cause"] = attempts
+    assert _schema_errors(data), f"attempts_per_cause={attempts} must be rejected"
+
+
+@pytest.mark.parametrize("route", ["halt", "escalate", "retry_once"])
+def test_environment_fault_routes_accepted(route):
+    data = _load_example()
+    data["repair_loops"]["environment_fault_route"] = route
+    assert _schema_errors(data) == []
+
+
+def test_misspelled_repair_loops_rejected():
+    data = _load_example()
+    data["repair_loop"] = data.pop("repair_loops")
+    errors = _schema_errors(data)
+    assert any("repair_loop" in message for message in errors), errors
+
+
+def test_unknown_top_level_key_rejected():
+    data = _load_example()
+    data["qualifcation"] = {"enabled": True}
+    assert _schema_errors(data)
+
+
+def test_minimal_matrix_without_optional_blocks_validates():
+    data = _load_example()
+    for key in ("effective_from", "default_log_storage", "default_retention_days", "repair_loops", "qualification"):
+        data.pop(key)
+    assert _schema_errors(data) == []
+
+
+def test_template_copy_of_schema_is_not_shipped():
+    """schemas/CONTROL_MATRIX.schema.json is the only copy; a stale duplicate drifted before."""
+    assert not (ROOT / "templates" / "agile-v" / "CONTROL_MATRIX.schema.json").exists()

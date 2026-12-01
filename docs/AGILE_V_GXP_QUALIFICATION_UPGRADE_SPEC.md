@@ -293,7 +293,7 @@ Target system:
 Laboratory result review application release 4.7.1
 
 Assurance toolchain:
-Agile V skills 3.9.x + host runtime + selected model + connectors + policy
+Agile V skills <version> + host runtime + selected model + connectors + policy
 
 Deployment environment:
 GMP-PROD-01 Kubernetes cluster and controlled configuration
@@ -2144,7 +2144,6 @@ schemas/EVIDENCE_BUNDLE.schema.json
 schemas/TRACE_GRAPH.schema.json
 
 templates/agile-v/CONTROL_MATRIX.example.yaml
-templates/agile-v/CONTROL_MATRIX.schema.json
 
 catalog/skills.json
 SKILL_ROUTING_GUIDE.md

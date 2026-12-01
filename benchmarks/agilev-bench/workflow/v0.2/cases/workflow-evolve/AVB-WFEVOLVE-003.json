@@ -44,5 +44,7 @@
   "source_ref": "tests/fixtures/schemas/cycle_review.positive.json",
   "tags": [],
   "title": "Evolve requires an improvement or an explicit no-material-improvement rationale",
-  "trusted": {}
+  "trusted": {
+    "current_baseline_ref": "BASELINE-0042"
+  }
 }

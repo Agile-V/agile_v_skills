@@ -14,7 +14,7 @@ Agile V is a CC BY-SA 4.0 library of AgentSkills.io-compatible instructions for 
 
 ### Long
 
-Agile V is an open library of 45 Agent Skills for teams that want more structure around AI-assisted engineering. Its lifecycle persists and reviews requirements before build work, freezes approved baselines, separates implementation from test design and verification, records typed traceability, and stops for human approval at critical gates. The repository includes installation profiles, reusable evidence templates, JSON Schemas and validation fixtures, language-specific build skills, risk-scaled controls, intended-use validation, safety, security, release, and observability guidance. Some business, C-Suite, and AI provenance skills are explicitly marked draft and require local review. The materials can support quality and compliance processes but do not establish certification, regulatory approval, or organizational conformity.
+Agile V is an open library of 49 Agent Skills for teams that want more structure around AI-assisted engineering. Its lifecycle persists and reviews requirements before build work, freezes approved baselines, separates implementation from test design and verification, records typed traceability, and stops for human approval at critical gates. The repository includes installation profiles, reusable evidence templates, JSON Schemas and validation fixtures, language-specific build skills, risk-scaled controls, intended-use validation, safety, security, release, and observability guidance. Some business, C-Suite, AI provenance, GxP qualification, human-oversight, SOP-adapter and ADR skills are explicitly marked draft and require local review. The materials can support quality and compliance processes but do not establish certification, regulatory approval, or organizational conformity.
 
 ## Release Announcement
 
@@ -131,9 +131,9 @@ Use only proof points that remain true at the linked revision.
 
 | Proof point | Evidence |
 |---|---|
-| The v3.10.x catalog contains 49 skills. | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) |
+| The catalog contains 49 skills at the linked revision (repository version: [`package.json`](../package.json)). | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) and [`catalog/skills.json`](../catalog/skills.json) |
 | Skills use AgentSkills.io-compatible Markdown and YAML frontmatter. | Individual `SKILL.md` files and the [AgentSkills.io specification](https://agentskills.io/specification) |
-| Five documented installation profiles cover minimal, verified-build, existing-repository, regulated, and business-preview use. | [Installation Profiles](INSTALL_PROFILES.md) |
+| Six documented installation profiles cover minimal, verified-build, existing-repository, production-delivery (the recommended default for a production software change), regulated, and business-preview use, plus three draft GxP profiles. Five stable profiles (`agile-v-core`, `agile-v-verified-build`, `agile-v-production-delivery`, `agile-v-regulated`, `agile-v-embedded`) are generated as Agent Plugins 1.0 packages. | [Installation Profiles](INSTALL_PROFILES.md) |
 | The canonical lifecycle separates baselining, build, test design, independent verification, intended-use validation when applicable, and human release approval. | [Golden Journey](GOLDEN_JOURNEY.md) |
 | Structured evidence contracts include JSON Schemas and valid/invalid test fixtures. | [`schemas/`](../schemas/) and [`tests/fixtures/schemas/`](../tests/fixtures/schemas/) |
 | Domain build skills cover Python, JavaScript/TypeScript, NestJS, Dart/Flutter, and embedded C/C++. | [`domains/`](../domains/) |

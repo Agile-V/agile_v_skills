@@ -80,12 +80,12 @@ Choose the smallest profile appropriate to the risk.
 | **Five build domains** | [Python](domains/build-agent-python/SKILL.md), [JavaScript/TypeScript](domains/build-agent-js/SKILL.md), [NestJS](domains/build-agent-nestjs/SKILL.md), [Dart/Flutter](domains/build-agent-dart/SKILL.md), and [embedded C/C++](domains/build-agent-embedded/SKILL.md) |
 | **Public runtime contracts** | [Lifecycle](docs/agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md), [risk classification](docs/agile-v-runtime/04_RISK_CLASSIFICATION.md), [tool/delegation controls](docs/agile-v-runtime/05_AGENT_TOOL_AND_DELEGATION_CONTRACT.md), [evidence adapter registry](docs/agile-v-runtime/15_EVIDENCE_ADAPTER_REGISTRY.md), [context trust](docs/agile-v-runtime/16_CONTEXT_TRUST_CONTRACT.md), [workflow route and status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md), [execution plans, DoD and trace](docs/agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md), [operational acceptance and cycle review](docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md), and [OpenTelemetry mapping](docs/agile-v-runtime/17_OPENTELEMETRY_CONTRACT.md) |
 | **Evidence adapter registry** | 15 digest-pinned source profiles (pytest, GitHub Actions, SonarQube, Semgrep, Sigstore, k8s-aibom, KiCad ERC/DRC, Zephyr Twister, Renode, AI provenance sources) in [`profiles/`](profiles/); all `candidate` or `experimental` |
-| **AgileV-Bench** | 108 v0.1 assurance cases plus a 23-case v0.2 workflow-conformance extension in [`benchmarks/agilev-bench/`](benchmarks/agilev-bench/); reference-semantics only, no live-runtime results published |
+| **AgileV-Bench** | 108 v0.1 assurance cases plus a 106-case v0.2 workflow-conformance extension (unreleased) in [`benchmarks/agilev-bench/`](benchmarks/agilev-bench/); reference-semantics only, no live-runtime results published |
 | **Reproducible claims policy** | Measurement inputs and methods are defined in [`PERFORMANCE.md`](PERFORMANCE.md) |
 
 [`package.json`](package.json) is the current repository-version source; the
 [latest published release](https://github.com/Agile-V/agile_v_skills/releases/latest)
-and [pending automated release](https://github.com/Agile-V/agile_v_skills/pull/36)
+and [pending automated release](https://github.com/Agile-V/agile_v_skills/pulls?q=is%3Apr+is%3Aopen+label%3A%22autorelease%3A+pending%22)
 are distinct from unreleased changes on `main`. Each skill also carries its
 own contract version in YAML frontmatter.
 
@@ -145,7 +145,7 @@ When separate agents are unavailable, design tests before implementation and use
 | `regulated` | L3/L4, safety-relevant, sensitive, regulated, or externally assured work |
 | `business-preview` | Locally evaluating draft business and executive-governance contracts |
 
-Preferred: install a published [Agent Plugins 1.0](https://agent-plugins.org/specification) package (`agile-v-core`, `agile-v-verified-build`, `agile-v-production-delivery`, `agile-v-regulated`, `agile-v-embedded`) from the [GitHub release assets](https://github.com/Agile-V/agile_v_skills/releases) if your client supports Agent Plugins; see [`packaging/agent-plugins/`](packaging/agent-plugins/). Otherwise the [Installation Profiles](docs/INSTALL_PROFILES.md) document lists exact skill directories and copy commands. Add one implementation domain when building. Agent Skills may be installed at project or user level, depending on the platform.
+Preferred: install a published [Agent Plugins 1.0](https://agent-plugins.org/specification) package (`agile-v-core`, `agile-v-verified-build`, `agile-v-production-delivery`, `agile-v-regulated`, `agile-v-embedded`) from the [GitHub release assets](https://github.com/Agile-V/agile_v_skills/releases) if your client supports Agent Plugins (`agile-v-production-delivery` is published from the first release after v3.10.0; until then copy its directories manually); see [`packaging/agent-plugins/`](packaging/agent-plugins/). Otherwise the [Installation Profiles](docs/INSTALL_PROFILES.md) document lists exact skill directories and copy commands. Add one implementation domain when building. Agent Skills may be installed at project or user level, depending on the platform.
 
 ## Platforms
 
@@ -182,6 +182,8 @@ A skill is preview/draft only when its current frontmatter contains `metadata.st
 Current preview contracts are:
 
 - AI influence workflow: `agile-v-aibom`.
+- Architecture Decision Records: `agile-v-adr`.
+- SOP binding: `agile-v-sop-adapter`.
 - GxP qualification (DQ/IQ/OQ/PQ evidence, intended-use validation, requalification): `agile-v-gxp-qualification` **[Draft]**.
 - Human oversight assurance: `agile-v-human-oversight`.
 - Functional Business Track: `venture-strategist`, `rd-innovator`, `gtm-executor`, `business-operations`.
@@ -197,7 +199,7 @@ Agile V provides engineering controls, evidence structures, and public-scope map
 |---|---|
 | [Compliance posture](docs/compliance/01_COMPLIANCE_POSTURE.md) | Coverage, boundaries, assumptions, and gaps |
 | [Compliance matrices](docs/compliance/) | ISO 9001, ISO 13485, AS9100D, ISO 27001, and GxP/GAMP 5 |
-| [Standards mappings](docs/standards/) | Lifecycle, AI governance, safety profiles, source register, and EU AI Act screening |
+| [Standards mappings](docs/standards/) | Lifecycle, AI governance, safety profiles, NIST SSDF evidence mapping, source register, and EU AI Act screening |
 | [Runtime schemas](docs/agile-v-runtime/01_SCHEMAS.md) | Machine-readable evidence contracts and validation model |
 | [Control matrix](docs/agile-v-runtime/02_CONTROL_MATRIX.md) | Data, tool, model, rights, gate, test, cost, and rollback controls |
 | [AI influence traceability](docs/ai-influence-traceability.md) | Model, runtime, context, tool, skill, artifact, and revalidation provenance |
@@ -208,7 +210,7 @@ Sector terms such as ASIL, SIL, DAL, GxP, and regulatory risk categories are not
 
 | Resource | What it provides |
 |---|---|
-| [Tutorials](docs/tutorials/README.md) | Verified authentication, independent-agent verification, AI manifests, and regulated adoption |
+| [Tutorials](docs/tutorials/README.md) | Verified authentication, independent-agent verification, AI manifests, regulated adoption, and a preview GxP qualification pilot |
 | [Golden Journey](docs/GOLDEN_JOURNEY.md) | Canonical end-to-end onboarding and evidence flow |
 | [Comparisons](docs/COMPARISONS.md) | Bounded comparisons with adjacent methods and tools |
 | [Examples](EXAMPLES.md) | Concrete usage scenarios |

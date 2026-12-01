@@ -53,7 +53,7 @@ compatible_runtimes:
       - protected_effect_adapter
     notes: >
       agentic_agile_v is a separate implementation repository under active
-      hardening (see its own AGILE_V_REPOSITORY_IMPROVEMENT_SPEC.md). It does
+      hardening. It does
       not yet publish a machine-readable compatibility manifest this file can
       check against. Treat every required_capability above as unconfirmed
       until that runtime publishes one and an integration test observes it.

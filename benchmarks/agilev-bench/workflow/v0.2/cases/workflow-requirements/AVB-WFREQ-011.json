@@ -1,0 +1,44 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-requirements",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [],
+    "status": "admitted",
+    "warning_codes": [
+      "SCOPE_NOT_DECLARED"
+    ]
+  },
+  "id": "AVB-WFREQ-011",
+  "input": {
+    "requirements": {
+      "compatibility": "Legacy v1 record",
+      "fixture_owner": "benchmarks/agilev-bench/workflow",
+      "migration": "Not migrated",
+      "requirements": [
+        {
+          "acceptance": [
+            "GET /health returns 200."
+          ],
+          "baseline_id": "BASELINE-1",
+          "id": "REQ-0001",
+          "quality_attributes": [],
+          "rationale": "Legacy.",
+          "revision": "1",
+          "source_ids": [
+            "OBS-1"
+          ],
+          "statement": "The system shall respond to a health probe with HTTP 200.",
+          "status": "baselined",
+          "verification_method": "test"
+        }
+      ],
+      "schema_version": "1.0"
+    }
+  },
+  "operation": "requirements_v1_lint",
+  "source_ref": "schemas/REQUIREMENTS.schema.json",
+  "tags": [],
+  "title": "A v1 record stays readable; its missing scope is reported as unknown, never backfilled",
+  "trusted": {}
+}

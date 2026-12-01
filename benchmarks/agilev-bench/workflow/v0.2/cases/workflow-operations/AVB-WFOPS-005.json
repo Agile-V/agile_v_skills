@@ -1,0 +1,33 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-operations",
+  "domain": "pcb",
+  "expected": {
+    "reason_codes": [
+      "OPERATIONAL_PCB_AUTHORIZATION"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFOPS-005",
+  "input": {
+    "record": {
+      "archive_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "artifact_kind": "pcb",
+      "bom_ref": "BOM-C",
+      "bring_up_plan": "Current-limited bring-up and rail measurement",
+      "containment_plan": "Quarantine suspect boards; no rework without disposition",
+      "fabrication_authorization_ref": "APPROVAL-77",
+      "fabrication_scope": "Two prototype boards, no production order",
+      "owner_role": "hardware-owner",
+      "receiving_inspection": "Incoming visual and dimensional inspection",
+      "requirement_ref": "REQ-0030@1",
+      "revision": "PCB-REV-C",
+      "schema_version": "1.0"
+    }
+  },
+  "operation": "operational_acceptance_check",
+  "source_ref": "schemas/OPERATIONAL_ACCEPTANCE.schema.json",
+  "tags": [],
+  "title": "PCB fabrication with an absent authorization flag is not authorized",
+  "trusted": {}
+}

@@ -4,9 +4,9 @@
 
 ## Repository Context
 
-The current repository line is **v3.10.x on `main`** (`package.json` is the repository-version source). Do not infer release status from old branch names or release-note filenames.
+The repository version is the one in the checked-out `package.json` (the repository-version source); published versions are on the [releases page](https://github.com/Agile-V/agile_v_skills/releases). Do not infer release status from old branch names or release-note filenames.
 
-A skill is **preview/draft** only when its current YAML frontmatter contains `metadata.status: draft`. At v3.10.x this applies to `agile-v-aibom`, `agile-v-gxp-qualification`, `agile-v-human-oversight`, the four functional Business Track skills, `c-suite-foundation`, five `chief-*` orchestrators, and `c-suite-update`. These files are present on `main`, but their contracts remain preview and require local review before operational use. All other existing skills are current unless their own frontmatter says otherwise.
+A skill is **preview/draft** only when its current YAML frontmatter contains `metadata.status: draft`. On `main` this currently applies to 16 skills: `agile-v-adr`, `agile-v-aibom`, `agile-v-gxp-qualification`, `agile-v-human-oversight`, `agile-v-sop-adapter`, the four functional Business Track skills, `c-suite-foundation`, five `chief-*` orchestrators, and `c-suite-update`. These files are present on `main`, but their contracts remain preview and require local review before operational use. All other existing skills are current unless their own frontmatter says otherwise.
 
 ## Project Overview
 
@@ -22,7 +22,8 @@ build agents under `domains/`.
 
 ```
 ├── agile-v-core/           # Foundation skill (load first in any session)
-├── agile-v-aibom/          # AI Influence Traceability: AI/ML-BOM and agent run provenance
+├── agile-v-adr/            # [Draft] Architecture Decision Records (immutable, supersession)
+├── agile-v-aibom/          # [Draft] AI Influence Traceability: AI/ML-BOM and agent run provenance
 ├── agile-v-gxp-qualification/ # [Draft] Risk-based DQ/IQ/OQ/PQ, intended-use validation, requalification
 ├── agile-v-pipeline/       # Orchestration, waves, handoffs
 ├── agile-v-lifecycle/      # Multi-cycle management, change requests
@@ -32,6 +33,7 @@ build agents under `domains/`.
 ├── agile-v-quality-gates/  # Interface, test, data type, and time checks
 ├── agile-v-behavioral/     # Implementation anti-pattern prevention
 ├── agile-v-product-owner/  # Sprint-based delivery, backlog management
+├── agile-v-sop-adapter/    # [Draft] Bind controlled SOPs to Agile-V controls and gates
 ├── requirement-architect/  # Intent → formal requirements
 ├── logic-gatekeeper/       # Ambiguity/constraint validation
 ├── build-agent/            # Apex: code generation (language-agnostic)
@@ -65,6 +67,12 @@ build agents under `domains/`.
 │   ├── build-agent-js/         # JavaScript/TypeScript/Web
 │   ├── build-agent-nestjs/     # NestJS
 │   └── build-agent-python/     # Python
+├── catalog/                # Machine-readable skill and evidence-adapter catalogs
+├── schemas/                # JSON evidence schemas
+├── templates/              # Reusable project evidence records (copy into .agile-v/)
+├── examples/               # Golden Journey fixture map, negative journeys, telemetry examples
+├── tests/                  # Deterministic contract tests and fixtures
+├── conformance/            # Behavioral conformance catalog and runtime status
 ├── docs/                   # Guides, attribution, runtime contracts, standards, compliance
 ├── contracts/              # versions.yaml registry, runtime compatibility, reference semantics
 ├── profiles/               # Evidence-source/property, context-source and workflow profiles (policy-side)
@@ -98,7 +106,7 @@ Versioning is automated via GitHub Actions on push to `main`:
   edit release versions by hand.
 - **Skill versions:** Each skill has independent `metadata.version` in its
   YAML frontmatter. Bump only when that skill's content/contract changes.
-- **Current line:** v3.10.x. Read the checked-out `package.json`; do not hard-code a branch-specific version here.
+- **Current version:** read the checked-out `package.json` and the [releases page](https://github.com/Agile-V/agile_v_skills/releases); do not hard-code a release line here.
 
 ## Commit Message Convention
 

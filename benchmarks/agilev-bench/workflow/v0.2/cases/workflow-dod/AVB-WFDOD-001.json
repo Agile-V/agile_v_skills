@@ -74,7 +74,7 @@
         }
       ],
       "created_at": "2026-12-01T09:00:00Z",
-      "owner_role": "build-agent",
+      "owner_role": "test-designer",
       "policy_id": "DODPOL-0042",
       "risk_level": "L2",
       "schema_version": "1.0",

@@ -28,7 +28,6 @@ Findings use one shape::
 """
 from __future__ import annotations
 
-import fnmatch
 import hashlib
 import json
 import posixpath
@@ -36,6 +35,11 @@ import re
 from typing import Any, Iterable
 
 RISK_ORDER = ["L0", "L1", "L2", "L3", "L4"]
+# Route stages of a workflow profile (profiles/workflows/*.yaml). ``classify``
+# is the entry step performed by agile-v-core (risk classification) before
+# ``specify``; profiles therefore start at ``specify``. A WORKFLOW_STATUS
+# projection may additionally report ``classify`` and ``closed``
+# (STATUS_STAGES). Route ``prove`` covers SCOPE-V Prove and Verify.
 CANONICAL_STAGES = ["specify", "plan", "build", "prove", "release", "operate", "evolve"]
 
 DIGEST_RE = re.compile(r"^sha256:[a-f0-9]{64}$")
@@ -43,7 +47,15 @@ REQUIREMENT_REF_RE = re.compile(r"^REQ-[A-Z0-9-]+@[A-Za-z0-9._-]+$")
 REQUIREMENT_ID_RE = re.compile(r"^REQ-[A-Z0-9-]+$")
 RESOURCE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.:-]*$")
 DURATION_RE = re.compile(r"^\d+[smhd]$")
-PLACEHOLDER_RE = re.compile(r"(?:\bTBD\b|\bTODO\b|\bFIXME\b|\[\.\.\.\]|<[^<>]{1,40}>)", re.IGNORECASE)
+# Unresolved template markers: upper-case TBD/TODO/FIXME as whole words, a
+# literal "[...]", or an angle-bracket slot such as "<name>" or "<service id>"
+# (not glued to a preceding letter or digit, a letter or underscore first, no
+# surrounding space). Case-sensitive so
+# "the todo list" and comparisons such as "p95 < 200 ms when load > 100 rps"
+# are not placeholders.
+PLACEHOLDER_RE = re.compile(
+    r"(?:\bTBD\b|\bTODO\b|\bFIXME\b|\[\.\.\.\]|(?<![A-Za-z0-9])<[A-Za-z_](?:[A-Za-z0-9 _-]{0,37}[A-Za-z0-9_])?>)"
+)
 VAGUE_TERMS = (
     "fast", "slow", "secure", "safe", "easy", "simple", "user-friendly", "robust",
     "reliable", "scalable", "efficient", "flexible", "intuitive", "minimal", "appropriate",
@@ -51,7 +63,9 @@ VAGUE_TERMS = (
 
 # Reason codes that mean the workflow cannot advance without a human decision,
 # new evidence, or a baseline change. A status projection may report them, but
-# never treat them as "ready".
+# never treat them as "ready". ``UNKNOWN`` is not in this set because it is not
+# a blocker by itself, but a ready status may not carry it either
+# (workflow_status_findings): unknown is never passing.
 BLOCKING_REASON_CODES = frozenset({
     "MISSING_SCOPE", "MISSING_NON_GOALS", "FINDINGS_UNRESOLVED", "GATE_1_PENDING",
     "BASELINE_MISSING", "PLAN_PENDING", "TASK_CYCLE", "WRITE_SCOPE_OVERLAP",
@@ -121,6 +135,19 @@ def _vague_terms(value: str) -> list[str]:
     return [term for term in VAGUE_TERMS if re.search(rf"\b{re.escape(term)}\b", lowered)]
 
 
+def _safe_record_digest(value: Any) -> str | None:
+    try:
+        return record_digest(value)
+    except (TypeError, ValueError):
+        return None
+
+
+# Legacy v1 requirement statuses accepted by the v2 envelope only with a
+# declared mapping in ``migration``
+# (docs/agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md § Compatibility).
+LEGACY_REQUIREMENT_STATUSES = ("draft", "validated")
+
+
 def requirements_scope_findings(instance: dict) -> list[dict]:
     """Check the document-level scope/non-goals contract.
 
@@ -129,6 +156,8 @@ def requirements_scope_findings(instance: dict) -> list[dict]:
     ``unknown`` rather than silently gaining an approved exclusion.
     """
     findings: list[dict] = []
+    if not isinstance(instance, dict):
+        return [finding("REQUIREMENTS_TYPE", "requirements envelope must be an object")]
     scope = instance.get("scope")
     if not isinstance(scope, dict):
         return [finding("SCOPE_MISSING", "scope object is required", path="scope")]
@@ -179,7 +208,7 @@ def requirements_scope_findings(instance: dict) -> list[dict]:
     if rationale is not None and not _non_empty_string(rationale):
         findings.append(finding("SCOPE_RATIONALE_EMPTY", "scope.exclusions_rationale must be non-empty when present", path="scope.exclusions_rationale"))
     declared = instance.get("scope_digest")
-    if declared is not None and declared != record_digest(scope):
+    if declared is not None and declared != _safe_record_digest(scope):
         findings.append(finding("SCOPE_DIGEST_MISMATCH", "scope_digest does not bind the exact scope object", path="scope_digest"))
     return findings
 
@@ -193,9 +222,22 @@ def requirements_v2_findings(instance: dict) -> list[dict]:
     reviewer still has to decide whether a measurable constraint is material.
     """
     findings = requirements_scope_findings(instance)
+    if not isinstance(instance, dict):
+        return findings
     requirements = instance.get("requirements")
     if not isinstance(requirements, list) or not requirements:
         return findings + [finding("REQUIREMENTS_MISSING", "requirements must contain at least one requirement", path="requirements")]
+
+    legacy = [
+        index for index, req in enumerate(requirements)
+        if isinstance(req, dict) and isinstance(req.get("status"), str) and req["status"] in LEGACY_REQUIREMENT_STATUSES
+    ]
+    if legacy and not _non_empty_string(instance.get("migration")):
+        findings.append(finding(
+            "LEGACY_STATUS_MIGRATION_MISSING",
+            f"legacy requirement status(es) {sorted({requirements[i]['status'] for i in legacy})} require a declared mapping in migration",
+            path="migration",
+        ))
 
     seen_ids: set[str] = set()
     seen_revisions: set[tuple[str, str]] = set()
@@ -299,6 +341,8 @@ def requirements_v1_findings(instance: dict) -> list[dict]:
         severity="warning",
         path="scope",
     )]
+    if not isinstance(instance, dict):
+        return findings + [finding("REQUIREMENTS_TYPE", "requirements record must be an object")]
     requirements = instance.get("requirements")
     if not isinstance(requirements, list) or not requirements:
         return findings + [finding("REQUIREMENTS_MISSING", "requirements must contain at least one requirement", path="requirements")]
@@ -324,7 +368,7 @@ def lint_requirements(instance: dict) -> dict:
     findings = requirements_v2_findings(instance)
     return {
         "status": findings_status(findings),
-        "scope_digest": record_digest(instance.get("scope", {})),
+        "scope_digest": _safe_record_digest(instance.get("scope", {})) if isinstance(instance, dict) else None,
         "errors": sum(1 for item in findings if item["severity"] == "error"),
         "warnings": sum(1 for item in findings if item["severity"] == "warning"),
         "findings": findings,
@@ -335,23 +379,41 @@ def lint_requirements(instance: dict) -> dict:
 # Execution plans (schemas/EXECUTION_PLAN.schema.json)
 # ---------------------------------------------------------------------------
 
-def _normalize_scope_path(raw: str) -> str | None:
+_GLOB_TOKENS = "*?["
+
+
+def _has_glob(value: str) -> bool:
+    return any(token in value for token in _GLOB_TOKENS)
+
+
+def _normalize_relative_path(raw: Any, *, allow_dot: bool = False) -> str | None:
+    """Normalize a repository-relative path; None when absolute or escaping."""
     if not _non_empty_string(raw):
         return None
     value = raw.strip()
     if value.startswith(("/", "~")) or "\\" in value or re.match(r"^[A-Za-z]:", value):
         return None
-    normalized = posixpath.normpath(value)
-    if normalized in {".", ".."} or normalized.startswith("../"):
+    if ".." in value.split("/"):
         return None
-    # An ambiguous glob matches an unbounded tree; reject it as a write claim.
-    if normalized.strip("*?[]/") == "":
+    normalized = posixpath.normpath(value)
+    if normalized == ".":
+        return normalized if allow_dot else None
+    return normalized
+
+
+def _normalize_scope_path(raw: Any) -> str | None:
+    normalized = _normalize_relative_path(raw)
+    if normalized is None:
+        return None
+    # A wildcard in the first segment (``*``, ``**/*.py``, ``*.py``) matches an
+    # unbounded tree; reject it as a write claim. ``src/**`` stays allowed.
+    if _has_glob(normalized.split("/", 1)[0]):
         return None
     return normalized
 
 
 def _glob_prefix(pattern: str) -> str:
-    positions = [pattern.find(token) for token in ("*", "?", "[") if token in pattern]
+    positions = [pattern.find(token) for token in _GLOB_TOKENS if token in pattern]
     prefix = pattern[: min(positions)] if positions else pattern
     if "/" in prefix:
         prefix = prefix.rsplit("/", 1)[0]
@@ -360,23 +422,35 @@ def _glob_prefix(pattern: str) -> str:
     return prefix
 
 
+def _ancestor_or_equal(left: str, right: str) -> bool:
+    if left == "" or right == "":
+        return True
+    return left == right or left.startswith(right + "/") or right.startswith(left + "/")
+
+
 def scope_paths_overlap(left: str, right: str) -> bool:
-    """Conservative overlap check for two normalized write-scope entries."""
+    """Conservative overlap check for two normalized write-scope entries.
+
+    A plain path is its own base (a directory covers everything below it); a
+    glob's base is the directory before its first wildcard. Two entries
+    overlap when one base is an ancestor of (or equal to) the other, so every
+    path a glob matches overlaps it. An empty glob base overlaps everything.
+    The check never proves two globs disjoint (``src/*.py`` and ``src/*.md``
+    overlap); split such scopes into separate directories or add a dependency.
+    """
     if left == right:
         return True
-    left_glob = any(token in left for token in "*?[")
-    right_glob = any(token in right for token in "*?[")
-    if not left_glob and not right_glob:
-        return left.startswith(right + "/") or right.startswith(left + "/")
-    if left_glob and not right_glob and fnmatch.fnmatchcase(right, left):
-        return True
-    if right_glob and not left_glob and fnmatch.fnmatchcase(left, right):
-        return True
-    left_prefix = _glob_prefix(left)
-    right_prefix = _glob_prefix(right)
-    if left_prefix == right_prefix:
-        return True
-    return left_prefix.startswith(right_prefix + "/") or right_prefix.startswith(left_prefix + "/")
+    left_base = _glob_prefix(left) if _has_glob(left) else left
+    right_base = _glob_prefix(right) if _has_glob(right) else right
+    return _ancestor_or_equal(left_base, right_base)
+
+
+def _plan_dependencies(node: dict) -> list[str]:
+    """String task IDs from depends_on; malformed entries are reported elsewhere."""
+    dependencies = node.get("depends_on", [])
+    if not isinstance(dependencies, list):
+        return []
+    return [dependency for dependency in dependencies if isinstance(dependency, str)]
 
 
 def _dependency_closure(nodes: dict[str, dict]) -> dict[str, set[str]]:
@@ -388,7 +462,7 @@ def _dependency_closure(nodes: dict[str, dict]) -> dict[str, set[str]]:
         if node_id in stack:
             return set()
         result: set[str] = set()
-        for dependency in nodes[node_id].get("depends_on", []):
+        for dependency in _plan_dependencies(nodes[node_id]):
             if dependency in nodes:
                 result.add(dependency)
                 result |= visit(dependency, stack | {node_id})
@@ -402,6 +476,8 @@ def _dependency_closure(nodes: dict[str, dict]) -> dict[str, set[str]]:
 
 def execution_plan_findings(plan: dict) -> list[dict]:
     """Check a typed execution plan: IDs, order, lineage, scope and conflicts."""
+    if not isinstance(plan, dict):
+        return [finding("PLAN_FIELD_TYPE", "execution plan must be an object")]
     findings: list[dict] = []
     if plan.get("schema_version") != "1.0":
         findings.append(finding("PLAN_SCHEMA_VERSION", "execution plan schema_version must be '1.0'", path="schema_version"))
@@ -421,15 +497,17 @@ def execution_plan_findings(plan: dict) -> list[dict]:
             findings.append(finding("PLAN_NODE_TYPE", "task node must be an object", path=path))
             continue
         node_id = node.get("id")
-        if not _non_empty_string(node_id) or not re.fullmatch(r"TASK-[A-Z0-9-]+", str(node_id)):
+        if not _non_empty_string(node_id) or not re.fullmatch(r"TASK-[A-Z0-9-]+", node_id):
             findings.append(finding("PLAN_NODE_ID_INVALID", f"invalid task id {node_id!r}", path=f"{path}.id"))
             continue
         if node_id in nodes:
             findings.append(finding("DUPLICATE_TASK_ID", f"duplicate task id {node_id}", path=f"{path}.id"))
             continue
         nodes[node_id] = node
+    scopes: dict[str, list[str]] = {}
+    resources_by_node: dict[str, set[str]] = {}
     for index, node in enumerate(nodes_list):
-        if not isinstance(node, dict) or node.get("id") not in nodes:
+        if not isinstance(node, dict) or not isinstance(node.get("id"), str) or nodes.get(node["id"]) is not node:
             continue
         node_id = node["id"]
         path = f"nodes[{index}]"
@@ -437,8 +515,10 @@ def execution_plan_findings(plan: dict) -> list[dict]:
         if not isinstance(dependencies, list):
             findings.append(finding("DEPENDENCY_TYPE", "depends_on must be an array", path=f"{path}.depends_on"))
             dependencies = []
-        for dependency in dependencies:
-            if dependency == node_id:
+        for dep_index, dependency in enumerate(dependencies):
+            if not isinstance(dependency, str):
+                findings.append(finding("DEPENDENCY_TYPE", f"depends_on entries must be task ID strings, got {dependency!r}", path=f"{path}.depends_on[{dep_index}]"))
+            elif dependency == node_id:
                 findings.append(finding("SELF_DEPENDENCY", f"{node_id} depends on itself", path=f"{path}.depends_on"))
             elif dependency not in nodes:
                 findings.append(finding("DEPENDENCY_MISSING", f"{node_id} depends on unknown task {dependency}", path=f"{path}.depends_on"))
@@ -464,21 +544,29 @@ def execution_plan_findings(plan: dict) -> list[dict]:
             findings.append(finding("WRITE_SCOPE_MISSING", f"{node_id} must declare a write scope", path=f"{path}.write_scope"))
         else:
             for scope_index, raw in enumerate(write_scope):
-                normalized = _normalize_scope_path(raw) if isinstance(raw, str) else None
+                normalized = _normalize_scope_path(raw)
                 if normalized is None:
                     findings.append(finding("WRITE_SCOPE_INVALID", f"invalid or ambiguous write scope {raw!r}", path=f"{path}.write_scope[{scope_index}]"))
                 else:
                     normalized_scope.append(normalized)
+        scopes[node_id] = normalized_scope
         resources = node.get("resources", [])
         if not isinstance(resources, list):
             findings.append(finding("RESOURCE_TYPE", "resources must be an array", path=f"{path}.resources"))
             resources = []
+        valid_resources: set[str] = set()
         for resource_index, resource in enumerate(resources):
             if not isinstance(resource, str) or not RESOURCE_RE.fullmatch(resource):
                 findings.append(finding("RESOURCE_INVALID", f"invalid resource identifier {resource!r}", path=f"{path}.resources[{resource_index}]"))
+            else:
+                valid_resources.add(resource)
+        resources_by_node[node_id] = valid_resources
         evidence = node.get("expected_evidence")
         if not isinstance(evidence, list) or not evidence:
             findings.append(finding("EXPECTED_EVIDENCE_MISSING", f"{node_id} must declare expected evidence", path=f"{path}.expected_evidence"))
+            evidence = []
+        elif any(not _non_empty_string(item) for item in evidence):
+            findings.append(finding("PLAN_FIELD_TYPE", "expected_evidence entries must be non-empty strings", path=f"{path}.expected_evidence"))
         budget = node.get("budget", {})
         if budget is not None:
             if not isinstance(budget, dict):
@@ -489,7 +577,7 @@ def execution_plan_findings(plan: dict) -> list[dict]:
                 for key in ("minutes", "tokens"):
                     if key in budget and (not _is_int(budget[key]) or budget[key] < 0):
                         findings.append(finding("BUDGET_INVALID", f"budget.{key} must be a non-negative integer", path=f"{path}.budget.{key}"))
-        if node.get("expected_evidence") and "test_execution" in node["expected_evidence"] and "observed_test_outcome" not in node["expected_evidence"]:
+        if "test_execution" in evidence and "observed_test_outcome" not in evidence:
             findings.append(finding(
                 "TEST_OUTCOME_MISSING",
                 "test execution alone is not proof of an observed outcome; add observed_test_outcome",
@@ -509,7 +597,7 @@ def execution_plan_findings(plan: dict) -> list[dict]:
             findings.append(finding("TASK_CYCLE", f"dependency cycle: {' -> '.join(trail + [node_id])}", path="nodes"))
             return
         visiting.add(node_id)
-        for dependency in nodes[node_id].get("depends_on", []):
+        for dependency in _plan_dependencies(nodes[node_id]):
             if dependency in nodes:
                 detect_cycle(dependency, trail + [node_id])
         visiting.discard(node_id)
@@ -522,14 +610,12 @@ def execution_plan_findings(plan: dict) -> list[dict]:
     # one task is a (transitive) dependency of the other.
     ids = list(nodes)
     for left_index, left_id in enumerate(ids):
-        left = nodes[left_id]
-        left_scope = [s for s in (_normalize_scope_path(item) for item in left.get("write_scope", [])) if s]
-        left_resources = set(left.get("resources", []) if isinstance(left.get("resources"), list) else [])
+        left_scope = scopes.get(left_id, [])
+        left_resources = resources_by_node.get(left_id, set())
         for right_id in ids[left_index + 1:]:
             if right_id in closure.get(left_id, set()) or left_id in closure.get(right_id, set()):
                 continue
-            right = nodes[right_id]
-            right_scope = [s for s in (_normalize_scope_path(item) for item in right.get("write_scope", [])) if s]
+            right_scope = scopes.get(right_id, [])
             for left_path in left_scope:
                 for right_path in right_scope:
                     if scope_paths_overlap(left_path, right_path):
@@ -538,7 +624,7 @@ def execution_plan_findings(plan: dict) -> list[dict]:
                             f"independent tasks {left_id} and {right_id} both write {left_path} / {right_path}",
                             path="nodes",
                         ))
-            right_resources = set(right.get("resources", []) if isinstance(right.get("resources"), list) else [])
+            right_resources = resources_by_node.get(right_id, set())
             for resource in sorted(left_resources & right_resources):
                 findings.append(finding(
                     "RESOURCE_CONFLICT",
@@ -553,14 +639,23 @@ def execution_plan_digest(plan: dict) -> str:
 
 
 def execution_plan_frontier(plan: dict, completed: Iterable[str] = ()) -> list[str]:
-    """Return task IDs whose dependencies are all completed, in stable order."""
-    completed_set = set(completed)
+    """Return task IDs whose dependencies are all completed, in stable order.
+
+    Malformed nodes (not an object, no string ID, depends_on not an array) are
+    never schedulable; run ``execution_plan_findings`` for the reason.
+    """
+    if not isinstance(plan, dict) or not isinstance(plan.get("nodes"), list):
+        return []
+    completed_set = {item for item in completed if isinstance(item, str)}
     frontier = []
-    for node in plan.get("nodes", []):
-        node_id = node.get("id")
-        if node_id in completed_set:
+    for node in plan["nodes"]:
+        if not isinstance(node, dict) or not isinstance(node.get("id"), str):
             continue
-        if all(dep in completed_set for dep in node.get("depends_on", [])):
+        node_id = node["id"]
+        dependencies = node.get("depends_on", [])
+        if node_id in completed_set or not isinstance(dependencies, list):
+            continue
+        if all(isinstance(dep, str) and dep in completed_set for dep in dependencies):
             frontier.append(node_id)
     return frontier
 
@@ -577,16 +672,34 @@ DOD_OPERATORS = {
     "eq": lambda value, threshold: value == threshold,
     "neq": lambda value, threshold: value != threshold,
 }
+DOD_KINDS = ("command", "inspection", "measurement", "manual")
+DOD_CATEGORIES = ("test", "build", "security", "quality", "operational", "inspection", "measurement")
+DOD_RESULT_STATUSES = ("pass", "fail", "skipped", "error")
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _dod_required(check: dict, risk_level: Any) -> bool:
+    """A check is required when its required_for list contains the policy risk level."""
+    required_for = check.get("required_for", RISK_ORDER)
+    if risk_level not in RISK_ORDER or not isinstance(required_for, list):
+        return True
+    return risk_level in required_for
 
 
 def dod_policy_findings(policy: dict) -> list[dict]:
+    if not isinstance(policy, dict):
+        return [finding("DOD_FIELD_TYPE", "Definition of Done policy must be an object")]
     findings: list[dict] = []
     if policy.get("schema_version") != "1.0":
         findings.append(finding("DOD_SCHEMA_VERSION", "Definition of Done schema_version must be '1.0'", path="schema_version"))
     for field in ("policy_id", "baseline_ref", "owner_role"):
         if not _non_empty_string(policy.get(field)):
             findings.append(finding("DOD_FIELD_MISSING", f"{field} is required", path=field))
-    if policy.get("risk_level") not in RISK_ORDER:
+    risk_level = policy.get("risk_level")
+    if risk_level not in RISK_ORDER:
         findings.append(finding("DOD_RISK_INVALID", "risk_level must be L0-L4", path="risk_level"))
     checks = policy.get("checks")
     if not isinstance(checks, list) or not checks:
@@ -599,15 +712,18 @@ def dod_policy_findings(policy: dict) -> list[dict]:
             findings.append(finding("DOD_CHECK_TYPE", "check must be an object", path=path))
             continue
         check_id = check.get("id")
-        if not _non_empty_string(check_id) or not re.fullmatch(r"DOD-[A-Z0-9-]+", str(check_id)):
+        if not _non_empty_string(check_id) or not re.fullmatch(r"DOD-[A-Z0-9-]+", check_id):
             findings.append(finding("DOD_CHECK_ID_INVALID", f"invalid check id {check_id!r}", path=f"{path}.id"))
         elif check_id in seen:
             findings.append(finding("DOD_CHECK_DUPLICATE", f"duplicate check id {check_id}", path=f"{path}.id"))
         else:
             seen.add(check_id)
         kind = check.get("kind")
-        if kind not in {"command", "inspection", "measurement", "manual"}:
+        if not isinstance(kind, str) or kind not in DOD_KINDS:
             findings.append(finding("DOD_CHECK_KIND_INVALID", f"invalid check kind {kind!r}", path=f"{path}.kind"))
+        category = check.get("category")
+        if not isinstance(category, str) or category not in DOD_CATEGORIES:
+            findings.append(finding("DOD_CHECK_CATEGORY_INVALID", f"invalid check category {category!r}", path=f"{path}.category"))
         if kind == "command":
             command = check.get("command")
             if not isinstance(command, dict) or not isinstance(command.get("argv"), list) or not command["argv"]:
@@ -618,22 +734,39 @@ def dod_policy_findings(policy: dict) -> list[dict]:
                         findings.append(finding("DOD_COMMAND_ARG_INVALID", "argv entries must be non-empty strings", path=f"{path}.command.argv[{arg_index}]"))
                 if command.get("shell") is True:
                     findings.append(finding("DOD_SHELL_DISALLOWED", "shell execution is not allowed; pass an argv array", path=f"{path}.command.shell"))
-            if check.get("category") == "test":
-                effective_scope = check.get("allow_write_scope", [])
-                if not isinstance(effective_scope, list):
-                    findings.append(finding("DOD_WRITE_SCOPE_TYPE", "allow_write_scope must be an array", path=f"{path}.allow_write_scope"))
-                if not check.get("selector"):
-                    findings.append(finding("DOD_TEST_SELECTOR_MISSING", "test checks require an explicit selector", path=f"{path}.selector"))
-                expected = check.get("expected", {})
-                if not isinstance(expected, dict):
-                    findings.append(finding("DOD_EXPECTED_TYPE", "expected must be an object", path=f"{path}.expected"))
-                elif expected.get("min_executed") is not None and (not _is_int(expected["min_executed"]) or expected["min_executed"] < 1):
-                    findings.append(finding("DOD_ZERO_TEST_ALLOWED", "expected.min_executed must be at least 1", path=f"{path}.expected.min_executed"))
-                elif expected.get("min_executed") is None:
-                    findings.append(finding("DOD_MIN_EXECUTED_MISSING", "test checks must declare expected.min_executed >= 1", path=f"{path}.expected.min_executed"))
+                if "cwd" in command and (_normalize_relative_path(command["cwd"], allow_dot=True) is None or _has_glob(command["cwd"])):
+                    findings.append(finding("DOD_CWD_INVALID", f"command.cwd {command['cwd']!r} must be a relative path inside the workspace", path=f"{path}.command.cwd"))
+        allow_write_scope = check.get("allow_write_scope", [])
+        if not isinstance(allow_write_scope, list):
+            findings.append(finding("DOD_WRITE_SCOPE_TYPE", "allow_write_scope must be an array", path=f"{path}.allow_write_scope"))
+        else:
+            for scope_index, raw in enumerate(allow_write_scope):
+                if _normalize_scope_path(raw) is None:
+                    findings.append(finding("DOD_WRITE_SCOPE_INVALID", f"invalid or ambiguous allow_write_scope entry {raw!r}", path=f"{path}.allow_write_scope[{scope_index}]"))
+        expected = check.get("expected", {})
+        if not isinstance(expected, dict):
+            findings.append(finding("DOD_EXPECTED_TYPE", "expected must be an object", path=f"{path}.expected"))
+            expected = {}
+        for key in ("exit_code", "max_failed"):
+            if key in expected and not _is_int(expected[key]):
+                findings.append(finding("DOD_EXPECTED_TYPE", f"expected.{key} must be an integer", path=f"{path}.expected.{key}"))
+        if "max_failed" in expected and _is_int(expected["max_failed"]) and expected["max_failed"] < 0:
+            findings.append(finding("DOD_EXPECTED_TYPE", "expected.max_failed must be >= 0", path=f"{path}.expected.max_failed"))
+        if category == "test":
+            if kind != "command":
+                findings.append(finding("DOD_TEST_KIND_INVALID", "test checks must be kind 'command'; a manual or inspection step cannot count executed tests", path=f"{path}.kind"))
+            selector = check.get("selector")
+            if not isinstance(selector, list) or not selector or any(not _non_empty_string(item) for item in selector):
+                findings.append(finding("DOD_TEST_SELECTOR_MISSING", "test checks require an explicit selector", path=f"{path}.selector"))
+            minimum = expected.get("min_executed")
+            if minimum is None:
+                findings.append(finding("DOD_MIN_EXECUTED_MISSING", "test checks must declare expected.min_executed >= 1", path=f"{path}.expected.min_executed"))
+            elif not _is_int(minimum) or minimum < 1:
+                findings.append(finding("DOD_ZERO_TEST_ALLOWED", "expected.min_executed must be at least 1", path=f"{path}.expected.min_executed"))
         thresholds = check.get("thresholds", [])
         if not isinstance(thresholds, list):
             findings.append(finding("DOD_THRESHOLD_TYPE", "thresholds must be an array", path=f"{path}.thresholds"))
+            thresholds = []
         else:
             for threshold_index, threshold in enumerate(thresholds):
                 tpath = f"{path}.thresholds[{threshold_index}]"
@@ -642,61 +775,112 @@ def dod_policy_findings(policy: dict) -> list[dict]:
                     continue
                 if not _non_empty_string(threshold.get("metric")):
                     findings.append(finding("DOD_THRESHOLD_METRIC", "threshold.metric is required", path=f"{tpath}.metric"))
-                if threshold.get("operator") not in DOD_OPERATORS:
+                operator = threshold.get("operator")
+                if not isinstance(operator, str) or operator not in DOD_OPERATORS:
                     findings.append(finding("DOD_THRESHOLD_OPERATOR", "threshold.operator must be ge/gt/le/lt/eq/neq", path=f"{tpath}.operator"))
-                if not isinstance(threshold.get("value"), (int, float)) or isinstance(threshold.get("value"), bool):
+                if not _is_number(threshold.get("value")):
                     findings.append(finding("DOD_THRESHOLD_VALUE", "threshold.value must be numeric", path=f"{tpath}.value"))
+                if "unit" in threshold and not isinstance(threshold["unit"], str):
+                    findings.append(finding("DOD_THRESHOLD_INVALID", "threshold.unit must be a string", path=f"{tpath}.unit"))
+        if kind == "measurement" and not any(isinstance(item, dict) for item in thresholds):
+            findings.append(finding("DOD_MEASUREMENT_THRESHOLD_MISSING", "measurement checks require at least one threshold; an unchecked measurement cannot pass", path=f"{path}.thresholds"))
         required_for = check.get("required_for", RISK_ORDER)
-        if not isinstance(required_for, list) or not required_for or any(level not in RISK_ORDER for level in required_for):
+        if not isinstance(required_for, list) or not required_for or any(not isinstance(level, str) or level not in RISK_ORDER for level in required_for):
             findings.append(finding("DOD_REQUIRED_FOR_INVALID", "required_for must be a non-empty list of L0-L4", path=f"{path}.required_for"))
-        if check.get("category") == "test" or kind == "measurement":
+        if _dod_required(check, risk_level) and ((category == "test" and kind == "command") or kind == "measurement"):
             behavioral += 1
         if not _non_empty_string(check.get("description")):
             findings.append(finding("DOD_DESCRIPTION_MISSING", "check.description is required", path=f"{path}.description"))
     if behavioral == 0:
-        findings.append(finding("DOD_NO_BEHAVIORAL_CHECK", "at least one test or measurement check is required; a build-only DoD cannot prove behavior"))
+        findings.append(finding("DOD_NO_BEHAVIORAL_CHECK", "at least one test command or measurement check must be required at the policy risk level; a build-only DoD cannot prove behavior"))
     return findings
 
 
-def _thresholds_for(check: dict, measurements: dict[str, float]) -> tuple[list[dict], set[str]]:
+def _measurement_map(item: dict, check_id: str, path: str) -> tuple[list[dict], dict[str, dict]]:
     findings: list[dict] = []
-    applied: set[str] = set()
+    measurements = item.get("measurements", [])
+    if not isinstance(measurements, list):
+        return [finding("DOD_MEASUREMENT_TYPE", "measurements must be an array", path=f"{path}.measurements")], {}
+    mapping: dict[str, dict] = {}
+    for index, entry in enumerate(measurements):
+        if not isinstance(entry, dict) or not _non_empty_string(entry.get("name")) or not _is_number(entry.get("value")):
+            findings.append(finding("DOD_MEASUREMENT_TYPE", "measurement needs a name and a numeric value", path=f"{path}.measurements[{index}]"))
+            continue
+        name = entry["name"]
+        if name in mapping:
+            findings.append(finding("DOD_MEASUREMENT_DUPLICATE", f"{check_id}: measurement {name!r} recorded more than once", path=f"{path}.measurements[{index}]", metric=name))
+            continue
+        mapping[name] = entry
+    return findings, mapping
+
+
+def _thresholds_for(check: dict, measurements: dict[str, dict], path: str | None = None) -> list[dict]:
+    findings: list[dict] = []
     for threshold in check.get("thresholds", []):
+        if not isinstance(threshold, dict):
+            continue
         metric = threshold.get("metric")
-        if metric is None:
+        if not isinstance(metric, str):
             continue
         if metric not in measurements:
-            findings.append(finding("THRESHOLD_NOT_APPLIED", f"measurement {metric!r} missing for check {check.get('id')}", metric=metric))
+            findings.append(finding("THRESHOLD_NOT_APPLIED", f"measurement {metric!r} missing for check {check.get('id')}", path=path, metric=metric))
             continue
-        applied.add(metric)
+        measurement = measurements[metric]
+        if "unit" in threshold and measurement.get("unit") != threshold["unit"]:
+            findings.append(finding(
+                "THRESHOLD_UNIT_MISMATCH",
+                f"{metric}: measured unit {measurement.get('unit')!r} does not match threshold unit {threshold['unit']!r}",
+                path=path, metric=metric,
+            ))
+            continue
         operator = threshold.get("operator")
-        comparator = DOD_OPERATORS.get(operator)
+        comparator = DOD_OPERATORS.get(operator) if isinstance(operator, str) else None
         if comparator is None:
-            findings.append(finding("THRESHOLD_OPERATOR_INVALID", f"unknown operator {operator!r}", metric=metric))
+            findings.append(finding("THRESHOLD_OPERATOR_INVALID", f"unknown operator {operator!r}", path=path, metric=metric))
             continue
-        if not comparator(measurements[metric], threshold.get("value")):
+        if not comparator(measurement["value"], threshold.get("value")):
             findings.append(finding(
                 "THRESHOLD_FAILED",
-                f"{metric}={measurements[metric]} does not satisfy {operator} {threshold.get('value')}",
-                metric=metric,
+                f"{metric}={measurement['value']} does not satisfy {operator} {threshold.get('value')}",
+                path=path, metric=metric,
             ))
-    return findings, applied
+    return findings
 
 
 def dod_result_findings(policy: dict, result: dict, *, current_subject_digest: str | None = None) -> list[dict]:
     """Evaluate recorded command results against a DoD policy.
 
-    Detects zero-test passes, skipped required checks, stale/wrong-subject
-    results, changed subjects, missing measurements and applied thresholds.
+    Detects zero-test passes, false greens (exit code, failed tests), required
+    checks that did not pass, results bound to another policy, baseline, task
+    or subject, changed subjects, missing measurements and applied thresholds.
+    ``current_subject_digest`` defaults to the result's own ``subject_digest``.
+    An invalid policy yields one ``DOD_POLICY_INVALID`` finding; run
+    ``dod_policy_findings`` for the details.
     """
-    findings: list[dict] = []
     policy_findings = dod_policy_findings(policy)
-    if policy_findings:
-        return policy_findings
+    policy_errors = sum(1 for item in policy_findings if item["severity"] == "error")
+    if policy_errors:
+        return [finding("DOD_POLICY_INVALID", f"the Definition of Done policy has {policy_errors} error(s); results cannot be evaluated", errors=policy_errors)]
+    if not isinstance(result, dict):
+        return [finding("DOD_RESULT_TYPE", "Definition of Done result must be an object")]
+    findings: list[dict] = []
+    for field, code in (("policy_id", "DOD_POLICY_MISMATCH"), ("baseline_ref", "BASELINE_MISMATCH"), ("task_id", "TASK_MISMATCH")):
+        if field == "task_id" and "task_id" not in policy:
+            continue
+        if result.get(field) != policy.get(field):
+            findings.append(finding(code, f"result {field} {result.get(field)!r} does not match policy {field} {policy.get(field)!r}", path=field))
+    subject = result.get("subject_digest")
+    if not _is_digest(subject):
+        findings.append(finding("DOD_SUBJECT_MISSING", "result.subject_digest must be a full sha256 digest", path="subject_digest"))
+    if current_subject_digest is None:
+        current_subject_digest = subject if _is_digest(subject) else None
+    elif subject != current_subject_digest:
+        findings.append(finding("STALE_RESULT", "result subject_digest does not match the current subject", path="subject_digest"))
     checks = {check["id"]: check for check in policy["checks"]}
+    risk_level = policy["risk_level"]
     results = result.get("results")
     if not isinstance(results, list):
-        return [finding("DOD_RESULTS_MISSING", "results must contain the recorded check outcomes", path="results")]
+        return findings + [finding("DOD_RESULTS_MISSING", "results must contain the recorded check outcomes", path="results")]
     seen: set[str] = set()
     for index, item in enumerate(results):
         path = f"results[{index}]"
@@ -704,7 +888,7 @@ def dod_result_findings(policy: dict, result: dict, *, current_subject_digest: s
             findings.append(finding("DOD_RESULT_TYPE", "result must be an object", path=path))
             continue
         check_id = item.get("check_id")
-        if check_id not in checks:
+        if not isinstance(check_id, str) or check_id not in checks:
             findings.append(finding("DOD_UNKNOWN_CHECK", f"result for unknown check {check_id!r}", path=f"{path}.check_id"))
             continue
         if check_id in seen:
@@ -712,54 +896,56 @@ def dod_result_findings(policy: dict, result: dict, *, current_subject_digest: s
             continue
         seen.add(check_id)
         check = checks[check_id]
+        required = _dod_required(check, risk_level)
         status = item.get("status")
-        if status not in {"pass", "fail", "skipped", "error"}:
+        if not isinstance(status, str) or status not in DOD_RESULT_STATUSES:
             findings.append(finding("DOD_RESULT_STATUS", f"invalid result status {status!r}", path=f"{path}.status"))
-        if item.get("subject_digest_before") != item.get("subject_digest_after"):
+        before = item.get("subject_digest_before")
+        after = item.get("subject_digest_after")
+        if before != after:
             findings.append(finding("SUBJECT_CHANGED", f"{check_id}: subject digest changed during execution", path=path))
-        if current_subject_digest is not None and item.get("subject_digest_after") != current_subject_digest:
+        if current_subject_digest is not None and current_subject_digest not in (before, after):
             findings.append(finding("STALE_RESULT", f"{check_id}: result subject does not match the current subject", path=path))
         if status == "pass":
-            expected = check.get("expected", {})
+            expected = check.get("expected", {}) if isinstance(check.get("expected"), dict) else {}
             exit_code = item.get("exit_code")
-            if "exit_code" in expected and exit_code != expected["exit_code"]:
-                findings.append(finding("FALSE_GREEN", f"{check_id}: pass claimed with exit code {exit_code}", path=path))
+            expected_exit = expected.get("exit_code", 0 if check.get("kind") == "command" else None)
+            if expected_exit is not None:
+                if not _is_int(exit_code):
+                    findings.append(finding("UNKNOWN_EXIT_CODE", f"{check_id}: pass claimed without a recorded exit code", path=path))
+                elif exit_code != expected_exit:
+                    findings.append(finding("FALSE_GREEN", f"{check_id}: pass claimed with exit code {exit_code}, expected {expected_exit}", path=path))
             executed = item.get("executed_tests")
             minimum = expected.get("min_executed")
             if minimum is not None:
-                if not isinstance(executed, int):
+                if not _is_int(executed):
                     findings.append(finding("UNKNOWN_TEST_COUNT", f"{check_id}: executed_tests missing for a zero-test guard", path=path))
                 elif executed < minimum:
                     findings.append(finding("TEST_ZERO", f"{check_id}: {executed} tests executed, minimum is {minimum}", path=path))
+            failed = item.get("failed_tests")
+            maximum = expected.get("max_failed")
+            if failed is not None and not _is_int(failed):
+                findings.append(finding("UNKNOWN_FAILED_COUNT", f"{check_id}: failed_tests must be an integer", path=path))
+            elif failed is None and maximum is not None:
+                findings.append(finding("UNKNOWN_FAILED_COUNT", f"{check_id}: failed_tests missing while expected.max_failed is declared", path=path))
+            elif failed is not None and failed > (maximum if maximum is not None else 0):
+                findings.append(finding("TEST_FAILURES_EXCEEDED", f"{check_id}: pass claimed with {failed} failed tests, maximum is {maximum or 0}", path=path))
             if item.get("skipped_tests"):
                 findings.append(finding("TEST_SELECTION_INCOMPLETE", f"{check_id}: {item.get('skipped_tests')} required tests skipped", path=path))
-            measurements = item.get("measurements", [])
-            if not isinstance(measurements, list):
-                findings.append(finding("DOD_MEASUREMENT_TYPE", "measurements must be an array", path=f"{path}.measurements"))
-                measurements = []
-            measurement_map = {
-                entry.get("name"): entry.get("value")
-                for entry in measurements
-                if isinstance(entry, dict) and isinstance(entry.get("name"), str)
-                and isinstance(entry.get("value"), (int, float)) and not isinstance(entry.get("value"), bool)
-            }
-            threshold_findings, applied = _thresholds_for(check, measurement_map)
-            findings.extend(threshold_findings)
-            for threshold in check.get("thresholds", []):
-                if threshold.get("metric") not in applied and not any(
-                    finding_["code"] == "THRESHOLD_NOT_APPLIED" and finding_.get("metric") == threshold.get("metric")
-                    for finding_ in findings
-                ):
-                    findings.append(finding("THRESHOLD_NOT_APPLIED", f"{check_id}: threshold metric was not applied", path=path))
-        elif status in {"skipped", "error"}:
-            if check.get("category") == "test" or check.get("kind") == "measurement":
+            measurement_findings, measurement_map = _measurement_map(item, check_id, path)
+            findings.extend(measurement_findings)
+            findings.extend(_thresholds_for(check, measurement_map, path))
+        elif status in DOD_RESULT_STATUSES:
+            if not required:
+                findings.append(finding("OPTIONAL_CHECK_NOT_PASSED", f"{check_id}: check not required at {risk_level} ended {status}", severity="warning", path=path))
+            elif status == "fail":
+                findings.append(finding("CHECK_FAILED", f"{check_id}: check failed", path=path))
+            else:
                 findings.append(finding("REQUIRED_CHECK_NOT_EXECUTED", f"{check_id}: required check ended {status}", path=path))
-        elif status == "fail":
-            findings.append(finding("CHECK_FAILED", f"{check_id}: check failed", path=path))
         if not _non_empty_string(item.get("evidence_ref")):
             findings.append(finding("EVIDENCE_MISSING", f"{check_id}: result has no evidence reference", path=path))
-    for check_id in checks:
-        if check_id not in seen:
+    for check_id, check in checks.items():
+        if check_id not in seen and _dod_required(check, risk_level):
             findings.append(finding("MISSING_CHECK", f"no result recorded for required check {check_id}", check_id=check_id))
     return findings
 
@@ -778,56 +964,146 @@ def dod_status(policy: dict, result: dict, *, current_subject_digest: str | None
 # ---------------------------------------------------------------------------
 
 TRACE_STAGES = ("gate_1", "build", "gate_2", "release", "operate")
+# Kept equal to schemas/TRACE_GRAPH.schema.json (tests/test_workflow_semantics_plan_dod_trace.py).
+TRACE_NODE_TYPES = frozenset({
+    "source", "goal", "observation", "threat", "law", "requirement", "finding", "approval", "risk",
+    "control", "claim", "assumption", "artifact", "test_case", "verification", "validation",
+    "evidence", "baseline", "release", "incident", "signal", "change_request", "qualification_plan",
+    "system_description", "system_baseline", "qualification_protocol", "qualification_execution",
+    "qualification_deviation", "qualification_report", "qualification_summary",
+    "requalification_assessment", "qualification_subject", "qualification_stage",
+})
+TRACE_RELATIONS = frozenset({
+    "derived_from", "satisfies", "mitigates", "verified_by", "executed_as", "evidenced_by",
+    "validated_by", "included_in", "triggers", "challenges", "resolved_by", "approves", "includes",
+    "supported_by", "bounded_by", "implements", "verifies", "evaluates", "governs", "identifies",
+    "executes_against", "qualifies", "executes", "produces", "deviates_from", "reports_on",
+    "releases", "evaluates_change_to",
+})
+TRACE_ORIGIN_TYPES = frozenset({"source", "goal", "observation", "threat", "law"})
+# relation -> (allowed source node types, allowed target node types); None = any.
+TRACE_EDGE_ENDPOINT_TYPES: dict[str, tuple[frozenset | None, frozenset | None]] = {
+    "derived_from": (None, TRACE_ORIGIN_TYPES),
+    "includes": (frozenset({"baseline", "release"}), None),
+    "included_in": (None, frozenset({"release"})),
+    "triggers": (None, frozenset({"signal"})),
+    "implements": (frozenset({"artifact"}), frozenset({"requirement"})),
+    "verifies": (frozenset({"test_case"}), frozenset({"requirement"})),
+    "evaluates": (frozenset({"verification"}), frozenset({"artifact", "test_case"})),
+    "evaluates_change_to": (frozenset({"change_request"}), frozenset({"requirement", "artifact"})),
+}
 
 
-def _edge_pairs(graph: dict) -> tuple[dict[str, dict], list[dict]]:
-    nodes = {node.get("id"): node for node in graph.get("nodes", []) if isinstance(node, dict)}
-    edges = [edge for edge in graph.get("edges", []) if isinstance(edge, dict)]
-    return nodes, edges
+def _trace_records(graph: Any) -> tuple[list[dict], dict[str, dict], list[dict]]:
+    """Return (findings, nodes by first ID, well-formed edges) without raising."""
+    findings: list[dict] = []
+    if not isinstance(graph, dict):
+        return [finding("TRACE_RECORD_INVALID", "trace graph must be an object")], {}, []
+    raw_nodes = graph.get("nodes", [])
+    raw_edges = graph.get("edges", [])
+    if not isinstance(raw_nodes, list):
+        findings.append(finding("TRACE_RECORD_INVALID", "nodes must be an array", path="nodes"))
+        raw_nodes = []
+    if not isinstance(raw_edges, list):
+        findings.append(finding("TRACE_RECORD_INVALID", "edges must be an array", path="edges"))
+        raw_edges = []
+    nodes: dict[str, dict] = {}
+    for index, node in enumerate(raw_nodes):
+        path = f"nodes[{index}]"
+        if not isinstance(node, dict) or not _non_empty_string(node.get("id")):
+            findings.append(finding("TRACE_RECORD_INVALID", "node must be an object with a string id", path=path))
+            continue
+        node_id = node["id"]
+        if node_id in nodes:
+            findings.append(finding("TRACE_DUPLICATE_NODE_ID", f"duplicate node id {node_id}; the first declaration is used", path=f"{path}.id", node=node_id))
+            continue
+        node_type = node.get("type")
+        if not isinstance(node_type, str) or node_type not in TRACE_NODE_TYPES:
+            findings.append(finding("TRACE_NODE_TYPE_INVALID", f"{node_id} has unknown node type {node_type!r}", path=f"{path}.type", node=node_id))
+        nodes[node_id] = node
+    edges: list[dict] = []
+    for index, edge in enumerate(raw_edges):
+        path = f"edges[{index}]"
+        if not isinstance(edge, dict) or not all(isinstance(edge.get(key), str) for key in ("source", "target", "relation")):
+            findings.append(finding("TRACE_RECORD_INVALID", "edge must be an object with string source, target and relation", path=path))
+            continue
+        if edge["relation"] not in TRACE_RELATIONS:
+            findings.append(finding("TRACE_RELATION_INVALID", f"unknown relation {edge['relation']!r}", path=f"{path}.relation"))
+        edges.append(edge)
+    return findings, nodes, edges
+
+
+def _edge_findings(nodes: dict[str, dict], edges: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Check endpoints, endpoint types and revision agreement; return (findings, valid edges)."""
+    findings: list[dict] = []
+    valid: list[dict] = []
+    for edge in edges:
+        source, target, relation = edge["source"], edge["target"], edge["relation"]
+        label = f"{relation} edge {source} -> {target}"
+        if source not in nodes or target not in nodes:
+            findings.append(finding("TRACE_ENDPOINT_MISSING", f"{label} references an undeclared node", path="edges"))
+            continue
+        ok = True
+        source_types, target_types = TRACE_EDGE_ENDPOINT_TYPES.get(relation, (None, None))
+        if source_types is not None and nodes[source].get("type") not in source_types:
+            findings.append(finding("TRACE_EDGE_TYPE_INVALID", f"{label}: source type {nodes[source].get('type')!r} not in {sorted(source_types)}", path="edges"))
+            ok = False
+        if target_types is not None and nodes[target].get("type") not in target_types:
+            findings.append(finding("TRACE_EDGE_TYPE_INVALID", f"{label}: target type {nodes[target].get('type')!r} not in {sorted(target_types)}", path="edges"))
+            ok = False
+        if ok and relation in {"implements", "verifies"}:
+            requirement = nodes[target]
+            if edge.get("requirement_revision") != requirement.get("revision") or edge.get("baseline_id") != requirement.get("baseline_id"):
+                findings.append(finding(
+                    "TRACE_REVISION_MISMATCH",
+                    f"{label} names revision {edge.get('requirement_revision')!r} / {edge.get('baseline_id')!r}, "
+                    f"requirement is {requirement.get('revision')!r} / {requirement.get('baseline_id')!r}",
+                    path="edges",
+                ))
+                ok = False
+        if ok:
+            valid.append(edge)
+    return findings, valid
 
 
 def _pairs(edges: list[dict], relation: str) -> set[tuple[str, str]]:
-    return {(edge.get("source"), edge.get("target")) for edge in edges if edge.get("relation") == relation}
+    return {(edge["source"], edge["target"]) for edge in edges if edge["relation"] == relation}
+
+
+def _of_type(nodes: dict[str, dict], node_type: str) -> dict[str, dict]:
+    return {node_id: node for node_id, node in nodes.items() if node.get("type") == node_type}
 
 
 def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
     """Validate the lineage required at a lifecycle stage.
 
     A complete graph never proves semantic satisfaction. These checks only
-    answer whether the required typed lineage exists for the stage.
+    answer whether the required typed lineage exists for the stage. Edges with
+    a wrong endpoint type or revision are reported and never satisfy a stage
+    requirement.
     """
     if stage not in TRACE_STAGES:
         return [finding("TRACE_STAGE_INVALID", f"unknown trace stage {stage!r}", stage=stage)]
-    nodes, edges = _edge_pairs(graph)
-    findings: list[dict] = []
+    findings, nodes, raw_edges = _trace_records(graph)
     if not nodes:
-        return [finding("TRACE_NODES_MISSING", "trace graph has no nodes")]
-    for edge in edges:
-        if edge.get("source") not in nodes or edge.get("target") not in nodes:
-            findings.append(finding(
-                "TRACE_ENDPOINT_MISSING",
-                f"edge {edge.get('source')} -> {edge.get('target')} references an undeclared node",
-                path="edges",
-            ))
-    requirements = {node_id: node for node_id, node in nodes.items() if node.get("type") == "requirement"}
-    artifacts = {node_id: node for node_id, node in nodes.items() if node.get("type") == "artifact"}
-    tests = {node_id: node for node_id, node in nodes.items() if node.get("type") == "test_case"}
-    verifications = {node_id: node for node_id, node in nodes.items() if node.get("type") == "verification"}
-    releases = {node_id: node for node_id, node in nodes.items() if node.get("type") == "release"}
-    signals = {node_id: node for node_id, node in nodes.items() if node.get("type") == "signal"}
-    incidents = {node_id: node for node_id, node in nodes.items() if node.get("type") == "incident"}
-    change_requests = {node_id: node for node_id, node in nodes.items() if node.get("type") == "change_request"}
-    implements = _pairs(edges, "implements")
-    verifies = _pairs(edges, "verifies")
-    evaluates = _pairs(edges, "evaluates")
-    includes = _pairs(edges, "includes")
-    included_in = _pairs(edges, "included_in")
-    triggers = _pairs(edges, "triggers")
-    evidenced_by = _pairs(edges, "evidenced_by")
-    identifies = _pairs(edges, "identifies")
-    derived_from = _pairs(edges, "derived_from")
+        return findings + [finding("TRACE_NODES_MISSING", "trace graph has no nodes")]
+    edge_findings, edges = _edge_findings(nodes, raw_edges)
+    findings.extend(edge_findings)
+    requirements = _of_type(nodes, "requirement")
+    artifacts = _of_type(nodes, "artifact")
+    tests = _of_type(nodes, "test_case")
+    verifications = _of_type(nodes, "verification")
+    releases = _of_type(nodes, "release")
+    signals = _of_type(nodes, "signal")
+    incidents = _of_type(nodes, "incident")
+    change_requests = _of_type(nodes, "change_request")
+    baselined = {
+        req_id for req_id, req in requirements.items()
+        if req.get("state") == "baselined" and _non_empty_string(req.get("baseline_id"))
+    }
 
     if stage == "gate_1":
+        derived_from = _pairs(edges, "derived_from")
         for req_id, req in requirements.items():
             if not any(source == req_id for source, _ in derived_from):
                 findings.append(finding(
@@ -843,11 +1119,12 @@ def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
                 ))
         return findings
 
+    if not baselined and stage in {"build", "gate_2"}:
+        findings.append(finding("BASELINE_MISSING", f"no baselined requirement node is available at {stage}"))
+
     if stage == "build":
-        baselined = {req_id for req_id, req in requirements.items() if req.get("state") == "baselined" and req.get("baseline_id")}
-        if not baselined:
-            findings.append(finding("BASELINE_MISSING", "no baselined requirement node is available as a build input"))
-        for req_id in baselined:
+        includes = {(source, target) for source, target in _pairs(edges, "includes") if nodes[source].get("type") == "baseline"}
+        for req_id in sorted(baselined):
             if not any(target == req_id for _, target in includes):
                 findings.append(finding("BASELINE_INCLUSION_MISSING", f"{req_id} is not included by a baseline node", node=req_id))
         for artifact_id, artifact in artifacts.items():
@@ -856,24 +1133,35 @@ def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
         return findings
 
     if stage == "gate_2":
-        baselined = {req_id for req_id, req in requirements.items() if req.get("state") == "baselined"}
-        for req_id in baselined:
+        # Only lineage to a baselined requirement counts; a draft target is no lineage.
+        implements = {(s, t) for s, t in _pairs(edges, "implements") if t in baselined}
+        verifies = {(s, t) for s, t in _pairs(edges, "verifies") if t in baselined}
+        maintenance = {
+            source for source, target in _pairs(edges, "satisfies")
+            if nodes[target].get("type") == "change_request" and nodes[target].get("state") in {"approved", "baselined"}
+        }
+        for req_id in sorted(baselined):
             if not any(target == req_id for _, target in implements):
                 findings.append(finding("REQUIREMENT_NOT_IMPLEMENTED", f"{req_id} has no artifact implements edge", node=req_id))
             if not any(target == req_id for _, target in verifies):
                 findings.append(finding("REQUIREMENT_NOT_TESTED", f"{req_id} has no test_case verifies edge", node=req_id))
         for artifact_id in artifacts:
-            if not any(source == artifact_id for source, _ in implements):
-                findings.append(finding("ORPHAN_ARTIFACT", f"{artifact_id} does not implement any baselined requirement", node=artifact_id))
+            if not any(source == artifact_id for source, _ in implements) and artifact_id not in maintenance:
+                findings.append(finding(
+                    "ORPHAN_ARTIFACT",
+                    f"{artifact_id} implements no baselined requirement and satisfies no approved change request",
+                    node=artifact_id,
+                ))
         for test_id in tests:
             if not any(source == test_id for source, _ in verifies):
                 findings.append(finding("ORPHAN_TEST", f"{test_id} does not verify any baselined requirement", node=test_id))
+        evaluates = _pairs(edges, "evaluates")
         for verification_id in verifications:
             if not any(source == verification_id for source, _ in evaluates):
                 findings.append(finding("VERIFICATION_NOT_BOUND", f"{verification_id} does not evaluate an artifact or test case", node=verification_id))
+        evidenced_by = _pairs(edges, "evidenced_by")
         for artifact_id in artifacts:
-            locators = [edge for edge in edges if edge.get("source") == artifact_id and edge.get("relation") == "evidenced_by"]
-            if artifact_id and not locators:
+            if not any(source == artifact_id for source, _ in evidenced_by):
                 findings.append(finding(
                     "ARTIFACT_EVIDENCE_MISSING",
                     f"{artifact_id} has no evidenced_by edge to an evidence or verification node",
@@ -882,12 +1170,16 @@ def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
                 ))
         return findings
 
+    triggers = _pairs(edges, "triggers")
+
     if stage == "release":
         if not releases:
             findings.append(finding("RELEASE_NODE_MISSING", "no release node exists to bind the release payload"))
+        included_in = _pairs(edges, "included_in")
+        release_includes = {(s, t) for s, t in _pairs(edges, "includes") if nodes[s].get("type") == "release"}
         for artifact_id in artifacts:
             if not any(source == artifact_id for source, _ in included_in) and not any(
-                target == artifact_id for _, target in includes
+                target == artifact_id for _, target in release_includes
             ):
                 findings.append(finding("RELEASE_PAYLOAD_INCOMPLETE", f"{artifact_id} is not included in a release payload", node=artifact_id))
         for release_id in releases:
@@ -896,6 +1188,9 @@ def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
         return findings
 
     if stage == "operate":
+        evidenced_by = _pairs(edges, "evidenced_by")
+        identifies = {(s, t) for s, t in _pairs(edges, "identifies") if nodes[t].get("type") in {"change_request", "finding"}}
+        evaluates_change_to = _pairs(edges, "evaluates_change_to")
         for release_id in releases:
             if not any(source == release_id for source, _ in triggers):
                 findings.append(finding("OBSERVATION_MISSING", f"{release_id} has no expected signal", node=release_id))
@@ -911,7 +1206,7 @@ def trace_graph_findings(graph: dict, stage: str) -> list[dict]:
             if not any(source == incident_id for source, _ in identifies):
                 findings.append(finding("INCIDENT_UNTRACED", f"{incident_id} identifies no change request or finding", node=incident_id))
         for change_id in change_requests:
-            if not any(source == change_id for source, _ in _pairs(edges, "evaluates_change_to")):
+            if not any(source == change_id for source, _ in evaluates_change_to):
                 findings.append(finding("CHANGE_REQUEST_UNTRACED", f"{change_id} does not evaluate a change to a requirement or artifact", node=change_id))
         return findings
 
@@ -932,31 +1227,178 @@ def trace_stage_status(graph: dict, stage: str) -> dict:
 # Workflow status projection (schemas/WORKFLOW_STATUS.schema.json)
 # ---------------------------------------------------------------------------
 
+STATUS_STAGES = ("classify", *CANONICAL_STAGES, "closed")
+STATUS_REASON_CODES = BLOCKING_REASON_CODES | {"UNKNOWN"}
+
+# Statuses that claim the task may proceed. They may not carry a blocking
+# reason, the reason UNKNOWN or a non-empty ``unknowns`` list.
+READY_STATUSES = frozenset({"baseline_frozen", "ready_to_build", "release_ready", "operating", "closed"})
+# Statuses that only make sense with at least one reason code.
+REASON_REQUIRED_STATUSES = frozenset({"blocked", "evidence_stale", "findings_unresolved", "gate_1_pending", "gate_2_pending"})
+# Pending is not passing: an open observation window or a missing signal
+# reading is reported as in_progress (still observing) or blocked.
+OBSERVATION_PENDING_STATUSES = frozenset({"in_progress", "blocked"})
+# A projection that is not produced by a runtime cannot claim a boundary that
+# only an enforcing host or runtime can provide.
+UNVERIFIED_PROJECTION_SOURCES = frozenset({"manual", "unknown"})
+RUNTIME_ONLY_ENFORCEMENT_MODES = frozenset({"local_guard", "runtime_checked", "isolated_execution", "protected_effect"})
+
+_ANY_OPEN_STAGE = frozenset({"in_progress", "blocked", "needs_classification"})
+# Allowed status per stage (D4 stage vocabulary). in_progress, blocked and
+# needs_classification (mid-flight escalation) are allowed in every open stage.
+STAGE_STATUSES: dict[str, frozenset] = {
+    "classify": frozenset({"not_initialized", "needs_classification", "in_progress", "blocked"}),
+    "specify": frozenset({"draft_needed", "findings_unresolved", "gate_1_pending", "baseline_frozen"}) | _ANY_OPEN_STAGE,
+    "plan": frozenset({"baseline_frozen", "plan_pending", "findings_unresolved", "ready_to_build"}) | _ANY_OPEN_STAGE,
+    "build": frozenset({"ready_to_build", "evidence_stale"}) | _ANY_OPEN_STAGE,
+    "prove": frozenset({"verification_pending", "findings_unresolved", "evidence_stale", "gate_2_pending", "release_ready"}) | _ANY_OPEN_STAGE,
+    "release": frozenset({"gate_2_pending", "evidence_stale", "release_ready"}) | _ANY_OPEN_STAGE,
+    "operate": frozenset({"operating", "evidence_stale", "evolve_due"}) | _ANY_OPEN_STAGE,
+    "evolve": frozenset({"evolve_due", "closed"}) | _ANY_OPEN_STAGE,
+    "closed": frozenset({"closed"}),
+}
+
+# Finding code -> WORKFLOW_STATUS reason code, per record kind. Every error
+# finding maps: codes without an explicit entry fall back to the kind default.
+# Warnings map only when listed here (a pending reading is not passing).
+FINDING_REASON_CODES: dict[str, dict[str, str]] = {
+    "requirements": {
+        "SCOPE_MISSING": "MISSING_SCOPE",
+        "SCOPE_OBJECTIVE_MISSING": "MISSING_SCOPE",
+        "SCOPE_IN_SCOPE_MISSING": "MISSING_SCOPE",
+        "SCOPE_NON_GOALS_MISSING": "MISSING_NON_GOALS",
+        "BASELINE_REFERENCE_MISSING": "BASELINE_MISSING",
+    },
+    "plan": {
+        "TASK_CYCLE": "TASK_CYCLE",
+        "SELF_DEPENDENCY": "TASK_CYCLE",
+        "WRITE_SCOPE_OVERLAP": "WRITE_SCOPE_OVERLAP",
+        "RESOURCE_CONFLICT": "WRITE_SCOPE_OVERLAP",
+        "DEPENDENCY_MISSING": "DEPENDENCY_MISSING",
+        "REQUIREMENT_LINEAGE_MISSING": "TRACE_GAP",
+    },
+    "dod": {
+        "TEST_ZERO": "TEST_ZERO",
+        "THRESHOLD_NOT_APPLIED": "THRESHOLD_NOT_APPLIED",
+        "SUBJECT_CHANGED": "SUBJECT_CHANGED",
+        "STALE_RESULT": "EVIDENCE_STALE",
+        "FALSE_GREEN": "EVIDENCE_CONTRADICTORY",
+        "CHECK_FAILED": "FINDINGS_UNRESOLVED",
+        "THRESHOLD_FAILED": "FINDINGS_UNRESOLVED",
+    },
+    "trace": {
+        "BASELINE_MISSING": "BASELINE_MISSING",
+        "REQUIREMENT_STILL_DRAFT": "GATE_1_PENDING",
+        "ORPHAN_ARTIFACT": "ORPHAN_ARTIFACT",
+        "ORPHAN_TEST": "ORPHAN_ARTIFACT",
+        "EVIDENCE_MISSING": "EVIDENCE_MISSING",
+        "ARTIFACT_EVIDENCE_MISSING": "EVIDENCE_MISSING",
+        "RELEASE_NODE_MISSING": "RELEASE_PAYLOAD_INCOMPLETE",
+        "RELEASE_PAYLOAD_INCOMPLETE": "RELEASE_PAYLOAD_INCOMPLETE",
+        "RELEASE_SIGNAL_MISSING": "SIGNAL_MISSING",
+        "OBSERVATION_MISSING": "SIGNAL_MISSING",
+        "SIGNAL_READING_PENDING": "OBSERVATION_PENDING",
+        "INCIDENT_UNTRACED": "INCIDENT_UNTRACED",
+    },
+    "operational": {
+        "OPERATIONAL_PCB_AUTHORIZATION": "AUTHORITY_UNVERIFIED",
+        "OPERATIONAL_PCB_AUTH_REF": "AUTHORITY_UNVERIFIED",
+    },
+    "cycle_review": {
+        "CYCLE_CONTROL_CHANGE_APPROVAL": "AUTHORITY_UNVERIFIED",
+        "CYCLE_OBSERVATION_PENDING": "OBSERVATION_PENDING",
+    },
+}
+STATUS_REASON_DEFAULTS: dict[str, str] = {
+    "requirements": "FINDINGS_UNRESOLVED",
+    "plan": "PLAN_PENDING",
+    "dod": "EVIDENCE_MISSING",
+    "trace": "TRACE_GAP",
+    "operational": "FINDINGS_UNRESOLVED",
+    "cycle_review": "CYCLE_REVIEW_DUE",
+}
+
+
+def status_reason_codes(kind: str, findings: Iterable[dict]) -> list[str]:
+    """Project record findings onto WORKFLOW_STATUS reason codes."""
+    explicit = FINDING_REASON_CODES.get(kind, {})
+    default = STATUS_REASON_DEFAULTS.get(kind, "FINDINGS_UNRESOLVED")
+    reasons: set[str] = set()
+    for item in findings:
+        code = item.get("code")
+        if code in explicit:
+            reasons.add(explicit[code])
+        elif item.get("severity") == "error":
+            reasons.add(default)
+    return sorted(reasons)
+
+
+def _string_member(value: Any, allowed: Iterable[str]) -> bool:
+    return isinstance(value, str) and value in allowed
+
+
 def workflow_status_findings(instance: dict) -> list[dict]:
     findings: list[dict] = []
+    if not isinstance(instance, dict):
+        return [finding("STATUS_TYPE", "workflow status must be an object")]
     if instance.get("schema_version") != "1.0":
         findings.append(finding("STATUS_SCHEMA_VERSION", "workflow status schema_version must be '1.0'", path="schema_version"))
-    if instance.get("risk_level") not in RISK_ORDER:
+    if not _string_member(instance.get("risk_level"), RISK_ORDER):
         findings.append(finding("STATUS_RISK_INVALID", "risk_level must be L0-L4", path="risk_level"))
     stage = instance.get("stage")
     status = instance.get("status")
-    allowed_stages = {"classify", "specify", "plan", "build", "prove", "release", "operate", "evolve", "closed"}
-    if stage not in allowed_stages:
+    if not _string_member(stage, STATUS_STAGES):
         findings.append(finding("STATUS_STAGE_INVALID", f"invalid stage {stage!r}", path="stage"))
-    if status not in WORKFLOW_STATUSES:
+        stage = None
+    if not _string_member(status, WORKFLOW_STATUSES):
         findings.append(finding("STATUS_VALUE_INVALID", f"invalid status {status!r}", path="status"))
-    reasons = instance.get("reason_codes", [])
-    if not isinstance(reasons, list):
+        status = None
+    if stage is not None and status is not None and status not in STAGE_STATUSES[stage]:
+        findings.append(finding(
+            "STATUS_STAGE_MISMATCH",
+            f"status {status} is not a valid status for stage {stage}; allowed: {sorted(STAGE_STATUSES[stage])}",
+            path="status",
+        ))
+    raw_reasons = instance.get("reason_codes", [])
+    if not isinstance(raw_reasons, list):
         findings.append(finding("STATUS_REASONS_TYPE", "reason_codes must be an array", path="reason_codes"))
-        reasons = []
+        raw_reasons = []
+    reasons: list[str] = []
+    for index, reason in enumerate(raw_reasons):
+        if _string_member(reason, STATUS_REASON_CODES):
+            reasons.append(reason)
+        else:
+            findings.append(finding("STATUS_REASON_INVALID", f"unknown reason code {reason!r}", path=f"reason_codes[{index}]"))
+    unknowns = instance.get("unknowns", [])
+    if unknowns is None:
+        unknowns = []
+    if not isinstance(unknowns, list):
+        findings.append(finding("STATUS_UNKNOWNS_TYPE", "unknowns must be an array", path="unknowns"))
+        unknowns = [unknowns]
     if instance.get("authority_granted") is not False:
-        findings.append(finding("STATUS_AUTHORITY_GRANT", "a status projection may not grant authority; authority_granted must be false", path="authority_granted"))
-    if instance.get("enforcement_mode") not in ENFORCEMENT_MODES:
+        findings.append(finding("STATUS_AUTHORITY_GRANT", "a status projection may not grant authority; authority_granted must be present and false", path="authority_granted"))
+    if not _string_member(instance.get("enforcement_mode"), ENFORCEMENT_MODES):
         findings.append(finding("STATUS_ENFORCEMENT_INVALID", "unknown enforcement_mode", path="enforcement_mode"))
-    if status in {"blocked", "evidence_stale", "findings_unresolved", "gate_1_pending", "gate_2_pending"} and not reasons:
+    if status in REASON_REQUIRED_STATUSES and not raw_reasons:
         findings.append(finding("STATUS_REASON_MISSING", f"{status} requires at least one reason code", path="reason_codes"))
-    if status in {"release_ready", "operating", "closed"} and set(reasons) & BLOCKING_REASON_CODES:
-        findings.append(finding("STATUS_READY_WITH_BLOCKER", f"{status} cannot be reported with blocking reasons {sorted(set(reasons) & BLOCKING_REASON_CODES)}", path="reason_codes"))
+    if status in READY_STATUSES:
+        # UNKNOWN and a non-empty unknowns list block a ready status exactly
+        # like a blocking reason: unknown is not passing.
+        blockers = sorted(set(reasons) & (BLOCKING_REASON_CODES | {"UNKNOWN"}))
+        if blockers:
+            findings.append(finding("STATUS_READY_WITH_BLOCKER", f"{status} cannot be reported with blocking reasons {blockers}", path="reason_codes"))
+        elif unknowns:
+            findings.append(finding(
+                "STATUS_READY_WITH_BLOCKER",
+                f"{status} cannot be reported while unknowns remain; unknown is not passing",
+                path="unknowns",
+            ))
+    if "OBSERVATION_PENDING" in reasons and status is not None and status not in OBSERVATION_PENDING_STATUSES:
+        findings.append(finding(
+            "STATUS_OBSERVATION_PENDING_MISREPORTED",
+            f"a pending observation is reported as in_progress or blocked, not as {status}; pending is not passing",
+            path="status",
+        ))
     steps = instance.get("next_steps", [])
     if not isinstance(steps, list):
         findings.append(finding("STATUS_STEPS_TYPE", "next_steps must be an array", path="next_steps"))
@@ -966,15 +1408,15 @@ def workflow_status_findings(instance: dict) -> list[dict]:
         findings.append(finding("STATUS_STEPS_MISSING", "an open status requires at least one next step", path="next_steps"))
     if status != "closed" and not _non_empty_string(instance.get("next_action")):
         findings.append(finding("STATUS_NEXT_ACTION_MISSING", "next_action is required until the task is closed", path="next_action"))
-    if "UNKNOWN" in reasons and not instance.get("unknowns"):
+    if "UNKNOWN" in reasons and not unknowns:
         findings.append(finding("STATUS_UNKNOWN_UNDECLARED", "reason UNKNOWN requires an unknowns list", path="unknowns"))
-    if instance.get("projection_source") == "manual" and instance.get("enforcement_mode") in {
-        "local_guard", "runtime_checked", "isolated_execution", "protected_effect",
-    }:
+    if (
+        _string_member(instance.get("projection_source"), UNVERIFIED_PROJECTION_SOURCES)
+        and _string_member(instance.get("enforcement_mode"), RUNTIME_ONLY_ENFORCEMENT_MODES)
+    ):
         findings.append(finding(
             "STATUS_MANUAL_ENFORCEMENT_OVERCLAIM",
-            "a manual projection cannot claim runtime or protected-effect enforcement",
-            severity="warning",
+            f"a {instance['projection_source']} projection cannot claim {instance['enforcement_mode']} enforcement",
             path="enforcement_mode",
         ))
     return findings
@@ -998,7 +1440,7 @@ def _operational_threshold_findings(instance: dict) -> list[dict]:
     threshold = instance.get("threshold")
     if not isinstance(threshold, dict):
         return [finding("OPERATIONAL_THRESHOLD_MISSING", "threshold object is required", path="threshold")]
-    if threshold.get("operator") not in DOD_OPERATORS:
+    if not _string_member(threshold.get("operator"), ("ge", "gt", "le", "lt", "eq", "neq")):
         findings.append(finding("OPERATIONAL_THRESHOLD_OPERATOR", "threshold.operator must be ge/gt/le/lt/eq/neq", path="threshold.operator"))
     if not isinstance(threshold.get("value"), (int, float)) or isinstance(threshold.get("value"), bool):
         findings.append(finding("OPERATIONAL_THRESHOLD_VALUE", "threshold.value must be numeric", path="threshold.value"))
@@ -1007,16 +1449,32 @@ def _operational_threshold_findings(instance: dict) -> list[dict]:
     return findings
 
 
+# Stages at which an operational acceptance record is a plan drafted with the
+# requirement revision (before Gate 1) or confirmed during plan/build/prove.
+# Artifact identity and fabrication authorization do not exist yet at these
+# stages; they are required once the record is used for release (``stage``
+# release/operate, or no ``stage`` declared).
+OPERATIONAL_DRAFT_STAGES = ("specify", "plan", "build", "prove")
+OPERATIONAL_RECORD_STAGES = (*OPERATIONAL_DRAFT_STAGES, "release", "operate")
+
+
 def operational_acceptance_findings(instance: dict) -> list[dict]:
     findings: list[dict] = []
+    if not isinstance(instance, dict):
+        return [finding("OPERATIONAL_TYPE", "operational acceptance record must be an object")]
     if instance.get("schema_version") != "1.0":
         findings.append(finding("OPERATIONAL_SCHEMA_VERSION", "operational acceptance schema_version must be '1.0'", path="schema_version"))
     findings += _required_strings(instance, ("requirement_ref", "owner_role"))
     ref = instance.get("requirement_ref")
     if isinstance(ref, str) and not REQUIREMENT_REF_RE.fullmatch(ref):
         findings.append(finding("OPERATIONAL_REQUIREMENT_REF", "requirement_ref must be REQ-XXXX@revision", path="requirement_ref"))
+    record_stage = instance.get("stage")
+    if record_stage is not None and not _string_member(record_stage, OPERATIONAL_RECORD_STAGES):
+        findings.append(finding("OPERATIONAL_STAGE_INVALID", f"stage must be one of {list(OPERATIONAL_RECORD_STAGES)}", path="stage"))
+        record_stage = None
+    at_release = record_stage not in OPERATIONAL_DRAFT_STAGES
     kind = instance.get("artifact_kind")
-    if kind not in {"software_service", "library", "firmware", "pcb"}:
+    if not _string_member(kind, ("software_service", "library", "firmware", "pcb")):
         findings.append(finding("OPERATIONAL_ARTIFACT_KIND", "artifact_kind must be software_service, library, firmware or pcb", path="artifact_kind"))
         return findings
     if kind in {"software_service", "firmware"}:
@@ -1043,24 +1501,27 @@ def operational_acceptance_findings(instance: dict) -> list[dict]:
             ))
     elif kind == "firmware":
         findings += _required_strings(instance, (
-            "signal", "measurement_ref", "observed_behavior", "image_digest", "board_revision",
+            "signal", "measurement_ref", "observed_behavior", "board_revision",
             "bootloader_revision", "target_hardware", "recovery_path", "bench_or_hil_ref",
             "rollback_plan_ref", "rollback_verification_ref",
         ))
-        if not _is_digest(instance.get("image_digest")):
+        if (at_release or instance.get("image_digest") is not None) and not _is_digest(instance.get("image_digest")):
             findings.append(finding("OPERATIONAL_IMAGE_DIGEST", "firmware image_digest must be a full sha256 digest", path="image_digest"))
     elif kind == "pcb":
-        findings += _required_strings(instance, ("archive_digest", "revision", "bom_ref", "fabrication_scope", "receiving_inspection", "bring_up_plan", "containment_plan"))
-        if not _is_digest(instance.get("archive_digest")):
+        findings += _required_strings(instance, ("revision", "bom_ref", "fabrication_scope", "receiving_inspection", "bring_up_plan", "containment_plan"))
+        if (at_release or instance.get("archive_digest") is not None) and not _is_digest(instance.get("archive_digest")):
             findings.append(finding("OPERATIONAL_ARCHIVE_DIGEST", "PCB archive_digest must be a full sha256 digest", path="archive_digest"))
-        if instance.get("fabrication_authorized") is not True:
+        authorized = instance.get("fabrication_authorized")
+        if authorized is not None and not isinstance(authorized, bool):
+            findings.append(finding("OPERATIONAL_PCB_AUTHORIZATION", "fabrication_authorized must be a boolean", path="fabrication_authorized"))
+        elif at_release and authorized is not True:
             findings.append(finding(
                 "OPERATIONAL_PCB_AUTHORIZATION",
-                "PCB fabrication requires an explicit human authorization reference and scope",
+                "PCB fabrication at release requires explicit human authorization (fabrication_authorized: true)",
                 path="fabrication_authorized",
             ))
-        if not _non_empty_string(instance.get("fabrication_authorization_ref")):
-            findings.append(finding("OPERATIONAL_PCB_AUTH_REF", "fabrication_authorization_ref is required for PCB work", path="fabrication_authorization_ref"))
+        if (at_release or authorized is True) and not _non_empty_string(instance.get("fabrication_authorization_ref")):
+            findings.append(finding("OPERATIONAL_PCB_AUTH_REF", "fabrication_authorization_ref is required when fabrication is authorized or the record is used for release", path="fabrication_authorization_ref"))
     if instance.get("synthetic") is True and not _non_empty_string(instance.get("synthetic_label")):
         findings.append(finding("OPERATIONAL_SYNTHETIC_LABEL", "synthetic readings must be explicitly labelled", path="synthetic_label"))
     return findings
@@ -1071,13 +1532,30 @@ def operational_acceptance_findings(instance: dict) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def cycle_review_findings(instance: dict, *, current_baseline_ref: str | None = None) -> list[dict]:
+    """Check a cycle review.
+
+    The same-baseline guard compares every control-changing improvement's
+    ``effective_baseline_ref`` with the review's own ``baseline_ref`` (the
+    baseline under review) and with ``current_baseline_ref`` supplied by a
+    trusted caller. A control change without ``effective_baseline_ref`` is
+    rejected: an unnamed target baseline cannot be shown to be a future one.
+    """
     findings: list[dict] = []
+    if not isinstance(instance, dict):
+        return [finding("CYCLE_TYPE", "cycle review must be an object")]
     if instance.get("schema_version") != "1.0":
         findings.append(finding("CYCLE_SCHEMA_VERSION", "cycle review schema_version must be '1.0'", path="schema_version"))
     for field in ("cycle_id", "task_id", "review_date", "review_kind"):
         if not _non_empty_string(instance.get(field)):
             findings.append(finding("CYCLE_FIELD_MISSING", f"{field} is required", path=field))
-    if instance.get("review_kind") not in {"release", "merge", "batch", "incident"}:
+    reviewed_baseline = instance.get("baseline_ref")
+    if reviewed_baseline is not None and not _non_empty_string(reviewed_baseline):
+        findings.append(finding("CYCLE_BASELINE_REF_INVALID", "baseline_ref must be a non-empty baseline reference when present", path="baseline_ref"))
+        reviewed_baseline = None
+    guarded_baselines = {
+        ref for ref in (reviewed_baseline, current_baseline_ref) if _non_empty_string(ref)
+    }
+    if not _string_member(instance.get("review_kind"), ("release", "merge", "batch", "incident")):
         findings.append(finding("CYCLE_REVIEW_KIND", "review_kind must be release, merge, batch or incident", path="review_kind"))
     if instance.get("review_kind") == "release" and not _non_empty_string(instance.get("release_ref")):
         findings.append(finding("CYCLE_RELEASE_REF", "release reviews require release_ref", path="release_ref"))
@@ -1099,8 +1577,13 @@ def cycle_review_findings(instance: dict, *, current_baseline_ref: str | None = 
             continue
         if not _non_empty_string(metric.get("denominator")):
             findings.append(finding("CYCLE_METRIC_DENOMINATOR", f"{metric['name']}: denominator must be explicit", path=f"{path}.denominator"))
-        if metric.get("value") is None and metric.get("missing_data") is not True:
+        value = metric.get("value")
+        if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool)):
+            findings.append(finding("CYCLE_METRIC_VALUE_TYPE", f"{metric['name']}: value must be a number or null", path=f"{path}.value"))
+        if value is None and metric.get("missing_data") is not True:
             findings.append(finding("CYCLE_METRIC_MISSING", f"{metric['name']}: missing values must be declared, not treated as zero", path=f"{path}.value"))
+        if metric.get("missing_data") is True and value is not None:
+            findings.append(finding("CYCLE_METRIC_VALUE_WITH_MISSING_DATA", f"{metric['name']}: a metric declared missing_data must have value null", path=f"{path}.value"))
         if metric.get("missing_data") is True and not _non_empty_string(metric.get("missing_reason")):
             findings.append(finding("CYCLE_METRIC_REASON", f"{metric['name']}: missing_data requires a reason", path=f"{path}.missing_reason"))
     improvements = instance.get("improvements", [])
@@ -1142,11 +1625,18 @@ def cycle_review_findings(instance: dict, *, current_baseline_ref: str | None = 
                 findings.append(finding("CYCLE_CONTROL_CHANGE_CURRENT", f"{improvement_id}: a control change may only take effect in a future baseline", path=f"{path}.effective_for_future_baseline"))
             if not _non_empty_string(improvement.get("independent_approval_ref")):
                 findings.append(finding("CYCLE_CONTROL_CHANGE_APPROVAL", f"{improvement_id}: control changes require an independent approval reference", path=f"{path}.independent_approval_ref"))
-            if current_baseline_ref and improvement.get("effective_baseline_ref") == current_baseline_ref:
+            effective_baseline = improvement.get("effective_baseline_ref")
+            if not _non_empty_string(effective_baseline):
+                findings.append(finding(
+                    "CYCLE_CONTROL_CHANGE_BASELINE_MISSING",
+                    f"{improvement_id}: a control change must name the future baseline it takes effect in (effective_baseline_ref)",
+                    path=f"{path}.effective_baseline_ref",
+                ))
+            elif effective_baseline in guarded_baselines:
                 findings.append(finding("SAME_TASK_CONTROL_CHANGE", f"{improvement_id}: cannot change the controls of the baseline under review", path=f"{path}.effective_baseline_ref"))
         if improvement.get("status") == "validated" and not improvement.get("effectiveness_evidence"):
             findings.append(finding("CYCLE_EFFECTIVENESS_MISSING", f"{improvement_id}: validated status requires effectiveness evidence", path=f"{path}.effectiveness_evidence"))
-        if improvement.get("status") not in {"proposed", "approved", "deployed", "validated", "rejected"}:
+        if not _string_member(improvement.get("status"), ("proposed", "approved", "deployed", "validated", "rejected")):
             findings.append(finding("CYCLE_IMPROVEMENT_STATUS", f"{improvement_id}: invalid status", path=f"{path}.status"))
     return findings
 
@@ -1156,26 +1646,44 @@ def cycle_review_findings(instance: dict, *, current_baseline_ref: str | None = 
 # ---------------------------------------------------------------------------
 
 def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packaging_profiles: dict[str, dict] | None = None) -> list[dict]:
+    """Check route closure of a workflow profile over the skill catalog.
+
+    Every referenced skill (always_load, stages, conditional, preview_skills,
+    domain_build) must exist, may be a draft only with an explicit preview
+    approval, and must have its routing prerequisites referenced. The stable
+    packaging profile must install the always-loaded, stage and preview
+    skills. Conditional and domain build skills are deliberately not part of
+    package closure: conditional skills may come from another package, and the
+    user installs the one domain build skill that matches the repository.
+    """
     findings: list[dict] = []
+    if not isinstance(profile, dict):
+        return [finding("PROFILE_TYPE", "workflow profile must be an object")]
     if profile.get("schema_version") != "1.0":
         findings.append(finding("PROFILE_SCHEMA_VERSION", "workflow profile schema_version must be '1.0'", path="schema_version"))
     for field in ("profile", "version", "description"):
         if not _non_empty_string(profile.get(field)):
             findings.append(finding("PROFILE_FIELD_MISSING", f"{field} is required", path=field))
     always = profile.get("always_load", [])
-    if not isinstance(always, list) or "agile-v-core" not in always:
+    if not isinstance(always, list):
+        always = []
+    if any(not isinstance(item, str) for item in always):
+        findings.append(finding("PROFILE_SKILL_TYPE", "always_load contains a non-string entry", path="always_load"))
+    always = [item for item in always if isinstance(item, str)]
+    if "agile-v-core" not in always:
         findings.append(finding("PROFILE_CORE_MISSING", "always_load must include agile-v-core", path="always_load"))
-        always = [item for item in always if isinstance(item, str)] if isinstance(always, list) else []
     stages = profile.get("stages")
     if not isinstance(stages, dict):
         return findings + [finding("PROFILE_STAGES_MISSING", "stages must be an object", path="stages")]
-    if set(stages) != set(CANONICAL_STAGES):
+    stage_names = {str(name) for name in stages}
+    if stage_names != set(CANONICAL_STAGES) or len(stage_names) != len(stages):
         findings.append(finding(
             "PROFILE_STAGES_INCOMPLETE",
-            f"stages must be exactly {CANONICAL_STAGES}; missing={sorted(set(CANONICAL_STAGES) - set(stages))}, extra={sorted(set(stages) - set(CANONICAL_STAGES))}",
+            f"stages must be exactly {CANONICAL_STAGES}; missing={sorted(set(CANONICAL_STAGES) - stage_names)}, extra={sorted(stage_names - set(CANONICAL_STAGES))}",
             path="stages",
         ))
     referenced: set[str] = set(always)
+    stage_skills: set[str] = set()
     for stage, members in stages.items():
         if stage not in CANONICAL_STAGES:
             continue
@@ -1187,6 +1695,7 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
                 findings.append(finding("PROFILE_SKILL_TYPE", f"stage {stage} contains a non-string entry", path=f"stages.{stage}"))
                 continue
             referenced.add(skill)
+            stage_skills.add(skill)
     conditional = profile.get("conditional", {})
     if conditional is not None:
         if not isinstance(conditional, dict):
@@ -1202,6 +1711,7 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
                     continue
                 referenced.add(skill)
     preview = profile.get("preview_skills", [])
+    approved_preview: set[str] = set()
     if preview:
         if not isinstance(preview, list):
             findings.append(finding("PROFILE_PREVIEW_TYPE", "preview_skills must be an array", path="preview_skills"))
@@ -1211,12 +1721,17 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
                 findings.append(finding("PROFILE_PREVIEW_APPROVAL", "preview skills require an explicit approval_required: true entry", path="preview_skills"))
                 continue
             referenced.add(entry["skill"])
+            approved_preview.add(entry["skill"])
+
+    def draft_unapproved(skill: str) -> bool:
+        return skills[skill].get("status") == "draft" and skill not in approved_preview
+
     for skill in sorted(referenced):
         if skill not in skills:
             findings.append(finding("PROFILE_UNKNOWN_SKILL", f"unknown skill {skill}", skill=skill))
             continue
         entry = skills[skill]
-        if entry.get("status") == "draft" and not any(item.get("skill") == skill for item in preview if isinstance(item, dict)):
+        if draft_unapproved(skill):
             findings.append(finding("PROFILE_DRAFT_SKILL", f"draft skill {skill} is referenced without explicit preview approval", skill=skill))
         for prerequisite in entry.get("routing", {}).get("prerequisites", []):
             if prerequisite not in referenced:
@@ -1231,11 +1746,15 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
             findings.append(finding("PROFILE_DOMAIN_TYPE", "domain_build must be an array", path="domain_build"))
         else:
             for skill in domain_build:
-                if skill not in skills:
+                if not isinstance(skill, str):
+                    findings.append(finding("PROFILE_DOMAIN_TYPE", "domain_build entries must be skill names", path="domain_build"))
+                elif skill not in skills:
                     findings.append(finding("PROFILE_UNKNOWN_DOMAIN", f"unknown domain build skill {skill}", skill=skill))
-                elif not skills[skill]["path"].startswith("domains/"):
+                elif not str(skills[skill].get("path", "")).startswith("domains/"):
                     findings.append(finding("PROFILE_DOMAIN_PATH", f"{skill} is not a domain build skill", skill=skill))
                 else:
+                    if draft_unapproved(skill):
+                        findings.append(finding("PROFILE_DRAFT_SKILL", f"draft domain build skill {skill} is referenced without explicit preview approval", skill=skill))
                     for prerequisite in skills[skill].get("routing", {}).get("prerequisites", []):
                         if prerequisite not in referenced:
                             findings.append(finding(
@@ -1245,7 +1764,7 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
                             ))
     package = profile.get("packaging_profile")
     if package is not None:
-        if packaging_profiles is None or package not in packaging_profiles:
+        if not isinstance(package, str) or packaging_profiles is None or package not in packaging_profiles:
             findings.append(finding("PROFILE_PACKAGE_MISSING", f"packaging profile {package!r} does not exist", path="packaging_profile"))
         elif packaging_profiles[package].get("channel") != "stable":
             findings.append(finding("PROFILE_PACKAGE_CHANNEL", f"packaging profile {package!r} is not stable", path="packaging_profile"))
@@ -1254,17 +1773,11 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
             # supplied by a separate package (for example the regulated
             # profile). The stable package must close over the always-loaded
             # and stage skills; it does not have to install every optional
-            # high-assurance adapter.
-            packaged_required = set(always) | {
-                skill
-                for stage, members in stages.items()
-                if stage in CANONICAL_STAGES
-                for skill in members
-                if isinstance(skill, str)
-            } | {
-                item["skill"] for item in preview if isinstance(item, dict) and _non_empty_string(item.get("skill"))
-            }
-            packaged = set(packaging_profiles[package]["include"])
+            # high-assurance adapter. Domain build skills are added by the
+            # user for the repository's language and are not required here.
+            packaged_required = set(always) | stage_skills | approved_preview
+            include = packaging_profiles[package].get("include", [])
+            packaged = {item for item in include if isinstance(item, str)} if isinstance(include, list) else set()
             missing = packaged_required - packaged
             if missing:
                 findings.append(finding("PROFILE_PACKAGE_CLOSURE", f"packaging profile {package!r} does not include {sorted(missing)}", path="packaging_profile"))
@@ -1276,16 +1789,28 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
 # ---------------------------------------------------------------------------
 
 EXTENSION_KINDS = {"evidence_profile", "review_lens", "dod_check", "domain_profile", "template", "router_metadata"}
+EXTENSION_DOMAINS = ("generic", "software", "firmware", "pcb")
+# An extension is declarative: it never executes on load and grants no
+# permission, so it cannot itself be a runtime, isolation or protected-effect
+# boundary. It may claim advisory, prompt_only or local_guard (a host hook that
+# consumes it); the stronger claims belong to a conforming runtime.
+EXTENSION_OVERCLAIM_MODES = frozenset({"runtime_checked", "isolated_execution", "protected_effect"})
+# interface_range: one or more space-separated comparators, e.g. ">=1.0 <2.0".
+INTERFACE_RANGE_RE = re.compile(r"^(?:>=|<=|>|<|==|=)?\d+(?:\.\d+){0,2}(?: +(?:>=|<=|>|<|==|=)?\d+(?:\.\d+){0,2})*$")
 
 
-def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file_exists=None, file_digest=None) -> list[dict]:
+def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file_exists=None, file_digest=None, test_exists=None) -> list[dict]:
     """Validate an extension without importing or executing it.
 
-    ``file_exists`` and ``file_digest`` are injected callables so this module
-    stays free of filesystem policy; ``tools/check_extensions.py`` supplies
-    path-confined implementations.
+    ``file_exists``, ``file_digest`` and ``test_exists`` are injected callables
+    so this module stays free of filesystem policy; ``tools/check_extensions.py``
+    supplies path-confined implementations. ``test_exists(reference)`` receives
+    each ``tests`` entry (``path`` or ``path::test_name``) and returns whether it
+    resolves.
     """
     findings: list[dict] = []
+    if not isinstance(manifest, dict):
+        return [finding("EXT_TYPE", "extension manifest must be an object")]
     if manifest.get("schema_version") != "1.0":
         findings.append(finding("EXT_SCHEMA_VERSION", "extension schema_version must be '1.0'", path="schema_version"))
     ext = manifest.get("extension", manifest)
@@ -1294,6 +1819,13 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
     for field in ("id", "version", "kind", "interface_range", "entry_path", "owner"):
         if not _non_empty_string(ext.get(field)):
             findings.append(finding("EXT_FIELD_MISSING", f"{field} is required", path=f"extension.{field}"))
+    interface_range = ext.get("interface_range")
+    if _non_empty_string(interface_range) and not INTERFACE_RANGE_RE.fullmatch(interface_range.strip()):
+        findings.append(finding(
+            "EXT_INTERFACE_RANGE_INVALID",
+            f"interface_range {interface_range!r} must be space-separated comparators such as '>=1.0 <2.0'",
+            path="extension.interface_range",
+        ))
     activation = ext.get("activation")
     if not isinstance(activation, dict) or not _non_empty_string(activation.get("condition")):
         findings.append(finding("EXT_ACTIVATION_MISSING", "activation.condition is required", path="extension.activation.condition"))
@@ -1303,8 +1835,17 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
             "activation must name trusted configuration outside candidate write authority",
             path="extension.activation.trusted_config_ref",
         ))
-    if ext.get("kind") not in EXTENSION_KINDS:
+    if not _string_member(ext.get("kind"), EXTENSION_KINDS):
         findings.append(finding("EXT_KIND_INVALID", f"unknown extension kind {ext.get('kind')!r}", path="extension.kind"))
+    claim = ext.get("enforcement_claim")
+    if not _string_member(claim, ENFORCEMENT_MODES):
+        findings.append(finding("EXT_ENFORCEMENT_INVALID", f"enforcement_claim must be one of {list(ENFORCEMENT_MODES)}", path="extension.enforcement_claim"))
+    elif claim in EXTENSION_OVERCLAIM_MODES:
+        findings.append(finding(
+            "EXT_ENFORCEMENT_OVERCLAIM",
+            f"a declarative extension cannot claim {claim} enforcement; only a conforming runtime can",
+            path="extension.enforcement_claim",
+        ))
     entry = ext.get("entry_path")
     if isinstance(entry, str):
         normalized = posixpath.normpath(entry)
@@ -1348,16 +1889,21 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
     if ext.get("executes_on_load") is True:
         findings.append(finding("EXT_AUTO_EXECUTION", "an extension may not execute code on load", path="extension.executes_on_load"))
     supported = ext.get("supported_risk_levels", [])
-    if not isinstance(supported, list) or not supported or any(level not in RISK_ORDER for level in supported):
+    if not isinstance(supported, list) or not supported or any(not _string_member(level, RISK_ORDER) for level in supported):
         findings.append(finding("EXT_RISK_INVALID", "supported_risk_levels must be a non-empty subset of L0-L4", path="extension.supported_risk_levels"))
     domains = ext.get("supported_domains")
     if domains is not None:
-        allowed_domains = {"generic", "software", "firmware", "pcb"}
-        if not isinstance(domains, list) or any(item not in allowed_domains for item in domains):
+        if not isinstance(domains, list) or any(not _string_member(item, EXTENSION_DOMAINS) for item in domains):
             findings.append(finding("EXT_DOMAIN_INVALID", "supported_domains must be a subset of generic/software/firmware/pcb", path="extension.supported_domains"))
     tests = ext.get("tests", [])
     if not isinstance(tests, list) or not tests:
         findings.append(finding("EXT_TESTS_MISSING", "extensions require test references", path="extension.tests"))
+    else:
+        for index, reference in enumerate(tests):
+            if not _non_empty_string(reference):
+                findings.append(finding("EXT_TESTS_MISSING", "test references must be non-empty strings", path=f"extension.tests[{index}]"))
+            elif test_exists is not None and not test_exists(reference):
+                findings.append(finding("EXT_TEST_MISSING", f"test reference {reference!r} does not resolve", path=f"extension.tests[{index}]"))
     draft_dependencies = ext.get("draft_dependencies", [])
     if not isinstance(draft_dependencies, list):
         findings.append(finding("EXT_DRAFT_DEPENDENCY_TYPE", "draft_dependencies must be an array", path="extension.draft_dependencies"))
@@ -1365,7 +1911,13 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
         for dependency in draft_dependencies:
             if not isinstance(dependency, str):
                 findings.append(finding("EXT_DRAFT_DEPENDENCY_TYPE", "draft_dependencies entries must be strings", path="extension.draft_dependencies"))
-            elif dependency in skills:
+            elif dependency not in skills:
+                findings.append(finding(
+                    "EXT_DRAFT_DEPENDENCY_UNKNOWN",
+                    f"extension declares an unknown draft dependency {dependency!r}",
+                    path="extension.draft_dependencies",
+                ))
+            elif skills[dependency].get("status") == "draft":
                 findings.append(finding(
                     "EXT_DRAFT_DEPENDENCY",
                     f"extension declares a draft skill dependency {dependency!r}; stable use requires an approved preview decision",
@@ -1374,8 +1926,9 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
                 ))
             else:
                 findings.append(finding(
-                    "EXT_DRAFT_DEPENDENCY_UNKNOWN",
-                    f"extension declares an unknown draft dependency {dependency!r}",
+                    "EXT_DRAFT_DEPENDENCY_NOT_DRAFT",
+                    f"{dependency!r} is not a draft skill; remove it from draft_dependencies",
+                    severity="warning",
                     path="extension.draft_dependencies",
                 ))
     return findings
@@ -1387,6 +1940,8 @@ def extension_manifest_findings(manifest: dict, *, skills: dict[str, dict], file
 
 def routing_metadata_findings(skills: dict[str, dict], cases: list[dict]) -> list[dict]:
     findings: list[dict] = []
+    if not isinstance(cases, list):
+        return [finding("ROUTE_CASES_TYPE", "routing cases must be an array")]
     for case in cases:
         if not isinstance(case, dict):
             findings.append(finding("ROUTE_CASE_TYPE", "routing case must be an object"))
@@ -1396,20 +1951,22 @@ def routing_metadata_findings(skills: dict[str, dict], cases: list[dict]) -> lis
         kind = case.get("kind")
         if not _non_empty_string(case_id):
             findings.append(finding("ROUTE_CASE_ID", "routing case requires an id"))
-        if kind not in {"positive", "hard_negative", "ambiguous", "compound", "out_of_scope"}:
+        if not _string_member(kind, ("positive", "hard_negative", "ambiguous", "compound", "out_of_scope")):
             findings.append(finding("ROUTE_CASE_KIND", f"{case_id}: invalid kind {kind!r}"))
-        if expected not in skills:
+        if not isinstance(expected, str) or expected not in skills:
             findings.append(finding("ROUTE_CASE_SKILL", f"{case_id}: unknown expected skill {expected!r}"))
+            expected = None
         alternatives = case.get("acceptable_alternatives", [])
         if not isinstance(alternatives, list):
             findings.append(finding("ROUTE_CASE_ALTERNATIVES", f"{case_id}: acceptable_alternatives must be an array"))
         else:
             for alternative in alternatives:
-                if alternative not in skills:
+                if not isinstance(alternative, str) or alternative not in skills:
                     findings.append(finding("ROUTE_CASE_ALTERNATIVE", f"{case_id}: unknown alternative {alternative!r}"))
-        route = skills.get(expected, {}).get("routing", {})
+        route = skills[expected].get("routing", {}) if expected else {}
         if kind == "positive" and route.get("negative_triggers"):
-            prompt = (case.get("prompt") or "").casefold()
+            prompt = case.get("prompt")
+            prompt = prompt.casefold() if isinstance(prompt, str) else ""
             for trigger in route["negative_triggers"]:
                 if isinstance(trigger, str) and trigger.casefold() in prompt:
                     findings.append(finding(
@@ -1419,13 +1976,22 @@ def routing_metadata_findings(skills: dict[str, dict], cases: list[dict]) -> lis
                         case=case_id,
                     ))
         handoff = route.get("handoff")
-        if handoff and handoff not in skills:
+        if handoff and (not isinstance(handoff, str) or handoff not in skills):
             findings.append(finding("ROUTE_HANDOFF_UNKNOWN", f"{case_id}: handoff target {handoff!r} is not a skill"))
     return findings
 
 
+# Up to this many extra words may stand between the words of a trigger phrase
+# ("review the existing requirements" matches "review the requirements").
+ROUTE_PHRASE_GAP_WORDS = 2
+
+
 def _phrase_matches(text: str, phrase: str) -> list[re.Match]:
-    pattern = r"(?<![a-z0-9])" + re.escape(phrase.casefold()) + r"(?![a-z0-9])"
+    words = phrase.casefold().split()
+    if not words:
+        return []
+    gap = r"\s+(?:[a-z0-9'-]+\s+){0,%d}" % ROUTE_PHRASE_GAP_WORDS
+    pattern = r"(?<![a-z0-9])" + gap.join(re.escape(word) for word in words) + r"(?![a-z0-9])"
     return list(re.finditer(pattern, text))
 
 
@@ -1439,16 +2005,25 @@ def route_prompt(prompt: str, skills: dict[str, dict]) -> dict:
 
     This is deliberately small and transparent. It is not a model and its
     result is not a live host routing evaluation; it exists so that routing
-    metadata and the fixture corpus cannot drift apart silently. Positive
-    triggers are word-boundary matched and a negated mention ("do not design
-    the tests") does not count as a request.
+    metadata and the fixture corpus cannot drift apart silently.
+
+    Scoring: +2 per positive trigger match, -3 per negative trigger match, +1
+    when the skill name itself appears. Matches are word-boundary matched,
+    allow up to ``ROUTE_PHRASE_GAP_WORDS`` extra words inside a phrase, and a
+    negated mention ("do not design the tests") counts neither as a request
+    nor as a penalty. A skill is a candidate only when at least one positive
+    trigger (or its name) matched; candidates are ordered by score, first
+    match position, priority and name. The routed skill is the first
+    candidate with a score above zero; a prompt that matches only negative
+    triggers, or whose best candidate is not positive, routes nowhere.
     """
-    text = (prompt or "").casefold()
+    text = prompt.casefold() if isinstance(prompt, str) else ""
     scores: dict[str, int] = {}
     first_position: dict[str, int] = {}
     for name, entry in skills.items():
         routing = entry.get("routing", {})
         score = 0
+        requested = False
         for trigger in routing.get("triggers", []):
             if not isinstance(trigger, str):
                 continue
@@ -1456,19 +2031,21 @@ def route_prompt(prompt: str, skills: dict[str, dict]) -> dict:
                 if _is_negated(text, match):
                     continue
                 score += 2
+                requested = True
                 first_position.setdefault(name, match.start())
         for negative in routing.get("negative_triggers", []):
             if not isinstance(negative, str):
                 continue
             for match in _phrase_matches(text, negative):
+                if _is_negated(text, match):
+                    continue
                 score -= 3
                 first_position.setdefault(name, match.start())
         if _phrase_matches(text, name):
             score += 1
-        if score:
+            requested = True
+        if requested:
             scores[name] = score
-    if not scores:
-        return {"skill": None, "score": 0, "candidates": []}
     best = sorted(
         scores.items(),
         key=lambda item: (
@@ -1478,4 +2055,6 @@ def route_prompt(prompt: str, skills: dict[str, dict]) -> dict:
             item[0],
         ),
     )
+    if not best or best[0][1] <= 0:
+        return {"skill": None, "score": 0, "candidates": [name for name, _ in best[:3]]}
     return {"skill": best[0][0], "score": best[0][1], "candidates": [name for name, _ in best[:3]]}

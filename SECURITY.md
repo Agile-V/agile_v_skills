@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security updates are provided for the current `3.10.x` repository line. Older lines are not supported. Individual skills marked `metadata.status: draft` are preview contracts and require local review before operational use.
+Security updates are provided for the latest released minor line (see [`package.json`](package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)). Older lines are not supported. Individual skills marked `metadata.status: draft` are preview contracts and require local review before operational use.
 
 ## Report a Vulnerability
 

@@ -41,12 +41,15 @@ external adapter needs its own trust review and sandbox.
 
 1. Choose a `kind` from `evidence_profile`, `review_lens`, `dod_check`,
    `domain_profile`, `template` or `router_metadata`.
-2. Declare the exact interface range and the capabilities it provides and
-   requires.
+2. Declare the exact interface range (space-separated comparators, e.g.
+   `>=1.0 <2.0`) and the capabilities it provides and requires.
 3. Pin the entry file with a full `sha256` digest.
 4. State the activation condition and the trusted configuration outside
    candidate write authority that selects it.
 5. Keep `grants_permissions`, `weaken_core_controls` and `executes_on_load`
    false. There is no override flag.
-6. Add tests. An extension without a test reference is rejected.
+6. Add tests. An extension without a test reference is rejected, and every
+   `path::test_name` entry must resolve (`EXT_TEST_MISSING`). An
+   `enforcement_claim` cannot be `runtime_checked`, `isolated_execution` or
+   `protected_effect`; `draft_dependencies` lists only draft skills.
 7. Run the checker and the normal test suite.

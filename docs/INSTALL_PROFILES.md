@@ -1,7 +1,7 @@
 # Agile V Installation Profiles
 
-> **Repository version:** 3.10.x
-> **Status:** Five stable profiles are generated as [Agent Plugins 1.0](https://agent-plugins.org/specification) packages (release assets publish the stable set; see below). The remaining profiles are documentation; copy each listed skill directory into a skill-discovery directory supported by your agent.
+> **Repository version:** see [`package.json`](../package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
+> **Status:** Five stable profiles are generated as [Agent Plugins 1.0](https://agent-plugins.org/specification) packages (release assets publish the stable set; `agile-v-production-delivery` is published from the first release after v3.10.0; see below). The remaining profiles are documentation; copy each listed skill directory into a skill-discovery directory supported by your agent.
 
 Use the smallest profile that meets the work's risk and lifecycle needs. Add one domain build agent from `domains/` when implementation is in scope.
 
@@ -10,8 +10,8 @@ Use the smallest profile that meets the work's risk and lifecycle needs. Add one
 | `core-minimal` | Requirements, review, or lifecycle guidance without implementation | `agile-v-core`, `requirement-architect`, `logic-gatekeeper` |
 | `verified-build` | Building from an approved baseline with independently designed tests and independent verification | `agile-v-core`, `requirement-architect`, `logic-gatekeeper`, `build-agent`, `test-designer`, `red-team-verifier`, `agile-v-quality-gates` |
 | `existing-repo` | Changing an existing codebase with impact and regression evidence | `core-minimal` + `skills/system-understanding-agent`, `skills/impact-analysis-agent`, `skills/regression-selection-agent`, `skills/graph-traceability-agent`, `skills/diff-evidence-agent` + the build/verification skills from `verified-build` |
-| `production-delivery` | **Recommended default** for a normal production software change: scoped requirements, execution plan, independent verification, release, operations and Evolve | `existing-repo` + `discovery-analyst`, `agile-v-pipeline`, `agile-v-behavioral`, `threat-modeler`, `validation-agent`, `release-manager`, `observability-planner`, `agile-v-lifecycle`, `compliance-auditor`; add one domain build skill from `domains/` |
-| `regulated` | L3/L4, safety-relevant, sensitive, regulated, or externally assured work | `verified-build` + `agile-v-compliance`, `agile-v-control-matrix`, `compliance-auditor`, `validation-agent`, `safety-engineer`, `threat-modeler`, `release-manager`, `observability-planner`; add preview `agile-v-aibom` and preview `agile-v-human-oversight` only under an approved local policy |
+| `production-delivery` | **Recommended default** for a normal production software change: scoped requirements, execution plan, independent verification, release, operations and Evolve | `existing-repo` + `discovery-analyst`, `agile-v-pipeline`, `agile-v-behavioral`, `agile-v-control-matrix`, `threat-modeler`, `validation-agent`, `release-manager`, `observability-planner`, `agile-v-lifecycle`, `compliance-auditor`; add one domain build skill from `domains/` |
+| `regulated` | L3/L4, safety-relevant, sensitive, regulated, or externally assured work | `verified-build` + `agile-v-compliance`, `agile-v-control-matrix`, `compliance-auditor`, `validation-agent`, `safety-engineer`, `threat-modeler`, `release-manager`, `observability-planner`; add preview `agile-v-aibom`, preview `agile-v-human-oversight` and preview `agile-v-gxp-qualification` only under an approved local policy |
 | `business-preview` | Evaluating unreleased business and executive-governance contracts | `agile-v-core`, `c-suite-foundation`, relevant `chief-*` orchestrators, relevant functional skills (`venture-strategist`, `rd-innovator`, `gtm-executor`, `business-operations`), optionally `c-suite-update` |
 | `gxp-lean-csa` **[Draft]** | Lower-risk, configurable, or well-understood software where approved local procedures permit a lean risk-based approach | `agile-v-core`, `agile-v-gxp-qualification`, `agile-v-control-matrix`, `agile-v-compliance`, `requirement-architect`, `logic-gatekeeper`, `test-designer`, `red-team-verifier`, `validation-agent`, `compliance-auditor`, `release-manager` |
 | `gxp-standard` **[Draft]** | Regulated computerized systems requiring explicit DQ/IQ/OQ/PQ packaging | `gxp-lean-csa` + system description, qualification plan, DQ report, IQ/IOQ protocol+report, OQ protocol+report, PQ/intended-use plan+protocol+report, qualification summary, supplier suitability assessment, requalification strategy |
@@ -29,7 +29,7 @@ If your client supports Agent Plugins 1.0, install a release asset instead of co
 |---|---|
 | `agile-v-core-<version>.zip` | `core-minimal` |
 | `agile-v-verified-build-<version>.zip` | `verified-build` (add a domain build skill manually) |
-| `agile-v-production-delivery-<version>.zip` | `production-delivery` (add one domain build skill from `domains/` manually) |
+| `agile-v-production-delivery-<version>.zip` | `production-delivery` (add one domain build skill from `domains/` manually; published from the first release after v3.10.0) |
 | `agile-v-regulated-<version>.zip` | `regulated` (released skills only; preview skills excluded) |
 | `agile-v-embedded-<version>.zip` | `verified-build` + `build-agent-embedded`, `agile-v-behavioral`, `safety-engineer`, `schematic-generator` |
 
@@ -57,7 +57,7 @@ For the recommended production route, prefer the `agile-v-production-delivery` p
 
 ```bash
 cp -R agile-v-core discovery-analyst requirement-architect logic-gatekeeper \
-  agile-v-pipeline agile-v-behavioral build-agent test-designer red-team-verifier \
+  agile-v-pipeline agile-v-behavioral agile-v-control-matrix build-agent test-designer red-team-verifier \
   agile-v-quality-gates release-manager observability-planner agile-v-lifecycle \
   threat-modeler validation-agent compliance-auditor \
   skills/system-understanding-agent skills/impact-analysis-agent \
@@ -66,7 +66,7 @@ cp -R agile-v-core discovery-analyst requirement-architect logic-gatekeeper \
 cp -R domains/build-agent-python <skills-dir>/   # or your domain
 ```
 
-The workflow route and status contract is [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md). Conditional high-assurance skills (`agile-v-compliance`, `agile-v-control-matrix`, `safety-engineer`) remain available through the `regulated` profile; installing the production package does not enable an approval or a production deployment.
+The workflow route and status contract is [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md). `agile-v-control-matrix` is part of the route at stage `plan`; when no matrix applies (L0 or trivial work), the repair-loop defaults apply and the status projection records `projection_source: manual`. The conditional high-assurance skills (`agile-v-compliance`, `safety-engineer`) remain available through the `regulated` profile; installing the production package does not enable an approval or a production deployment.
 
 ## Verify Installation
 

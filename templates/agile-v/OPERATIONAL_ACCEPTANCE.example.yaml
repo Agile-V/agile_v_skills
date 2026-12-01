@@ -1,10 +1,14 @@
 # Operational acceptance template for a software service.
-# Draft this with the requirement revision before the baseline is frozen.
+# Draft this with the requirement revision before the baseline is frozen
+# (stage: specify); set stage: release when the record is used for the release
+# decision. Firmware image_digest and PCB archive_digest/fabrication
+# authorization are required from stage release (or when stage is omitted).
 # Validate with:
 #   python tools/check_workflow_records.py --kind operational --file .agile-v/OPERATIONAL_ACCEPTANCE.yaml --json
 schema_version: "1.0"
 requirement_ref: "REQ-0042@2"
 artifact_kind: "software_service"
+stage: "specify"
 signal: "api_request_success_ratio"
 measurement_ref: "MET-0042"
 threshold:

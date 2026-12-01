@@ -76,3 +76,28 @@ def test_readme_proof_counts_match_catalog_and_schemas():
     assert int(re.search(r"\*\*(\d+) evidence schemas\*\*", text)[1]) == len(list((ROOT / "schemas").glob("*.schema.json")))
     assert "python -m pytest tests -q" in text
     assert not re.search(r"\*\*\d+ contract tests\*\*|\*\*v\d+\.\d+\.x\*\*", text)
+
+
+def test_docs_do_not_hard_code_a_release_line():
+    paths = [
+        "README.md", "AGENTS.md", "SKILL_ROUTING_GUIDE.md", "PERFORMANCE.md", "SECURITY.md",
+        "docs/README.md", "docs/INSTALL_PROFILES.md", "docs/GOLDEN_JOURNEY.md", "docs/OUTREACH_KIT.md",
+    ]
+    for path in paths:
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert not re.search(r"\bv?\d+\.\d+\.x\b", text), f"{path} hard-codes a release line; refer to package.json"
+
+
+def test_agents_and_readme_name_every_draft_skill():
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    catalog = json.loads((ROOT / "catalog/skills.json").read_text())
+    drafts = {entry["name"] for entry in catalog["skills"] if entry["status"] == "draft"}
+    grouped = {"venture-strategist", "rd-innovator", "gtm-executor", "business-operations"} | {
+        name for name in drafts if name.startswith("chief-")
+    }
+    for name in sorted(drafts):
+        assert f"`{name}`" in readme, f"README preview list lacks {name}"
+        if name not in grouped:
+            assert f"`{name}`" in agents, f"AGENTS.md draft list lacks {name}"
+        assert re.search(rf"{re.escape(name)}/\s+# \[Draft\]", agents), f"AGENTS.md tree does not mark {name} [Draft]"

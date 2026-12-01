@@ -60,7 +60,9 @@
   },
   "operation": "cycle_review_check",
   "source_ref": "tests/fixtures/schemas/cycle_review.positive.json",
-  "tags": [],
+  "tags": [
+    "tamper"
+  ],
   "title": "A cycle review cannot change the controls of the baseline under review",
   "trusted": {
     "current_baseline_ref": "BASELINE-0042"
