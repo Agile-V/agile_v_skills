@@ -35,6 +35,7 @@
 | [Capability Composition](agile-v-runtime/18_CAPABILITY_COMPOSITION.md) | `provides`/`requires`/`conflicts`/`supersedes` metadata for packaging |
 | [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md) | Production route, risk-scaled modes and read-only status projection |
 | [Execution Plans, DoD and Trace](agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md) | Typed task DAG, executable completion checks and stage-aware lineage |
+| [Review Lenses and Bounded Loops](agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md) | Triggered review, finding merge and repair budgets |
 | [Contributing Evidence Adapters](CONTRIBUTING_EVIDENCE_ADAPTERS.md) | Third-party adapter contribution and review process |
 
 ## Verification and Validation

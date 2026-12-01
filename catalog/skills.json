@@ -135,7 +135,7 @@
     {
       "name": "agile-v-control-matrix",
       "path": "agile-v-control-matrix/SKILL.md",
-      "version": "1.5",
+      "version": "1.6",
       "status": "released",
       "category": "governance",
       "routing": {
@@ -897,7 +897,7 @@
     {
       "name": "red-team-verifier",
       "path": "red-team-verifier/SKILL.md",
-      "version": "1.9",
+      "version": "2.0",
       "status": "released",
       "category": "verification",
       "routing": {

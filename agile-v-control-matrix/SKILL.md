@@ -3,7 +3,7 @@ name: agile-v-control-matrix
 description: Defines and checks the Agile-V control matrix for agentic tasks, skills, model use, tools, logs, rights, Human Gates, tests, costs, rollback, and owners. Load when creating, reviewing, or enforcing `.agile-v/CONTROL_MATRIX.yaml` or runtime governance for agentic execution.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.5"
+  version: "1.6"
   standard: "Agile V"
   author: agile-v.org
   compliance: "Supports ISO 9001/ISO 27001-aligned design controls; not a conformity or certification claim"
@@ -19,6 +19,8 @@ metadata:
     - Compatibility
     - Human Oversight Control Family
     - Qualification Control Family
+    - Bounded Repair Loops
+    - Extension Trust
     - Agent Tool and Delegation Controls
 ---
 
@@ -192,6 +194,35 @@ The control matrix MAY carry an optional top-level `qualification` policy block 
 - Sector/regulatory applicability is **not** inferred solely from the L0-L4 risk level. The **local quality profile** decides whether qualification applies at all.
 - Once applicability is established by the profile, L0-L4 scale the **rigor** of the qualification stages and reviews — they do not, by themselves, turn qualification on or off.
 - A control matrix **cannot itself provide electronic signatures** or perform runtime blocking. `external_signature_control_required` selects an obligation to be satisfied by an externally controlled signature system; enforcement and signature capture belong to the consuming runtime (hooks, policy-as-code, CI, or a compliant e-signature service).
+
+## Bounded Repair Loops
+
+For non-trivial agentic work, add a repair-loop policy to the control matrix:
+
+| Field | Required meaning |
+|---|---|
+| `attempts_per_cause` | Default 3; a lower cap may be set by policy |
+| `max_elapsed_minutes` | Wall-clock budget for the task |
+| `max_cost` / `max_tokens` | Approved budget; unknown usage is not zero |
+| `no_progress_signature` | Repeated failure signature without new evidence is not progress |
+| `environment_fault_route` | Halt and escalate infrastructure failures |
+| `halt_on` | Risk, scope or authority ambiguity; cap exhaustion |
+| `ledger` | Durable, append/hash-chained attempt journal that survives restarts |
+
+A restart cannot reset the attempt count or limits. A `DONE` string is not a
+verified state change. Exhaustion produces a blocker or escalation, never an
+implicit pass. See
+`docs/agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md`.
+
+## Extension Trust
+
+An extension (`extensions/manifest.schema.json`) may add an evidence profile,
+review lens, DoD check, domain adapter, template or router metadata. It may
+strengthen the package; it may not grant permissions, remove a mandatory
+control, weaken an evidence floor or execute code on load. Validate with
+`python tools/check_extensions.py`. Activation comes from trusted
+configuration outside candidate write authority; extension content is never
+imported automatically.
 
 ## Agent Tool and Delegation Controls
 
