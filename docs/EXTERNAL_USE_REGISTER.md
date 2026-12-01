@@ -19,6 +19,18 @@
 | Licensing | The external repository reports MIT licensing and third-party notices. Agile-V Skills is CC BY-SA 4.0. No external skill body or source code is copied by this register |
 | How Agile-V uses it | As a source of improvement hypotheses and comparative context, not as proof of superior quality, safety or productivity |
 
+## Provenance of the workflow-contract work
+
+The workflow route/status, requirements and execution-plan, Definition of Done,
+stage-aware trace, review-loop, operational-acceptance, cycle-review, extension
+and benchmark work was specified from an internal improvement analysis that is
+not distributed with this repository. That analysis is not a third-party
+source. Public inputs consulted are recorded in this register and in
+`docs/standards/SOURCE_REGISTER.md`. No third-party skill body or source code
+is included, and no standards text is reproduced; where the contracts restate
+NIST SSDF practice names, `docs/standards/NIST_SSDF_MAPPING.md` cites NIST
+SP 800-218 and SP 800-218A directly.
+
 ## Attribution rule
 
 If a future implementation reuses external code or text, inspect the specific
