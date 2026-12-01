@@ -34,7 +34,7 @@ Answer or write `N/A`:
 - Which schema/contract version changes (`contracts/versions.yaml`)?
 - Which positive test proves intended behavior?
 - Which negative tests prove failure behavior?
-- Does the conformance corpus / AgileV-Bench change (regenerate with `tools/build_agilev_bench.py`)?
+- Does the conformance corpus / AgileV-Bench change (regenerate with `tools/build_agilev_bench.py` / `tools/build_workflow_bench.py`)?
 - Does a runtime implementation need an update?
 - Does an evidence profile need revalidation?
-- [ ] Regenerated derived files: `tools/build_evidence_adapter_catalog.py`, `tools/build_agilev_bench.py`, `tools/build_release_manifest.py`
+- [ ] Regenerated derived files: `tools/build_evidence_adapter_catalog.py`, `tools/build_agilev_bench.py`, `tools/build_workflow_bench.py`, `tools/build_release_manifest.py`

@@ -3,19 +3,26 @@ name: discovery-analyst
 description: Converts messy discovery inputs (interviews, feedback, research, tickets) into structured hypotheses, assumptions, and candidate requirements with full traceability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
+    - Values Alignment
     - Procedures
+    - Input Types
     - Output Formats
-    - Human Gate 0
+    - Human Gate 0 (Discovery Approval)
     - Handoff Protocol
+    - Multi-Cycle Behavior
+    - Halt Conditions
+    - Example Flow
+    - Integration Notes
+    - Output Summary
 ---
 
 # Instructions
 
-**Inherited contract:** Load `agile-v-core`; discovery records use applicable typed lineage and append decision rationale, never invented `REQ-XXXX` parents. Material AI influence at any risk level requires `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` per `agile-v-aibom`.
+**Inherited contract:** Load `agile-v-core`; discovery records use applicable typed lineage and append decision rationale, never invented `REQ-XXXX` parents. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 You operate **before requirement-architect**. Goal: **Traceable Discovery**.
 

@@ -9,6 +9,10 @@
     "schema_version": {"const": "1.0"},
     "requirement_ref": {"type": "string", "pattern": "^REQ-[A-Z0-9-]+@[A-Za-z0-9._-]+$"},
     "artifact_kind": {"enum": ["software_service", "library", "firmware", "pcb"]},
+    "stage": {
+      "enum": ["specify", "plan", "build", "prove", "release", "operate"],
+      "description": "Route stage at which the record is evaluated. specify/plan/build/prove: the plan drafted with the requirement revision; firmware image_digest, PCB archive_digest and fabrication authorization are not yet required. release/operate, or absent: they are required."
+    },
     "signal": {"type": "string", "minLength": 1},
     "measurement_ref": {"type": "string", "minLength": 1},
     "threshold": {
@@ -61,11 +65,23 @@
     },
     {
       "if": {"properties": {"artifact_kind": {"const": "firmware"}}, "required": ["artifact_kind"]},
-      "then": {"required": ["signal", "measurement_ref", "observed_behavior", "threshold", "observation_window", "image_digest", "board_revision", "bootloader_revision", "target_hardware", "recovery_path", "bench_or_hil_ref", "rollback_plan_ref", "rollback_verification_ref"]}
+      "then": {"required": ["signal", "measurement_ref", "observed_behavior", "threshold", "observation_window", "board_revision", "bootloader_revision", "target_hardware", "recovery_path", "bench_or_hil_ref", "rollback_plan_ref", "rollback_verification_ref"]}
     },
     {
       "if": {"properties": {"artifact_kind": {"const": "pcb"}}, "required": ["artifact_kind"]},
-      "then": {"required": ["archive_digest", "revision", "bom_ref", "fabrication_scope", "fabrication_authorized", "fabrication_authorization_ref", "receiving_inspection", "bring_up_plan", "containment_plan"]}
+      "then": {"required": ["revision", "bom_ref", "fabrication_scope", "receiving_inspection", "bring_up_plan", "containment_plan"]}
+    },
+    {
+      "if": {"properties": {"artifact_kind": {"const": "firmware"}, "stage": {"enum": ["release", "operate"]}}, "required": ["artifact_kind"]},
+      "then": {"required": ["image_digest"]}
+    },
+    {
+      "if": {"properties": {"artifact_kind": {"const": "pcb"}, "stage": {"enum": ["release", "operate"]}}, "required": ["artifact_kind"]},
+      "then": {"required": ["archive_digest", "fabrication_authorized", "fabrication_authorization_ref"]}
+    },
+    {
+      "if": {"properties": {"fabrication_authorized": {"const": true}}, "required": ["fabrication_authorized"]},
+      "then": {"required": ["fabrication_authorization_ref"]}
     }
   ],
   "$defs": {

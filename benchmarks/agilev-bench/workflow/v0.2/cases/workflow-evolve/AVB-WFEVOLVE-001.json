@@ -56,5 +56,7 @@
   "source_ref": "tests/fixtures/schemas/cycle_review.positive.json",
   "tags": [],
   "title": "A release review records metrics, an owner and an evidence-backed improvement",
-  "trusted": {}
+  "trusted": {
+    "current_baseline_ref": "BASELINE-0042"
+  }
 }

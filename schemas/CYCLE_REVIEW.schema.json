@@ -12,6 +12,11 @@
     "review_date": {"type": "string", "format": "date-time"},
     "review_kind": {"enum": ["release", "merge", "batch", "incident"]},
     "release_ref": {"type": "string", "minLength": 1},
+    "baseline_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Baseline under review. A control-changing improvement whose effective_baseline_ref equals it is rejected (same-task guard)."
+    },
     "observation_window_closed": {"type": "boolean"},
     "metrics": {"type": "array", "items": {"$ref": "#/$defs/metric"}},
     "improvements": {"type": "array", "items": {"$ref": "#/$defs/improvement"}},
@@ -29,6 +34,8 @@
     "notes": {"type": "string"}
   },
   "additionalProperties": false,
+  "if": {"properties": {"improvements": {"maxItems": 0}}, "required": ["improvements"]},
+  "then": {"required": ["no_material_improvement"]},
   "$defs": {
     "metric": {
       "type": "object",
@@ -42,7 +49,9 @@
         "missing_data": {"type": "boolean"},
         "missing_reason": {"type": "string", "minLength": 1}
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {"properties": {"missing_data": {"const": true}}, "required": ["missing_data"]},
+      "then": {"properties": {"value": {"type": "null"}}, "required": ["missing_reason"]}
     },
     "improvement": {
       "type": "object",

@@ -1,9 +1,9 @@
 # Agile V Skills: Routing Guide
 
-> **Repository version:** 3.10.x
+> **Repository version:** see [`package.json`](package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
 > **Catalog:** 49 skills currently present. **[Preview]** means the skill's current YAML frontmatter contains `metadata.status: draft`; presence on `main` does not make that contract stable.
 
-Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the `agile-v-production-delivery` package rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
+Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the `agile-v-production-delivery` package (a release asset from the first release after v3.10.0; until then the `production-delivery` manual copy set) rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
 
 ## Complete Catalog
 
@@ -14,13 +14,13 @@ Load `agile-v-core` first, then only the stage and risk-relevant skills. For an 
 | Cycle 2+, change requests, archival | `agile-v-lifecycle` | `agile-v-lifecycle/` | Current |
 | Risk, CAPA, approvals, security, revalidation | `agile-v-compliance` | `agile-v-compliance/` | Current |
 | Runtime control matrix | `agile-v-control-matrix` | `agile-v-control-matrix/` | Current |
-| Risk-based DQ/IQ/OQ/PQ qualification, intended-use validation, stage release, requalification | `agile-v-gxp-qualification` | `agile-v-gxp-qualification/` | **[Draft]** |
-| Bainbridge-aware Human Oversight Case for L2+ Human Gates | `agile-v-human-oversight` | `agile-v-human-oversight/` | **[Draft]** |
-| Bind controlled SOPs to Agile-V controls/gates (SOP conformance) | `agile-v-sop-adapter` | `agile-v-sop-adapter/` | **[Draft]** |
+| Risk-based DQ/IQ/OQ/PQ qualification, intended-use validation, stage release, requalification | `agile-v-gxp-qualification` | `agile-v-gxp-qualification/` | **[Preview]** |
+| Bainbridge-aware Human Oversight Case for L2+ Human Gates | `agile-v-human-oversight` | `agile-v-human-oversight/` | **[Preview]** |
+| Bind controlled SOPs to Agile-V controls/gates (SOP conformance) | `agile-v-sop-adapter` | `agile-v-sop-adapter/` | **[Preview]** |
 | Interface, test, data-type, and time-allocation checks | `agile-v-quality-gates` | `agile-v-quality-gates/` | Current |
 | Coding anti-pattern prevention | `agile-v-behavioral` | `agile-v-behavioral/` | Current |
 | AI run provenance and AI/ML-BOM | `agile-v-aibom` | `agile-v-aibom/` | **[Preview]** |
-| Architecture Decision Records (immutable, supersession) | `agile-v-adr` | `agile-v-adr/` | **[Draft]** |
+| Architecture Decision Records (immutable, supersession) | `agile-v-adr` | `agile-v-adr/` | **[Preview]** |
 | User research to candidate requirements | `discovery-analyst` | `discovery-analyst/` | Current |
 | Security/privacy threat analysis | `threat-modeler` | `threat-modeler/` | Current |
 | UX, accessibility, interaction constraints | `ux-spec-author` | `ux-spec-author/` | Current |
@@ -88,7 +88,7 @@ Load `agile-v-core` first, then only the stage and risk-relevant skills. For an 
 
 ### New or Changed Feature
 
-`agile-v-core -> risk classification -> requirement-architect (scoped draft with non-goals) -> logic-gatekeeper (independent findings) -> architect revision -> Human Gate 1 -> frozen baseline -> agile-v-pipeline (execution plan + operational acceptance) -> build-agent + test-designer (independent, green baseline then intentional red) -> Definition of Done result -> red-team-verifier (triggered review lenses) -> trace stage gate_2 -> Eval Gate -> validation-agent when intended-use validation is required -> AI manifest/evidence bundle -> Human Gate 2 -> release-manager (exact payload, rollback) -> observability-planner -> CYCLE_REVIEW -> agile-v-lifecycle (next baseline)`
+`agile-v-core (classify: risk classification) -> requirement-architect (scoped draft with non-goals; for a production change observability-planner with release-manager drafts operational acceptance with the revision) -> logic-gatekeeper (independent findings) -> architect revision -> Human Gate 1 -> frozen baseline -> agile-v-pipeline + agile-v-control-matrix (execution plan; confirm operational acceptance still matches the baseline; test-designer authors the Definition of Done policy) -> build-agent + test-designer (independent, test design starts at build; green baseline then intentional red) -> Definition of Done result (recorded by build-agent; policy unchanged) -> red-team-verifier (triggered review lenses) -> trace stage gate_2 -> Eval Gate -> validation-agent when intended-use validation is required -> AI manifest where the AI influence policy applies/evidence bundle -> Human Gate 2 -> release-manager (exact payload, rollback) ∥ observability-planner (monitoring live before rollout) -> operate -> CYCLE_REVIEW -> agile-v-lifecycle (next baseline)`
 
 Follow the evidence and stop conditions in the [Golden Journey](docs/GOLDEN_JOURNEY.md). A blocked state is reported with one to three next actions
 (`schemas/WORKFLOW_STATUS.schema.json`), never by silently skipping a stage.

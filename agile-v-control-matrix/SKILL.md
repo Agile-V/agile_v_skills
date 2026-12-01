@@ -3,7 +3,7 @@ name: agile-v-control-matrix
 description: Defines and checks the Agile-V control matrix for agentic tasks, skills, model use, tools, logs, rights, Human Gates, tests, costs, rollback, and owners. Load when creating, reviewing, or enforcing `.agile-v/CONTROL_MATRIX.yaml` or runtime governance for agentic execution.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.6"
+  version: "1.7"
   standard: "Agile V"
   author: agile-v.org
   compliance: "Supports ISO 9001/ISO 27001-aligned design controls; not a conformity or certification claim"
@@ -16,12 +16,13 @@ metadata:
     - Human Gate Rules
     - Evidence Rules
     - Runtime Contract
-    - Compatibility
+    - AIBOM Control Family
     - Human Oversight Control Family
     - Qualification Control Family
     - Bounded Repair Loops
     - Extension Trust
     - Agent Tool and Delegation Controls
+    - Compatibility
 ---
 
 # Instructions
@@ -51,6 +52,8 @@ Load this skill when the user asks to:
 - define rollback, owner, cost, or log policy
 - audit whether an agent or skill is safe to run
 - prepare an agentic runtime for OpenHands, Cursor, Claude Code, VS Code, Copilot, or another execution engine
+
+On the production-software route it also loads at stage `plan` (Directive 10 requires a matrix for non-trivial work); for L0 or trivial work, see § Bounded Repair Loops for the defaults.
 
 ## Required Matrix Fields
 
@@ -197,21 +200,24 @@ The control matrix MAY carry an optional top-level `qualification` policy block 
 
 ## Bounded Repair Loops
 
-For non-trivial agentic work, add a repair-loop policy to the control matrix:
+This section is the single owner of repair-loop rules. For non-trivial
+agentic work, add the top-level `repair_loops` block
+(`schemas/CONTROL_MATRIX.schema.json`) to the control matrix:
 
 | Field | Required meaning |
 |---|---|
-| `attempts_per_cause` | Default 3; a lower cap may be set by policy |
+| `attempts_per_cause` | Default 3 and the maximum; policy may set a lower cap, never a higher one |
 | `max_elapsed_minutes` | Wall-clock budget for the task |
 | `max_cost` / `max_tokens` | Approved budget; unknown usage is not zero |
 | `no_progress_signature` | Repeated failure signature without new evidence is not progress |
-| `environment_fault_route` | Halt and escalate infrastructure failures |
+| `environment_fault_route` | `halt`, `escalate` or `retry_once`; an infrastructure fault never counts as an implementation attempt |
 | `halt_on` | Risk, scope or authority ambiguity; cap exhaustion |
-| `ledger` | Durable, append/hash-chained attempt journal that survives restarts |
+| `ledger` | Durable append-only (optionally hash-chained) attempt journal, e.g. `.agile-v/REPAIR_LEDGER.jsonl`; tamper-evident only against the anchors actually protected |
 
-A restart cannot reset the attempt count or limits. A `DONE` string is not a
-verified state change. Exhaustion produces a blocker or escalation, never an
-implicit pass. See
+If no matrix applies (L0 or trivial), these defaults apply and the status
+projection records `projection_source: manual`. A restart cannot reset the
+attempt count or limits. A `DONE` string is not a verified state change.
+Exhaustion produces a blocker or escalation, never an implicit pass. See
 `docs/agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md`.
 
 ## Extension Trust
@@ -220,7 +226,9 @@ An extension (`extensions/manifest.schema.json`) may add an evidence profile,
 review lens, DoD check, domain adapter, template or router metadata. It may
 strengthen the package; it may not grant permissions, remove a mandatory
 control, weaken an evidence floor or execute code on load. Validate with
-`python tools/check_extensions.py`. Activation comes from trusted
+`python tools/check_extensions.py`. If the Agile V checker is not available in
+this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform
+the listed checks manually. Activation comes from trusted
 configuration outside candidate write authority; extension content is never
 imported automatically.
 
@@ -245,7 +253,7 @@ Require a durable tool record before an external or state-changing MCP action, a
 |---|---|
 | `agile-v-control-matrix/SKILL.md` | Load during governance, planning, verification, and audit tasks. |
 | `CONTROL_MATRIX.example.yaml` | Copy into `.agile-v/CONTROL_MATRIX.yaml` and fill owners/model/vendor before active use. |
-| `CONTROL_MATRIX.schema.json` | Validate in CLI and CI. |
+| `schemas/CONTROL_MATRIX.schema.json` | Validate in CLI and CI. |
 | `docs/agile-v-runtime/02_CONTROL_MATRIX.md` | Runtime implementation reference. |
 | Human Gate wording | Persist gates in `CHECKPOINTS.md` and `APPROVALS.md`. |
 | `templates/AI_BOM_POLICY.yaml` | Policy for AIBOM controls; copy per project and customize risk-level rules. |

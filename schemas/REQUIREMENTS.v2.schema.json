@@ -15,6 +15,18 @@
     "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}}
   },
   "additionalProperties": false,
+  "if": {
+    "properties": {
+      "requirements": {
+        "contains": {"type": "object", "properties": {"status": {"enum": ["draft", "validated"]}}, "required": ["status"]}
+      }
+    },
+    "required": ["requirements"]
+  },
+  "then": {
+    "required": ["migration"],
+    "description": "Legacy v1 statuses draft/validated are accepted only with a declared mapping in migration (docs/agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md § Compatibility)."
+  },
   "$defs": {
     "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
     "nonEmptyString": {"type": "string", "minLength": 1},

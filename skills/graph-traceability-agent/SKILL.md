@@ -4,15 +4,22 @@ description: Create traceability from Agile V requirements to Understand Anythin
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Purpose
     - Execution Plan versus System Graph
     - Stage-Aware Trace
+    - Trigger conditions
+    - Inputs
+    - Outputs
     - Required behavior
+    - "Output template: graph_traceability_matrix.md"
+    - "Output schema: req_to_component_links.json"
+    - "Output schema: component_to_test_links.json"
     - Anti-patterns to avoid
+    - Compatible tools
 ---
 
 # Instructions
@@ -25,17 +32,19 @@ change is linked to a test, and every test result is part of the evidence chain.
 
 ## Execution Plan versus System Graph
 
-Do not conflate two different graphs:
+Do not conflate three different records:
 
-| Record | Question | Schema |
+| Record | Question | Source |
 |---|---|---|
-| System knowledge graph / `TRACE_GRAPH` | What is the system, and how do requirement, artifact, test and evidence nodes relate? | `schemas/TRACE_GRAPH.schema.json` |
-| Execution plan | In what order is the approved change built, and which paths/resources may each task write? | `schemas/EXECUTION_PLAN.schema.json` |
+| System knowledge graph (`.agile-v/phases/00-understanding/normalized_graph.json`) | What is the existing system: components, symbols, dependencies? | `system-understanding-agent` |
+| Typed lineage graph (`.agile-v/TRACE_GRAPH.json`) | How do requirement, artifact, test, verification, release and signal nodes relate? | `schemas/TRACE_GRAPH.schema.json`; maintained by this skill |
+| Execution plan (`.agile-v/EXECUTION_PLAN.yaml`) | In what order is the approved change built, and which paths/resources may each task write? | `schemas/EXECUTION_PLAN.schema.json`; `agile-v-pipeline` |
 
 The plan validates dependency order, write-scope conflicts and expected
 evidence. It never replaces typed requirement/artifact/test lineage. When a
 plan changes materially, its digest changes and the affected lineage is
-re-verified against the final combined subject.
+re-verified against the integrated change set (all tasks' changes together,
+the subject that is verified and released).
 
 ## Stage-Aware Trace
 
@@ -45,6 +54,8 @@ Validate only the lineage required by the current stage
 ```bash
 python tools/check_trace.py --graph .agile-v/TRACE_GRAPH.json --stage gate_2 --json
 ```
+
+If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
 
 | Stage | Minimum check |
 |---|---|
@@ -81,13 +92,14 @@ Use this skill when:
 - implementation diff (git diff or patch file)    required
 - test results (JSON or JUnit XML)                required
 - .agile-v/phases/00-understanding/normalized_graph.json optional but preferred
+- .agile-v/BUILD_MANIFEST.md, .agile-v/TEST_SPEC.md    lineage sources for TRACE_GRAPH.json
 ```
 
 ---
 
 ## Outputs
 
-All outputs are written to canonical `.agile-v/traceability/`.
+Matrix outputs are written to canonical `.agile-v/traceability/`:
 
 ```text
 graph_traceability_matrix.md
@@ -96,13 +108,17 @@ component_to_test_links.json
 traceability_gaps.md
 ```
 
+This skill also creates or updates `.agile-v/TRACE_GRAPH.json` (typed lineage,
+`schemas/TRACE_GRAPH.schema.json`) from the recorded links; `red-team-verifier`
+and the stage-aware trace check consume it.
+
 ---
 
 ## Required behavior
 
 ### Step 1: Link requirements to graph nodes
 
-For each requirement in `requirements.md`:
+For each requirement in `.agile-v/REQUIREMENTS.md`:
 1. Extract the requirement ID and description.
 2. Search `affected_components.json` for components linked to this requirement.
 3. Search the normalized graph for nodes that match the described behavior.
@@ -209,7 +225,7 @@ wiring, formatting fix) but it must be explicitly acknowledged.
 - Do not skip the traceability gaps document even if there are no gaps.
 - Do not include implementation code in the traceability matrix.
 
-Use typed graph relations from the canonical lifecycle contract: artifacts `implements` and tests `verifies` a specific baselined `REQ-XXXX` revision with baseline evidence; verification `evaluates` artifacts/test cases. Halt rather than invent links. If AI materially influences outputs at any risk level, update `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` per `agile-v-aibom`.
+Use typed graph relations from the canonical lifecycle contract: artifacts `implements` and tests `verifies` a specific baselined `REQ-XXXX` revision with baseline evidence; verification `evaluates` artifacts/test cases. Halt rather than invent links. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 ---
 

@@ -3,7 +3,7 @@ name: validation-agent
 description: Plans and assesses intended-use validation with representative users and operational environments. Use after verification to decide whether the right system was built for its defined intended use.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -45,7 +45,7 @@ Read the approved intended-use statement, user/stakeholder needs, representative
 | `VALIDATION_REPORT.md` | Results by `VAL-XXXX`; evidence locators; deviations; anomalies; limitations; intended-use conclusion; residual-risk decision reference |
 | `VALIDATION_DEVIATIONS.md` | `VALDEV-XXXX`; protocol impact; disposition; approver |
 
-Trace: `NEED/REQ-XXXX -> ART-XXXX -> VER-XXXX -> VAL-XXXX -> VALIDATION_REPORT -> release decision`. Link every validation conclusion to its protocol, evidence, baseline, configuration, and applicable risk record. Record material AI influence in `AI_RUN_MANIFEST.yaml` per `agile-v-aibom`.
+Trace: `NEED/REQ-XXXX -> ART-XXXX -> VER-XXXX -> VAL-XXXX -> VALIDATION_REPORT -> release decision`. Link every validation conclusion to its protocol, evidence, baseline, configuration, and applicable risk record. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 ## Decisions and Halt Conditions
 

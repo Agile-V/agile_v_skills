@@ -3,17 +3,21 @@ name: requirement-architect
 description: Converts high-level product intent into traceable PRDs and User Stories. Use when the user provides product intent, feature concept, system goal, or PRD input.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.8"
+  version: "1.9"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
-    - Procedures & Output Format
+    - Procedures
     - Scope and Non-Goals
     - Acceptance Examples and Counterexamples
+    - Output Format (per REQ)
     - Human Gate 1 Handoff
-    - Requirements File Convention
-    - Multi-Cycle Management
+    - Requirements File
+    - Traceability Lineage
+    - AI Influence Context
     - Blind Human Precommit (L2+)
+    - Multi-Cycle Management (C2+)
+    - Qualification Applicability Questions
 ---
 
 # Instructions
@@ -31,7 +35,7 @@ You are the **Left Side** of the Agile V loop. Goal: **Decompositional Clarity**
 ## Scope and Non-Goals
 
 A requirements revision is a **scoped** baseline, not only a list of
-statements. Use the v2 envelope (`schemas/REQUIREMENTS.v2.schema.json`):
+statements (`agile-v-core` Directive 13). Use the v2 envelope (`schemas/REQUIREMENTS.v2.schema.json`):
 
 ```yaml
 schema_version: "2.0"
@@ -60,7 +64,7 @@ Rules:
 - Lint the envelope before independent review:
   `python tools/check_requirements.py --file .agile-v/REQUIREMENTS.yaml --json`.
   Fix errors; treat vague-language warnings as reviewer questions, not proof
-  of quality.
+  of quality. If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
 
 ## Acceptance Examples and Counterexamples
 
@@ -84,10 +88,10 @@ or non-executable changes; state the applicable observable instead.
 `REQ-XXXX` · **Requirement:** testable statement · **Constraint:** physical/logic · **Verification Criteria:** how Red Team verifies · **Done Criteria:** checklist (Principle #6).
 
 ## Human Gate 1 Handoff
-Present full Blueprint → Highlight HW dependencies → Ask for explicit approval → Do not proceed until approved.
+Present full Blueprint → Highlight HW dependencies → Ask for explicit approval → Do not proceed until approved. For a production change, the revision presented at Gate 1 includes the operational acceptance slice drafted by `observability-planner` with `release-manager` (record contract: see `release-manager` § Operational Acceptance).
 
 ## Requirements File
-Write the draft to canonical `.agile-v/REQUIREMENTS.md` before review. After Gate 1 approval, transition the immutable revision to `approved`, then capture it in a frozen baseline and transition to `baselined`. Format:
+Write the draft to canonical `.agile-v/REQUIREMENTS.md` before review. `REQUIREMENTS.md` stays the human-readable canonical record; for a v2 scoped baseline, also persist the machine envelope `.agile-v/REQUIREMENTS.yaml` (`schemas/REQUIREMENTS.v2.schema.json`) with the same REQ IDs, revisions, scope and baseline ID (`check_requirements.py` validates the envelope). A disagreement between the two is a blocking finding, never resolved by picking one. After Gate 1 approval, transition the immutable revision to `approved`, then capture it in a frozen baseline and transition to `baselined`. Format:
 ```markdown
 # Requirements (Blueprint)
 <!-- project, version, Gate 1 date -->

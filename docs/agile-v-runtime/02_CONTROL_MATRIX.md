@@ -225,23 +225,29 @@ agilev controls check-tool --task AAV-0001 --tool shell_exec --json
 agilev controls explain --task-type feature --risk L2 --mode builder --skill agile-v-builder
 ```
 
-The agentic repo (`Agile-V/agentic_agile_v`) enforces the matrix via `agilev controls`, OpenHands hooks, evidence adapter, and CI gates. This skills repo provides the normative skill, template, and schema.
+The commands above are illustrative of a consuming runtime such as `Agile-V/agentic_agile_v` (`agilev controls`, hooks, evidence adapter, CI gates). This skills repo provides the normative skill, template, and schema only; it executes and enforces nothing, and no runtime is verified against this contract today (see [conformance/RUNTIME_STATUS.md](../../conformance/RUNTIME_STATUS.md)).
 
 ---
 
 ## 13. Bounded Repair Loops
 
-The optional top-level `repair_loops` block bounds autonomous repair:
+The optional top-level `repair_loops` block bounds autonomous repair. The
+schema rejects unknown top-level keys, so a misspelled block (for example
+`repair_loop`) is an error instead of being silently ignored.
 
 | Field | Meaning |
 |---|---|
-| `attempts_per_cause` | Default 3; a lower cap may be set |
+| `attempts_per_cause` | Default 3 and the maximum; policy may set a lower cap (1 or 2), never a higher one |
 | `max_elapsed_minutes` | Wall-clock budget |
 | `max_cost` / `max_tokens` | Approved budget; unknown usage is not zero |
 | `no_progress_signature` | A repeated failure without new evidence is not progress |
-| `environment_fault_route` | `halt`, `escalate` or a single retry for infrastructure faults |
+| `environment_fault_route` | `halt`, `escalate` or `retry_once` for an infrastructure fault; the fault never counts as an implementation attempt |
 | `halt_on` | Risk, scope, authority ambiguity and cap exhaustion |
-| `ledger` | Durable attempt journal that survives restarts |
+| `ledger` | Durable attempt journal that survives restarts (default `.agile-v/REPAIR_LEDGER.jsonl`; append-only, no schema yet) |
+
+When no matrix applies (`L0` or trivial work), the defaults above apply and the
+workflow status projection reports them with `projection_source: manual`
+(see [19_WORKFLOW_ROUTE_AND_STATUS.md](19_WORKFLOW_ROUTE_AND_STATUS.md)).
 
 A restart cannot reset the attempt count. A `DONE` string is not a verified
 state change, and exhaustion produces a blocker or escalation, never a pass.

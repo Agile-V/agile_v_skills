@@ -3,11 +3,11 @@ name: agile-v-compliance
 description: Risk management, CAPA protocol, human gate approval records, AI agent security controls, and periodic revalidation. Load when running gates, handling CAPAs, or auditing compliance and security posture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.8"
+  version: "1.9"
   standard: "Agile V"
   compliance: "ISO 9001 6.1, ISO 13485 8.5, ISO 27001 A.5.23/A.8.3, 21 CFR Part 11, GxP/GAMP 5"
   author: agile-v.org
-  sections_index: ["Risk Management", "CAPA Protocol", "Human Gate Approval Records", "AI Agent Security Controls", "Periodic Review & Revalidation", "Qualification Deviations and Requalification"]
+  sections_index: ["Risk Management (ISO 9001 6.1 / AS9100D 8.1.1)", "CAPA Protocol (ISO 13485 8.5 / ISO 9001 10.1-10.2)", "Human Gate Approval Records (21 CFR Part 11 / Annex 11)", "AI Agent Security Controls (ISO 27001 A.5.23 / A.8.3)", "Periodic Review & Revalidation (GxP / GAMP 5)", "Qualification Deviations and Requalification (GxP / GAMP 5)"]
 ---
 
 # Instructions
@@ -34,7 +34,7 @@ Record in `.agile-v/CAPA_LOG.md`: `CAPA-XXXX` with Cycle, Trigger, Nonconformity
 
 **Governance conversion:** when the preventive action is a new or changed control (not a one-off fix), record it as a `GOVERNANCE_CONVERSION` (`docs/agile-v-runtime/12_GOVERNANCE_CONVERSION.md`) linked to the originating CAPA. It follows `proposed -> approved -> deployed -> validated`; the CAPA owner proposing it is not the approving authority, and activation does not retroactively change the frozen baseline of the task that motivated it.
 
-**Evolve link:** ordinary releases and merges also reach a lightweight `CYCLE_REVIEW` (`schemas/CYCLE_REVIEW.schema.json`, `docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`). The review records delivery facts, unknowns, improvement candidates, owners and effectiveness evidence. It may state that no material improvement is proposed; it must not fabricate a defect or change the current baseline's controls. A control change is a governance conversion, not an in-place edit.
+**Evolve link:** ordinary releases and merges also reach a lightweight `CYCLE_REVIEW`; a control change it proposes is a governance conversion, not an in-place edit. See `agile-v-lifecycle` § Cycle Review (Evolve); validate with `python tools/check_workflow_records.py --kind cycle-review --file .agile-v/CYCLE_REVIEW.yaml`. If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
 
 ## Human Gate Approval Records (21 CFR Part 11 / Annex 11)
 
@@ -76,4 +76,4 @@ For GxP computerized-system qualification, DQ/IQ/OQ/PQ are evidence stages, not 
 | Requalification assessment | On qualification-relevant change, assess scope of requalification (which stages must be re-executed) and record the decision and rationale in `REVALIDATION_LOG.md`. |
 | Periodic-review triggers | Trigger requalification review on the Periodic Review triggers above plus: qualified-baseline change, infrastructure/environment change, or a critical qualification deviation. |
 
-Qualification deviation handling reuses the CAPA and Periodic Review workflows above: a rejected pipeline halts, and stage/gate records remain consistent with matching agile v checkpoints md.
+Qualification deviation handling reuses the CAPA and Periodic Review workflows above: a rejected pipeline halts, and stage/gate records remain consistent with `.agile-v/CHECKPOINTS.md`.

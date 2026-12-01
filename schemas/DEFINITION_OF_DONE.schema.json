@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agile-v.org/schemas/DEFINITION_OF_DONE.schema.json",
   "title": "Agile-V Definition of Done policy",
-  "description": "Project/task policy for executable completion checks. Commands are argv arrays, never shell strings. Structural schema checks fields; zero-test passes, skipped required checks, applied thresholds and subject changes are semantic checks in contracts/workflow.py.",
+  "description": "Project/task policy for executable completion checks, authored by test-designer with agile-v-pipeline at plan time and fixed before build (outside the Build Agent's write scope). Commands are argv arrays, never shell strings. A test check is a command with a selector and expected.min_executed; a measurement check has at least one threshold. Zero-test passes, false greens, required_for, applied thresholds and subject changes are semantic checks in contracts/workflow.py.",
   "type": "object",
   "required": ["schema_version", "policy_id", "baseline_ref", "risk_level", "owner_role", "checks"],
   "properties": {
@@ -19,6 +19,12 @@
   "additionalProperties": false,
   "$defs": {
     "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "scope_path": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"pattern": "^(/|~|[A-Za-z]:)|\\\\|(^|/)\\.\\.(/|$)|^[^/]*[*?\\[]|^(\\./*)+$"},
+      "description": "Relative path or conservative glob, normalised like an execution-plan write_scope entry."
+    },
     "check": {
       "type": "object",
       "required": ["id", "kind", "category", "description", "required_for"],
@@ -32,7 +38,7 @@
           "required": ["argv"],
           "properties": {
             "argv": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
-            "cwd": {"type": "string", "minLength": 1},
+            "cwd": {"type": "string", "minLength": 1, "not": {"pattern": "^(/|~|[A-Za-z]:)|\\\\|(^|/)\\.\\.(/|$)|[*?\\[]"}, "description": "Relative working directory inside the workspace ('.' allowed); no absolute path, '..' segment or wildcard."},
             "shell": {"const": false},
             "timeout_seconds": {"type": "integer", "minimum": 1}
           },
@@ -40,6 +46,7 @@
         },
         "selector": {
           "type": "array",
+          "minItems": 1,
           "items": {"type": "string", "minLength": 1},
           "description": "Explicit test selectors. A pass with no executed tests is not acceptable."
         },
@@ -69,10 +76,15 @@
         },
         "required_for": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["L0", "L1", "L2", "L3", "L4"]}},
         "produces": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-        "allow_write_scope": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "allow_write_scope": {"type": "array", "items": {"$ref": "#/$defs/scope_path"}},
         "evidence_profile_ref": {"type": "string", "minLength": 1},
         "notes": {"type": "string"}
       },
+      "allOf": [
+        {"if": {"properties": {"category": {"const": "test"}}, "required": ["category"]}, "then": {"properties": {"kind": {"const": "command"}, "expected": {"required": ["min_executed"]}}, "required": ["command", "selector", "expected"]}},
+        {"if": {"properties": {"kind": {"const": "command"}}, "required": ["kind"]}, "then": {"required": ["command"]}},
+        {"if": {"properties": {"kind": {"const": "measurement"}}, "required": ["kind"]}, "then": {"properties": {"thresholds": {"minItems": 1}}, "required": ["thresholds"]}}
+      ],
       "additionalProperties": false
     }
   }

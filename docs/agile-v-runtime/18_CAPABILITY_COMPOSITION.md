@@ -43,12 +43,14 @@ router metadata. Extensions compose through the same capability vocabulary:
 | Field | Rule |
 |---|---|
 | `provides` / `requires` | Reverse-domain capability names; a missing requirement is a composition error |
-| `interface_range` | The extension declares the contract range it supports |
+| `interface_range` | The extension declares the contract range it supports as space-separated comparators (`>=1.0 <2.0`) |
 | `entry_path` + `digest` | Fully digest-pinned and confined to the extension directory |
 | `activation` | Selected by trusted configuration outside candidate write authority |
 | `grants_permissions` / `weaken_core_controls` / `executes_on_load` | Must be `false`; there is no override |
 | `supported_risk_levels` | Declares applicability; it does not raise or lower a risk floor |
-| `enforcement_claim` | One of the observed enforcement classes; an advisory extension cannot claim runtime enforcement |
+| `enforcement_claim` | One of the observed enforcement classes; it cannot be `runtime_checked`, `isolated_execution` or `protected_effect` |
+| `tests` | Every `path::test_name` entry must resolve (`EXT_TEST_MISSING`) |
+| `draft_dependencies` | Lists only skills whose status is draft |
 
 An extension may strengthen a package; it may not replace a mandatory
 independent role, remove required checks or bypass the baseline. Conflicting

@@ -1,0 +1,48 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-status",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "STATUS_READY_WITH_BLOCKER"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFSTATUS-008",
+  "input": {
+    "status": {
+      "authority_granted": false,
+      "basis": {
+        "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "requirements_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "enforcement_mode": "runtime_checked",
+      "evidence_refs": [
+        "EVD-0042"
+      ],
+      "generated_at": "2026-12-01T10:00:00Z",
+      "next_action": "rerun_affected_verification",
+      "next_steps": [
+        "Rerun the affected acceptance tests against the current subject.",
+        "Attach the new result to the evidence bundle.",
+        "Recheck Gate 2 readiness with the independent verifier."
+      ],
+      "owner_role": "red-team-verifier",
+      "projection_source": "runtime",
+      "reason_codes": [],
+      "risk_level": "L2",
+      "schema_version": "1.0",
+      "stage": "release",
+      "status": "release_ready",
+      "task_id": "AAV-0042",
+      "unknowns": [
+        "rollback verification not yet observed"
+      ]
+    }
+  },
+  "operation": "workflow_status_check",
+  "source_ref": "tests/fixtures/schemas/workflow_status.positive.json",
+  "tags": [],
+  "title": "A ready status cannot be reported while declared unknowns remain",
+  "trusted": {}
+}

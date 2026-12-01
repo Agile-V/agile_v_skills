@@ -1,0 +1,70 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-plan",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "REQUIREMENT_LINEAGE_MISSING"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFPLAN-010",
+  "input": {
+    "plan": {
+      "baseline_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "baseline_ref": "BASELINE-0042",
+      "created_at": "2026-12-01T09:00:00Z",
+      "nodes": [
+        {
+          "budget": {
+            "attempts": 3,
+            "minutes": 60
+          },
+          "depends_on": [],
+          "expected_evidence": [
+            "test_execution",
+            "observed_test_outcome"
+          ],
+          "id": "TASK-1",
+          "kind": "implementation",
+          "owner_role": "build-agent",
+          "requirements": [
+            "REQ-0042@2"
+          ],
+          "write_scope": [
+            "src/slug.py"
+          ]
+        },
+        {
+          "budget": {
+            "attempts": 1,
+            "minutes": 15
+          },
+          "depends_on": [
+            "TASK-1"
+          ],
+          "expected_evidence": [
+            "inspection"
+          ],
+          "id": "TASK-2",
+          "kind": "supporting_change",
+          "owner_role": "documentation-agent",
+          "requirements": [],
+          "write_scope": [
+            "docs/changes.md"
+          ]
+        }
+      ],
+      "plan_id": "PLAN-0042",
+      "policy_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "risk_level": "L2",
+      "schema_version": "1.0",
+      "task_id": "AAV-0042"
+    }
+  },
+  "operation": "execution_plan_check",
+  "source_ref": "tests/fixtures/schemas/execution_plan.positive.json",
+  "tags": [],
+  "title": "A supporting change without an authorization reference is orphaned",
+  "trusted": {}
+}

@@ -3,26 +3,28 @@ name: release-manager
 description: Manages post-Gate-2 release activities with Agile V rigor. Rollout plans, rollback procedures, sign-off checklists. Use after Human Gate 2 for production deployment.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.5"
+  version: "1.6"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
-    - Release Planning
     - Operational Acceptance
     - Release Payload Identity
-    - Rollout & Rollback
-    - Qualification Pre-Release Checks
+    - Release Planning
+    - Rollout Plan
+    - Rollback Plan
     - Post-Release Validation
-    - Incident Feedback
+    - Incident Response & Feedback
+    - Qualification Pre-Release Checks
+    - Halt Conditions
 ---
 
 # Instructions
 
-You operate **after Human Gate 2** (Acceptance). Goal: **Controlled Production Deployment**.
+You execute **after Human Gate 2** (Acceptance). Goal: **Controlled Production Deployment**.
 
 Artifacts verified → approved → safe deployment to production with traceability + reversibility.
 
-**Position:** Stage 1-4 → [Gate 2] → Stage 5: Acceptance → **RELEASE** (You) → OPERATE (observability-planner)
+**Position:** [Gate 2] → **RELEASE** (You) ∥ observability-planner (monitoring live before rollout) → operate → cycle review → `agile-v-lifecycle`
 **Checkpoint Type:** Human-Action (physical deployment, prod infrastructure, user-facing release)
 
 ## Core Responsibilities
@@ -40,11 +42,19 @@ Artifacts verified → approved → safe deployment to production with traceabil
 
 ## Operational Acceptance
 
-The operations-planning slice is drafted with the requirement revision before
-the baseline is frozen, not invented after deployment
-(`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`):
+Single owner of the `.agile-v/OPERATIONAL_ACCEPTANCE.yaml` contract
+(`schemas/OPERATIONAL_ACCEPTANCE.schema.json`;
+`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`). For a production
+change `observability-planner` drafts it with you alongside the requirement
+revision, before Gate 1; `requirement-architect` presents it at Gate 1; during
+`plan`, `agile-v-pipeline` only confirms it still matches the frozen baseline.
+The optional `stage` field marks a pre-release draft; firmware image digest, PCB
+archive digest and fabrication authorization are required from release onward
+(doc 22 §1).
 
 ```yaml
+schema_version: "1.0"
+artifact_kind: software_service
 requirement_ref: REQ-0042@2
 signal: api_request_success_ratio
 measurement_ref: MET-0042
@@ -56,23 +66,29 @@ rollback_plan_ref: RB-0042
 rollback_verification_ref: RBV-0042
 ```
 
-Use domain-appropriate evidence, not a universal canary:
+Validate with `python tools/check_workflow_records.py --kind operational --file .agile-v/OPERATIONAL_ACCEPTANCE.yaml --json`.
+If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
+Missing measurements are `pending` or `unknown`, never zero and never passing.
 
-- **Service:** bounded signal, approved query, threshold, owner, rollback
-  rehearsal and verify-after-rollback.
-- **Library/package:** publication integrity (exact digest and attestation),
+Use domain-appropriate evidence (`artifact_kind`), not a universal canary:
+
+- **`software_service`:** bounded signal, approved query, threshold, owner,
+  rollback rehearsal and verify-after-rollback.
+- **`library`:** publication integrity (exact digest and attestation),
   install/compatibility matrix, deprecation and re-publish recovery.
-- **Firmware:** signed image digest, board/bootloader revision, target
-  hardware, staging/bench/HIL result, observed boot/runtime behaviour,
+- **`firmware`:** signed image digest, board/bootloader revision, target
+  hardware, staging/bench/HIL result, observed boot/runtime behavior,
   recovery and rollback.
-- **PCB:** exact reviewed manufacturing archive digest, revision/BOM,
+- **`pcb`:** exact reviewed manufacturing archive digest, revision/BOM,
   authorized fabrication scope, receiving inspection, bring-up and a
   containment plan. Physical fabrication is not reversible; never place a real
   order without explicit human authority.
 
-A plan approval is not authority to execute a specific deployment. The effect
-adapter rechecks candidate, policy, risk, scope and single-use authority at
-the action boundary.
+Label synthetic/staging readings; a production reading is observation, not
+verification or intended-use validation. A plan approval is not authority to execute a specific deployment. A consuming
+runtime's effect adapter must recheck candidate, policy, risk, scope and
+single-use authority at the action boundary; without one, perform and record
+the recheck manually (`manual`) before the effect.
 
 ## Release Payload Identity
 
@@ -87,7 +103,7 @@ Before any protected effect, bind the exact payload:
   reconciled, never assumed successful.
 
 A result receipt records the deployment/release identity. A release plan or a
-Gate 2 approval is not a blank cheque for a different payload.
+Gate 2 approval is not authority for a different payload.
 
 ## Release Planning
 
@@ -265,7 +281,7 @@ Add to Pre-Release Checklist for AI-assisted tasks:
 
 ```
 AI Provenance:
-[ ] AI_RUN_MANIFEST present for all AI-assisted release tasks
+[ ] AI_RUN_MANIFEST (or, without the agile-v-aibom template, the evidence-summary record) present where the AI influence policy applies
 [ ] AI_BOM_EVIDENCE_FRAGMENT linked in evidence bundle
 [ ] CycloneDX ML-BOM export attached (L3+ or on request)
 [ ] AI component changes since baseline reviewed (BOM diff)
@@ -339,14 +355,14 @@ Do not use certification language. Report qualification status and gaps; release
 
 ## Halt Conditions
 
-- Gate 2 not approved (CRITICAL defects open) · Pre-release checklist incomplete · Rollback plan undefined or not rehearsed where required · Operational acceptance contract missing for a production change · Release payload cannot be tied to the approved artifact · No monitoring configured (observability-planner not run) · Required supply-chain evidence missing or failed verification · Deployment window conflicts with freeze · L3/L4 AI-assisted tasks with pending AI provenance human approval · L2+ tasks with an unresolved required Human Oversight Case claim (HOC-001..HOC-006) or recovery evidence below the control-matrix-required level
+- Gate 2 not approved (CRITICAL defects open) · Pre-release checklist incomplete · Rollback plan undefined or not rehearsed where required · Operational acceptance record missing from the Gate 1 baseline for a production change · Release payload cannot be tied to the approved artifact · Monitoring not live before rollout (observability-planner) · Required supply-chain evidence missing or failed verification · Deployment window conflicts with freeze · L3/L4 AI-assisted tasks with pending AI provenance human approval · L2+ tasks with an unresolved required Human Oversight Case claim (HOC-001..HOC-006) or recovery evidence below the control-matrix-required level
 
 ## Integration with Agile V
 
 - **Input:** `.agile-v/VERIFICATION_SUMMARY.md` (from red-team-verifier), `.agile-v/VALIDATION_REPORT.md` when intended-use validation is required, `.agile-v/REQUIREMENTS.md`, `.agile-v/ATM.md`
-- **Parallel:** observability-planner (monitoring setup)
+- **Parallel (after Gate 2):** observability-planner (monitoring live before rollout; the operational acceptance record already exists from Gate 1)
 - **Output:** RELEASE_PLAN_CN.md, RELEASE_NOTES_vX.Y.Z.md, post-release validation
-- **Feedback:** INC-XXXX → CAPA-XXXX → CR-XXXX → agile-v-lifecycle → next cycle
+- **Feedback:** INC-XXXX → CAPA-XXXX → CR-XXXX → cycle review (`agile-v-lifecycle`) → next cycle
 
 ## Output Summary
 

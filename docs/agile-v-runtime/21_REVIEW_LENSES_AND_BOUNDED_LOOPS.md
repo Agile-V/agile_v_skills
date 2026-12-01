@@ -85,21 +85,25 @@ Rules:
 
 ## 3. Bounded repair loops
 
-Repair is bounded by the control matrix and the run record. The default
-three-attempt rule remains where applicable.
+Repair is bounded by the control matrix (`repair_loops`, single owner:
+`agile-v-control-matrix`; field reference in
+[02_CONTROL_MATRIX.md](02_CONTROL_MATRIX.md) §13) and the run record. The
+default three-attempt rule remains where applicable; when no matrix applies
+(`L0` or trivial work) these defaults apply.
 
 | Control | Rule |
 |---|---|
-| Per-cause attempt cap | Default 3 attempts per cause; a lower cap may be set by policy |
+| Per-cause attempt cap | Default 3 attempts per cause and the maximum (`attempts_per_cause` ≤ 3); policy may set a lower cap, never a higher one |
 | Elapsed budget | Stop at the approved time limit |
 | Cost/token budget | Stop at the approved limit; unknown usage is not zero |
 | No-progress threshold | Repeating an identical failure signature without new evidence is not progress |
-| Environment fault | Classify and halt when the failure is infrastructure, not implementation |
+| Environment fault | Classify the failure as infrastructure, not implementation; route per `environment_fault_route`: `halt`, `escalate` or `retry_once`. An infrastructure fault never counts as an implementation attempt |
 | Halt/escalation | Escalate immediately on risk, scope or authority ambiguity |
 
 Loop state must be durable:
 
-- The ledger records attempt count, cause, failure signature, evidence refs,
+- The ledger (`repair_loops.ledger`, default `.agile-v/REPAIR_LEDGER.jsonl`;
+  no schema yet) records attempt count, cause, failure signature, evidence refs,
   elapsed time, cost and the last verified state change across fresh sessions.
 - A restart cannot reset the limits or erase prior attempts.
 - A `DONE` string from a builder is not a state change.

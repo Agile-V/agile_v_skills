@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "requirement_ref": "REQ-0030@1",
+  "artifact_kind": "pcb",
+  "stage": "release",
+  "owner_role": "hardware-owner",
+  "revision": "PCB-REV-C",
+  "bom_ref": "BOM-C",
+  "fabrication_scope": "Two prototype boards, no production order",
+  "receiving_inspection": "Incoming visual and dimensional inspection",
+  "bring_up_plan": "Current-limited bring-up and rail measurement",
+  "containment_plan": "Quarantine suspect boards; no rework without disposition"
+}

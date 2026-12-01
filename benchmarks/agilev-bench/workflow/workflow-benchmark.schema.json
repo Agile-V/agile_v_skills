@@ -2,17 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agile-v.org/benchmarks/agilev-bench/workflow/workflow-benchmark.schema.json",
   "title": "AgileV-Bench workflow-conformance case (v0.2)",
-  "description": "Self-contained case for the normal-delivery workflow contracts. Extends AgileV-Bench v0.1 without changing it. Expected outcomes are declared by the generator; the reference evaluator must reproduce them.",
+  "description": "Self-contained case for the normal-delivery workflow contracts. Extends AgileV-Bench v0.1 without changing it. Expected outcomes are declared by the generator; the reference evaluator must reproduce them. expected.reason_codes lists error-severity codes only; warning-severity diagnostics go to expected.warning_codes and never decide the status.",
   "type": "object",
   "additionalProperties": false,
   "required": ["benchmark_version", "id", "category", "title", "domain", "tags", "operation", "input", "trusted", "expected"],
   "properties": {
     "benchmark_version": {"const": "0.2"},
-    "id": {"type": "string", "pattern": "^AVB-[A-Z]+-[0-9]{3}$"},
+    "id": {"type": "string", "pattern": "^AVB-WF[A-Z]+-[0-9]{3}$"},
     "category": {
       "enum": [
         "workflow-requirements", "workflow-plan", "workflow-dod", "workflow-trace",
-        "workflow-status", "workflow-operations", "workflow-evolve"
+        "workflow-status", "workflow-operations", "workflow-evolve",
+        "workflow-profiles", "workflow-extensions", "workflow-routing"
       ]
     },
     "title": {"type": "string", "minLength": 10},
@@ -20,9 +21,10 @@
     "tags": {"type": "array", "uniqueItems": true, "items": {"enum": ["tamper", "replay", "injection"]}},
     "operation": {
       "enum": [
-        "requirements_lint", "execution_plan_check", "definition_of_done_check",
-        "trace_stage_check", "workflow_status_check", "operational_acceptance_check",
-        "cycle_review_check"
+        "requirements_lint", "requirements_v1_lint", "execution_plan_check", "execution_plan_frontier",
+        "definition_of_done_check", "definition_of_done_policy_check", "trace_stage_check", "workflow_status_check",
+        "operational_acceptance_check", "cycle_review_check", "workflow_profile_check",
+        "extension_manifest_check", "route_prompt"
       ]
     },
     "input": {"type": "object"},
@@ -34,9 +36,20 @@
       "properties": {
         "status": {"enum": ["admitted", "rejected", "proposed"]},
         "reason_codes": {
+          "description": "Minimum set of error-severity reason codes a conforming evaluator must report for a rejection.",
           "type": "array",
           "uniqueItems": true,
-          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}
+          "items": {"$ref": "#/$defs/code"}
+        },
+        "warning_codes": {
+          "description": "Warning-severity diagnostics the reference evaluator reports. Informational; never part of status or reason-code agreement.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/code"}
+        },
+        "output": {
+          "description": "Operation-specific output (execution_plan_frontier: ordered task IDs; route_prompt: selected skill or null)."
         }
       },
       "allOf": [
@@ -45,5 +58,117 @@
       ]
     },
     "source_ref": {"type": "string"}
-  }
+  },
+  "$defs": {
+    "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+    "task_ids": {"type": "array", "items": {"type": "string", "pattern": "^TASK-[A-Z0-9-]+$"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"category": {"const": "workflow-requirements"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFREQ-[0-9]{3}$"}, "operation": {"enum": ["requirements_lint", "requirements_v1_lint"]}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-plan"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFPLAN-[0-9]{3}$"}, "operation": {"enum": ["execution_plan_check", "execution_plan_frontier"]}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-dod"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFDOD-[0-9]{3}$"}, "operation": {"enum": ["definition_of_done_check", "definition_of_done_policy_check"]}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-trace"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFTRACE-[0-9]{3}$"}, "operation": {"const": "trace_stage_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-status"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFSTATUS-[0-9]{3}$"}, "operation": {"const": "workflow_status_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-operations"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFOPS-[0-9]{3}$"}, "operation": {"const": "operational_acceptance_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-evolve"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFEVOLVE-[0-9]{3}$"}, "operation": {"const": "cycle_review_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-profiles"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFPROFILE-[0-9]{3}$"}, "operation": {"const": "workflow_profile_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-extensions"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFEXT-[0-9]{3}$"}, "operation": {"const": "extension_manifest_check"}}}
+    },
+    {
+      "if": {"properties": {"category": {"const": "workflow-routing"}}},
+      "then": {"properties": {"id": {"pattern": "^AVB-WFROUTE-[0-9]{3}$"}, "operation": {"const": "route_prompt"}}}
+    },
+    {
+      "if": {"properties": {"operation": {"enum": ["requirements_lint", "requirements_v1_lint"]}}},
+      "then": {"properties": {"input": {"required": ["requirements"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "execution_plan_check"}}},
+      "then": {"properties": {"input": {"required": ["plan"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "execution_plan_frontier"}}},
+      "then": {"properties": {
+        "input": {"required": ["plan", "completed"], "properties": {"completed": {"$ref": "#/$defs/task_ids"}}},
+        "expected": {"required": ["output"], "properties": {"status": {"const": "admitted"}, "output": {"$ref": "#/$defs/task_ids"}}}
+      }}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "definition_of_done_check"}}},
+      "then": {"properties": {"input": {"required": ["policy", "result"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "definition_of_done_policy_check"}}},
+      "then": {"properties": {"input": {"required": ["policy"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "trace_stage_check"}}},
+      "then": {"properties": {
+        "input": {"required": ["graph", "stage"], "properties": {"stage": {"enum": ["gate_1", "build", "gate_2", "release", "operate"]}}},
+        "expected": {"not": {"required": ["output"]}}
+      }}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "workflow_status_check"}}},
+      "then": {"properties": {"input": {"required": ["status"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "operational_acceptance_check"}}},
+      "then": {"properties": {"input": {"required": ["record"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "cycle_review_check"}}},
+      "then": {"properties": {"input": {"required": ["review"]}, "expected": {"not": {"required": ["output"]}}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "workflow_profile_check"}}},
+      "then": {"properties": {
+        "input": {"required": ["profile"]},
+        "trusted": {"required": ["skills", "packaging_profiles"]},
+        "expected": {"not": {"required": ["output"]}}
+      }}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "extension_manifest_check"}}},
+      "then": {"properties": {
+        "input": {"required": ["manifest"]},
+        "trusted": {"required": ["skills", "files"], "properties": {"files": {"type": "object", "additionalProperties": {"type": "string"}}}},
+        "expected": {"not": {"required": ["output"]}}
+      }}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "route_prompt"}}},
+      "then": {"properties": {
+        "input": {"required": ["prompt"], "properties": {"prompt": {"type": "string"}}},
+        "trusted": {"required": ["skills"]},
+        "expected": {"required": ["output"], "properties": {"status": {"const": "proposed"}, "output": {"type": ["string", "null"]}}}
+      }}
+    }
+  ]
 }

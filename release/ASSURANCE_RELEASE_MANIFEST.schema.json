@@ -8,7 +8,8 @@
   "required": ["repository", "repository_version", "commit", "source_tree_clean", "contract_versions_ref",
                "contract_versions_digest", "catalog_ref", "catalog_digest", "catalog_content_digest", "schemas_digest", "schemas",
                "evidence_adapter_catalog_digest", "profiles_digest", "reference_semantics_digest",
-               "conformance_corpus_digest", "benchmark_corpus_digest", "agent_plugin_profiles_digest",
+               "conformance_corpus_digest", "benchmark_corpus_digest", "workflow_benchmark_corpus_digest",
+               "agent_plugin_profiles_digest",
                "plugin_artifacts", "runtime_conformance_claim", "generated_at", "generator_version"],
   "properties": {
     "repository": {"const": "Agile-V/agile_v_skills"},
@@ -27,9 +28,11 @@
     "reference_semantics_digest": {"$ref": "#/$defs/digest"},
     "conformance_corpus_digest": {"$ref": "#/$defs/digest"},
     "benchmark_corpus_digest": {"$ref": "#/$defs/digest"},
+    "workflow_benchmark_corpus_digest": {"$ref": "#/$defs/digest"},
     "agent_plugin_profiles_digest": {"$ref": "#/$defs/digest"},
     "plugin_artifacts": {
       "type": "array",
+      "minItems": 1,
       "items": {"type": "object", "additionalProperties": false, "required": ["file", "sha256"],
                 "properties": {"file": {"type": "string", "pattern": "\\.zip$"}, "sha256": {"$ref": "#/$defs/digest"}}}
     },

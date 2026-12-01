@@ -17,7 +17,7 @@ mkdir -p .cursor/skills
 cp -R agile-v-core requirement-architect logic-gatekeeper .cursor/skills/
 ```
 
-For implementation, prefer `verified-build` or `existing-repo` and add one domain directory such as `domains/build-agent-python`. Copy nested existing-repository skills from `skills/` as individual directories. Do not invent `.cursor/rules/*.mdc` equivalents; copy the Agent Skills directories containing their authoritative `SKILL.md` contracts.
+For a production software change, prefer `production-delivery`; for other implementation work, use `verified-build` or `existing-repo`. Add one domain directory such as `domains/build-agent-python`. Copy nested existing-repository skills from `skills/` as individual directories. Do not invent `.cursor/rules/*.mdc` equivalents; copy the Agent Skills directories containing their authoritative `SKILL.md` contracts.
 
 Available profiles:
 
@@ -26,6 +26,7 @@ Available profiles:
 | `core-minimal` | Requirements and review |
 | `verified-build` | Baselined build and independent verification |
 | `existing-repo` | Understanding, impact, regression, and diff evidence |
+| `production-delivery` | Recommended default for a production software change, from scoped requirements to release, operations, and Evolve |
 | `regulated` | Risk-scaled assurance and release evidence |
 | `business-preview` | Locally reviewed draft business contracts |
 

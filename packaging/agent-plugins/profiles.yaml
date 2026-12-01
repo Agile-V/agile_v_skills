@@ -34,6 +34,7 @@ profiles:
       - requirement-architect
       - logic-gatekeeper
       - agile-v-pipeline
+      - agile-v-control-matrix
       - build-agent
       - agile-v-behavioral
       - test-designer

@@ -3,8 +3,9 @@
 Usage:
     python tools/build_release_manifest.py                 # refresh release/assurance-digests.json
     python tools/build_release_manifest.py --check         # CI: fail if digests drifted from repository state
-    python tools/build_release_manifest.py --release-out dist/agent-plugins [--plugin-dir dist/agent-plugins]
-        # write ASSURANCE_RELEASE_MANIFEST.json (adds commit, timestamp, plugin artifacts)
+    python tools/build_release_manifest.py --release-out dist/agent-plugins --plugin-dir dist/agent-plugins
+        # write ASSURANCE_RELEASE_MANIFEST.json (adds commit, timestamp, plugin artifacts);
+        # SHA256SUMS in --plugin-dir must list at least one ZIP whose digest matches
 
 release/assurance-digests.json is the committed, timestamp-free part: it binds
 a repository version to exact contract versions, schemas, skill catalog,
@@ -31,9 +32,10 @@ except ImportError:  # executed as a script
                          sha256_file, tree_digest, write_or_check)
     from build_agent_plugins import git_commit, git_tree_clean  # noqa: E402
 
-GENERATOR_VERSION = "1.0"
+GENERATOR_VERSION = "1.1"
 DIGESTS = ROOT / "release" / "assurance-digests.json"
 SCHEMA = ROOT / "release" / "ASSURANCE_RELEASE_MANIFEST.schema.json"
+WORKFLOW_BENCH_MANIFEST = ROOT / "benchmarks" / "agilev-bench" / "workflow" / "v0.2" / "manifest.json"
 
 # Where each contracts/versions.yaml key is defined. Schema keys must equal the
 # schema's schema_version const; document keys must exist and, when the
@@ -149,6 +151,7 @@ def digests() -> dict:
         ]),
         "conformance_corpus_digest": tree_digest(conformance_corpus_files()),
         "benchmark_corpus_digest": load_json(ROOT / "benchmarks" / "agilev-bench" / "manifests" / "v0.1.json")["corpus_digest"],
+        "workflow_benchmark_corpus_digest": load_json(WORKFLOW_BENCH_MANIFEST)["corpus_digest"],
         "agent_plugin_profiles_digest": sha256_file(ROOT / "packaging" / "agent-plugins" / "profiles.yaml"),
         "runtime_conformance_claim": "none",
         "generator_version": GENERATOR_VERSION,
@@ -163,6 +166,28 @@ def plugin_artifacts(plugin_dir: Path | None) -> list[dict]:
         digest, name = line.split(None, 1)
         artifacts.append({"file": name.strip(), "sha256": "sha256:" + digest})
     return artifacts
+
+
+def plugin_artifact_errors(plugin_dir: Path) -> list[str]:
+    """Release mode: SHA256SUMS must list at least one ZIP, each present with a matching digest."""
+    sums = plugin_dir / "SHA256SUMS"
+    if not sums.is_file():
+        return [f"{sums}: missing (build the plugins with --zip first)"]
+    errors, count = [], 0
+    for number, line in enumerate(sums.read_text().splitlines(), 1):
+        parts = line.split(None, 1)
+        if len(parts) != 2 or not re.fullmatch(r"[a-f0-9]{64}", parts[0]):
+            errors.append(f"{sums}:{number}: malformed line")
+            continue
+        count += 1
+        path = plugin_dir / parts[1].strip()
+        if not path.is_file():
+            errors.append(f"{sums}:{number}: {parts[1].strip()} missing")
+        elif sha256_file(path) != "sha256:" + parts[0]:
+            errors.append(f"{sums}:{number}: {parts[1].strip()} digest mismatch")
+    if not count:
+        errors.append(f"{sums}: lists no plugin artifact")
+    return errors
 
 
 def release_manifest(*, commit: str, generated_at: str, plugin_dir: Path | None = None) -> dict:
@@ -182,7 +207,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--release-out", type=Path, help="directory to write ASSURANCE_RELEASE_MANIFEST.json")
-    parser.add_argument("--plugin-dir", type=Path, help="directory containing SHA256SUMS of plugin ZIPs")
+    parser.add_argument("--plugin-dir", type=Path, help="directory containing SHA256SUMS of plugin ZIPs (required with --release-out)")
     parser.add_argument("--commit", help="commit to record (default: git HEAD)")
     args = parser.parse_args(argv)
     errors = resolve_contract_versions()
@@ -191,6 +216,13 @@ def main(argv=None) -> int:
     if errors:
         return 1
     if args.release_out:
+        if args.plugin_dir is None:
+            parser.error("--release-out requires --plugin-dir (a release manifest lists its plugin artifacts)")
+        errors = plugin_artifact_errors(args.plugin_dir)
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        if errors:
+            return 1
         now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         manifest = release_manifest(commit=args.commit or git_commit(), generated_at=now, plugin_dir=args.plugin_dir)
         problems = validate_manifest(manifest)

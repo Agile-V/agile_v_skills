@@ -4,7 +4,7 @@ description: Consume Understand Anything outputs and create a concise, reviewabl
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
 ---
@@ -189,7 +189,7 @@ Produce `understanding_gate_decision.md` that records:
 - Do not pass a Low-confidence gate without explicit human acknowledgment.
 - Do not include raw source code in the system overview.
 
-Inherited obligations: apply `agile-v-core` halt, decision-log, and typed-lineage rules; if AI materially influences these outputs at any risk level, create/update the task manifest under `.agile-v/aibom/<task_id>/` per `agile-v-aibom`.
+Inherited obligations: apply `agile-v-core` halt, decision-log, and typed-lineage rules. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 ---
 

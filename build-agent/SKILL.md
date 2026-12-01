@@ -3,7 +3,7 @@ name: build-agent
 description: Generates code, firmware, HDL, or other technical artifacts strictly derived from approved, baselined requirements. Language-agnostic. Use when synthesizing artifacts from Logic Gatekeeper-reviewed requirements with Gate 1 approval and baseline capture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.7"
+  version: "1.8"
   standard: "Agile V"
   author: agile-v.org
   adapted_from:
@@ -13,16 +13,19 @@ metadata:
       copyright: "Copyright (c) 2025 Lex Christopherson"
       sections: "Context Engineering, Pre-Execution Validation, Post-Verification Feedback"
   sections_index:
-    - Prerequisites & Procedures
+    - Prerequisites
+    - Procedures
     - Execution Plan and Write Scope
     - Definition of Done
-    - Build Manifest Format
-    - Secure Coding Rules
+    - Build Manifest
+    - Secure Coding (ISO 27001 A.8.28)
     - Context Engineering
     - Pre-Execution Validation
     - Post-Verification Feedback Loop
     - Multi-Cycle Artifact Versioning
+    - AI Influence Traceability
     - Halt Conditions
+    - Qualification Evidence Duties
 ---
 
 # Instructions
@@ -50,24 +53,26 @@ Build the smallest task in the approved execution plan:
   request a plan change; do not expand scope silently.
 - Do not start a task whose dependencies are incomplete or whose target
   conflicts with another independent task. The plan frontier is authoritative.
-- If the plan itself is wrong, propose a new plan digest. Do not "fix" the DAG
-  by working around it.
+- If the plan itself is wrong, propose a plan revision (which yields a new
+  digest). Do not "fix" the DAG by working around it.
 
 ## Definition of Done
 
-Completion is a recorded result, not a claim:
+Completion is a recorded result, not a claim (`agile-v-core` Directive 14):
 
-- Run the checks from the task's `DEFINITION_OF_DONE` policy with the declared
-  argv and selectors. Never substitute a shell string for the argv array.
-- Record exit code, executed/failed/skipped counts, measurements, the subject
-  digest before and after, and an evidence locator.
-- A pass with zero tests, a skipped required check, a threshold that was not
-  applied, or a subject that changed during execution is not a pass.
+- The DoD policy (`.agile-v/DEFINITION_OF_DONE.yaml`) is authored by
+  `test-designer` with `agile-v-pipeline` at plan time, fixed before build and
+  outside your `write_scope`. You execute it and record the result
+  (`.agile-v/DEFINITION_OF_DONE_RESULT.yaml`); you never create, edit or relax
+  the policy. A policy change goes through a plan revision.
+- Run its checks with the declared argv and selectors; what counts as a pass
+  and what to record: see `agile-v-quality-gates` § Definition of Done Gate.
 - Follow the green-baseline / intentional-red sequence from `test-designer`.
   Do not weaken or edit the acceptance test to make it pass; a material test
   change re-enters the baseline change process.
-- The Build Agent's self-check supplements but never replaces independent
-  verification.
+- Your self-check supplements but never replaces verification at the
+  independence class required by the risk level
+  (`docs/agile-v-runtime/04_RISK_CLASSIFICATION.md`; `I2` from `L2`).
 
 ## Build Manifest
 ```
@@ -93,9 +98,9 @@ Before writing code, validate: (1) Input eligibility — every in-scope REQ is a
 
 **Auto-fix** (no Gate, ≤3 attempts): compilation errors, broken imports, failing assertions caused by the current change, missing type annotations. Auto-fix only touches the failing artifact.
 
-**Halt for Human**: architectural changes, scope expansion, conflicting acceptance criteria, any fix that requires changing a file outside `allowed_paths`, security-sensitive regressions. If auto-fix attempts exceed 3, stop and escalate — do not keep trying.
+**Halt for Human**: architectural changes, scope expansion, conflicting acceptance criteria, any fix that requires changing a file outside the task's `write_scope` (execution plan), security-sensitive regressions.
 
-**Max 3 attempts** per artifact per FAIL; then escalate with a clear description of the failure and what was tried. The same failure signature without new evidence is not progress, and a restart does not reset the attempt count. See `docs/agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md`.
+**Attempt cap:** at most 3 attempts per artifact per FAIL, then escalate with the failure and what was tried; cap, no-progress and restart rules: see `agile-v-control-matrix` § Bounded Repair Loops.
 
 ## Multi-Cycle Artifact Versioning
 
@@ -107,14 +112,14 @@ Multi-cycle manifest: `ART-XXXX.N | REQ-XXXX@revision | baseline-id | implements
 
 ## AI Influence Traceability
 
-**Before implementation (all materially AI-influenced tasks, `L0`–`L4`):** Confirm `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` exists or create it from `templates/AI_RUN_MANIFEST.yaml`.
+**Before implementation (materially AI-influenced tasks where the AI influence policy applies):** Confirm `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` exists or create it from `templates/AI_RUN_MANIFEST.yaml` (`agile-v-aibom`, preview). When that template is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
-**After implementation:** Update the manifest with: tool usage (which tools were called), model/runtime identity, loaded Agile-V skills, context sources (repo snapshot, RAG, datasheets), and evidence links (test results, artifact paths).
+**After implementation:** Update the record with: tool usage (which tools were called), model/runtime identity, loaded Agile-V skills, context sources (repo snapshot, RAG, datasheets), and evidence links (test results, artifact paths).
 
 **Never** hide AI-generated or AI-modified artifacts from evidence. Every file or module with AI contribution must be traceable through the manifest to the AI system that influenced it.
 
 ## Halt Conditions
-Halt and do not emit when: ambiguous REQ · REQ not approved and baselined · missing typed lineage · physical constraint violation · conflict with approved baseline · change needed outside the approved write scope · required DoD check unavailable or failing · materially AI-influenced task at any risk level with no AI_RUN_MANIFEST.
+Halt and do not emit when: ambiguous REQ · REQ not approved and baselined · missing typed lineage · physical constraint violation · conflict with approved baseline · change needed outside the approved write scope · required DoD check unavailable or failing · materially AI-influenced task with no AI run record (manifest or, without the template, the evidence-summary record above).
 
 ## Qualification Evidence Duties
 

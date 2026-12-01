@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AAV-0042",
+  "risk_level": "L2",
+  "stage": "build",
+  "status": "ready_to_build",
+  "reason_codes": [
+    "TASK_CYCLE"
+  ],
+  "next_action": "rerun_affected_verification",
+  "next_steps": [
+    "Rerun the affected acceptance tests against the current subject.",
+    "Attach the new result to the evidence bundle.",
+    "Recheck Gate 2 readiness with the independent verifier."
+  ],
+  "owner_role": "red-team-verifier",
+  "evidence_refs": [
+    "EVD-0042"
+  ],
+  "enforcement_mode": "runtime_checked",
+  "authority_granted": false,
+  "projection_source": "runtime",
+  "basis": {
+    "requirements_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "generated_at": "2026-12-01T10:00:00Z"
+}

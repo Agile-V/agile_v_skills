@@ -3,13 +3,13 @@ name: threat-modeler
 description: STRIDE threat modeling and privacy impact assessment to generate security/privacy requirements. Use before requirement-architect to shift security left.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Security on the Normal Path
     - STRIDE Procedure
-    - Privacy Assessment
+    - Privacy Assessment Procedure
     - Output Formats
     - Handoff Protocol
     - Agentic Security and Interoperability

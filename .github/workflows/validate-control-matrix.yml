@@ -33,6 +33,12 @@ jobs:
         run: |
           python tools/build_agilev_bench.py --check
           python tools/validate_benchmark.py
+      - name: Workflow benchmark corpus (v0.2) is current
+        run: python tools/build_workflow_bench.py --check
+      - name: Workflow profiles and extensions are valid
+        run: |
+          python tools/check_workflow_profiles.py
+          python tools/check_extensions.py
       - name: Agent Plugin profiles compose
         run: python tools/build_agent_plugins.py --check
       - name: Release digests match repository state
@@ -41,3 +47,5 @@ jobs:
         run: python -m pytest tests -q -rs
       - name: Reference benchmark (reference semantics, not runtime conformance)
         run: python tools/run_agilev_bench.py
+      - name: Reference workflow benchmark v0.2 (reference semantics, not runtime conformance)
+        run: python tools/run_workflow_bench.py

@@ -15,7 +15,10 @@ Copy runtime starters from the repository source directory [`templates/agile-v/`
 | `EVAL_RESULTS.md`       | 1     | Eval runs and thresholds; Human Gate 2 input                 |
 | `CHECKPOINTS.md`        | 2     | Durable HITL: pending/resumed/expired interrupts             |
 | `CONTROL_MATRIX.yaml`   | 2     | Operating control map: data class, tools, model/vendor, logs, rights, Human Gates, tests, costs, rollback, owners, bounded repair loops |
-| `REQUIREMENTS.yaml`     | 2     | Scoped requirements envelope v2: objective, in-scope, non-goals, acceptance, negative acceptance |
+| `REPAIR_LEDGER.jsonl`   | 2     | Append-only repair-attempt journal named by `repair_loops.ledger`; tamper-evident only against protected anchors; no schema yet |
+| `REQUIREMENTS.md`       | 1     | Human-readable canonical requirements record; carries the same REQ IDs, revisions, scope and baseline ID as `REQUIREMENTS.yaml` |
+| `REQUIREMENTS.yaml`     | 2     | Scoped requirements envelope v2 ([`REQUIREMENTS.v2.schema.json`](../../schemas/REQUIREMENTS.v2.schema.json)), persisted alongside `REQUIREMENTS.md` for a v2 scoped baseline: objective, in-scope, non-goals, acceptance, negative acceptance. A disagreement with `REQUIREMENTS.md` is a blocking finding |
+| `TRACE_GRAPH.json`      | 2     | Typed lineage graph ([`TRACE_GRAPH.schema.json`](../../schemas/TRACE_GRAPH.schema.json)); checked by `tools/check_trace.py` |
 | `EXECUTION_PLAN.yaml`   | 2     | Typed task DAG with dependency order, write scope, resources, expected evidence and budgets |
 | `DEFINITION_OF_DONE.yaml` | 2   | Executable completion policy (argv commands, selectors, thresholds, risk applicability) |
 | `DEFINITION_OF_DONE_RESULT.yaml` | 2 | Recorded command evidence with subject digests, test counts, measurements and locator |
@@ -177,6 +180,8 @@ INTERRUPT-ID|cycle|gate|status|opened_at|due_at|assignee_hint|resume_token|scope
 See [02_CONTROL_MATRIX.md](02_CONTROL_MATRIX.md). The matrix is required for non-trivial agentic execution and should be checked before implementation, high-impact tool use, model/vendor changes, and release gates.
 
 `POLICY.yaml` controls tool-class rules at the rule level. `CONTROL_MATRIX.yaml` is the higher-level operating control record that binds task scope, data class, model, logs, rights, gates, tests, costs, rollback, and ownership into a single reviewable artifact.
+
+The optional `repair_loops` block (attempt cap ≤ 3 per cause, budgets, environment-fault route, durable `REPAIR_LEDGER.jsonl`) is specified in [02_CONTROL_MATRIX.md](02_CONTROL_MATRIX.md) §13. The schema rejects unknown top-level keys.
 
 ---
 

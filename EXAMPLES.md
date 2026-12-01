@@ -27,7 +27,7 @@ Follow the [Verified Authentication tutorial](docs/tutorials/verified-authentica
 
 **Request:** “Change invoice rounding without breaking existing exports.”
 
-1. Install the [`existing-repo` profile](docs/INSTALL_PROFILES.md). Do not infer architecture or impact from filenames alone.
+1. Install the `production-delivery` package (or the `existing-repo` profile for analysis-only work); see [Installation Profiles](docs/INSTALL_PROFILES.md). Do not infer architecture or impact from filenames alone.
 2. `system-understanding-agent` captures evidence-backed components, interfaces, behavior, and uncertainty at Gate 0.
 3. `impact-analysis-agent` maps the proposed change to affected code, data, interfaces, tests, risks, and downstream consumers. Unknown high-impact paths are halt conditions.
 4. Formalize and baseline the change requirements. Existing behavior that must remain stable becomes explicit acceptance criteria.

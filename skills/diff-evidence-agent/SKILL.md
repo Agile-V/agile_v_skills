@@ -4,7 +4,7 @@ description: Create evidence explaining the actual implementation diff and its r
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
 ---
@@ -160,7 +160,7 @@ Decide:
 - Do not accept the diff if any critical risk is unrealized (test failed for a high-severity risk).
 - Do not include raw source code diffs in the evidence report (use line counts and symbol names).
 
-Use canonical typed lineage and preserve `REQ-XXXX` revision/baseline references; this evidence supports verification and is not intended-use validation. Apply inherited `agile-v-core` halt/decision rules and `agile-v-aibom` manifest capture for materially AI-influenced output at any risk level.
+Use canonical typed lineage and preserve `REQ-XXXX` revision/baseline references; this evidence supports verification and is not intended-use validation. Apply inherited `agile-v-core` halt/decision rules. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 
 ---
 

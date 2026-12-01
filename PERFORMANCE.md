@@ -1,4 +1,6 @@
-# Agile V Skills 3.10.x Measurement Guide
+# Agile V Skills Measurement Guide
+
+> Applies to the checked-out revision; its repository version is in [`package.json`](package.json).
 
 This repository does not publish universal token, latency, quality-zone, throughput, or efficiency guarantees. Those values depend on the exact revision, selected files, tokenizer, model, agent runtime, tool behavior, context policy, project evidence, and cache state.
 

@@ -3,10 +3,10 @@ name: agile-v-lifecycle
 description: Multi-cycle iteration management, document versioning, change requests, re-entry points, archival, and impact analysis. Load when starting a new cycle (C2+), processing change requests, or managing cross-cycle traceability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.6"
+  version: "1.7"
   standard: "Agile V"
   author: agile-v.org
-  sections_index: ["Cycle ID", "Document Versioning", "REQ Status Tags", "Change Requests", "Cycle Review (Evolve)", "Cycle Triggers", "Re-Entry Points", "Archival", "Impact Analysis"]
+  sections_index: ["Cycle ID", "Document Versioning", "REQ Lifecycle States", "Change Requests", "Cycle Review (Evolve)", "Cycle Triggers", "Re-Entry Points", "Archival", "Impact Analysis (per agent)"]
 ---
 
 # Instructions
@@ -38,26 +38,31 @@ Append-only in `.agile-v/CHANGE_LOG.md`. Format: `CR-XXXX` with Cycle, affected 
 
 ## Cycle Review (Evolve)
 
-A completed release or ordinary merge reaches a lightweight review, not an
-automatic policy change:
+This section is the single owner of the cycle review rules. A completed
+release or ordinary merge reaches a lightweight review, not an automatic
+policy change:
 
-- **Timing:** within five business days of a release after its observation
-  window; lean changes in a batch (ten changes or fourteen days); serious
-  incidents immediately.
+- **Timing:** within five business days after the release's observation
+  window closes; lean changes in a batch (ten changes or fourteen days);
+  serious incidents immediately.
 - **Capture:** trusted delivery facts with source, unknowns, significant
   failures, affected requirement/risk, root-cause hypothesis, improvement
   candidate, accountable owner, due date and evidence refs.
 - **No goalposts:** the current task cannot weaken its own acceptance rules.
   A control, skill, tool or architecture change follows governance conversion
   (`proposed -> approved -> deployed -> validated`) and takes effect in a
-  future baseline; the proposer is not the approver.
+  future baseline; the proposer is not the approver. Record `baseline_ref` (the
+  baseline under review); a control change must name its `effective_baseline_ref`,
+  which can never equal the baseline under review (doc 22 §4.3).
 - **Honest absence:** `no_material_improvement: {proposed: false, rationale: ...}`
   is valid. Never fabricate a defect or a finding quota.
 - **Metrics:** declare denominators and missing data. Unknown is not zero.
   Do not rank individuals or capture raw prompts.
 
-Schema: `schemas/CYCLE_REVIEW.schema.json`; contract:
-`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`.
+Record: `.agile-v/CYCLE_REVIEW.yaml` (`schemas/CYCLE_REVIEW.schema.json`); contract:
+`docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`. Validate with
+`python tools/check_workflow_records.py --kind cycle-review --file .agile-v/CYCLE_REVIEW.yaml --json`.
+If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
 
 ## Cycle Triggers
 

@@ -3,14 +3,14 @@ name: agile-v-product-owner
 description: REQ-aware Product Owner for backlog and sprint management with full traceability. Use for sprint planning, backlog prioritization, or converting REQs to INVEST stories.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Backlog Management
     - Sprint Planning
-    - Retrospectives and Delivery Metrics
-    - Agile V Integration
+    - Retrospectives
+    - Integration with Agile V
 ---
 
 # Instructions
@@ -186,20 +186,12 @@ Update SPRINT_PLAN_CN.md daily: `Todo → In Progress → Review → Done`
 
 ### Delivery Metrics and Cycle Review
 
-For a completed release or ordinary merge, record a `CYCLE_REVIEW`
-(`schemas/CYCLE_REVIEW.schema.json`) with trusted delivery facts, unknowns,
-affected requirements, improvement candidates, owners and due dates. Lean
-changes may batch the review (ten changes or fourteen days); a serious
-incident is immediate. The review may explicitly say no material improvement
-is proposed.
-
-Report metrics with denominators and missing data: time to first verified
-change, lead time, change failure rate, recovery time, evidence coverage,
-false authorization/rejection, revalidation precision, cost/token use and
-rework. Unknown is not zero. Do not rank individuals, capture raw prompts or
-turn a sprint metric into an assurance claim. A control change follows
-governance conversion and takes effect in a future baseline; the current task
-cannot weaken its own acceptance rules.
+A completed release or ordinary merge reaches a `CYCLE_REVIEW`; timing,
+content and metric rules: see `agile-v-lifecycle` § Cycle Review (Evolve).
+Delivery metrics you contribute: time to first verified change, lead time,
+change failure rate, recovery time, evidence coverage, false
+authorization/rejection, revalidation precision, cost/token use and rework.
+A sprint metric is never an assurance claim.
 
 ## Integration with Agile V
 

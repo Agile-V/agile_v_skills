@@ -48,7 +48,8 @@ The corpus digest in `manifests/v0.1.json` is immutable for v0.1. Any case chang
 ### v0.2 workflow-conformance extension
 
 [`workflow/`](workflow/README.md) is a versioned extension, not a replacement:
-23 self-contained cases for scoped requirements, execution plans, Definition
-of Done, stage-aware trace, workflow status, operational acceptance and cycle
-review. Run it with `python tools/run_workflow_bench.py`. No live result is
-published for v0.2 either.
+106 self-contained cases for scoped requirements, execution plans, Definition
+of Done, stage-aware trace, workflow status, operational acceptance, cycle
+review, workflow profiles, extension manifests and deterministic routing.
+v0.2 is unreleased and updated in place until its first release. Run it with
+`python tools/run_workflow_bench.py`. No live result is published for v0.2 either.

@@ -9,8 +9,11 @@ Copy these files into your **project** `.agile-v/` directory and adjust `policy_
 | `TRACE_LOG.example.md`            | `TRACE_LOG.md`            | Append-only trace spans |
 | `EVAL_RESULTS.example.md`         | `EVAL_RESULTS.md`         | Eval runs and Gate 2 input |
 | `CHECKPOINTS.example.md`          | `CHECKPOINTS.md`          | Durable HITL checkpoints |
-| `CONTROL_MATRIX.example.yaml`     | `CONTROL_MATRIX.yaml`     | Operating control map for agentic execution |
-| `REQUIREMENTS.v2.example.yaml`    | `REQUIREMENTS.yaml`       | Scoped requirements envelope (objective, in-scope, non-goals, negative acceptance) |
+| `CONTROL_MATRIX.example.yaml`     | `CONTROL_MATRIX.yaml`     | Operating control map for agentic execution, including bounded `repair_loops` |
+| — (created at run time)           | `REPAIR_LEDGER.jsonl`     | Append-only repair-attempt journal named by `repair_loops.ledger`; tamper-evident only against protected anchors; no schema yet |
+| `APPROVAL.v2.example.yaml`        | Structured approval record (no fixed filename) | Scoped, expiring Human Gate approval bound to exact artifact/policy digests; records authority ([`APPROVAL.v2.schema.json`](../../schemas/APPROVAL.v2.schema.json)) |
+| `GATE_RECEIPT.example.yaml`       | Structured gate receipt (no fixed filename) | Decision basis for a gate transition; references approvals, never replaces them ([`GATE_RECEIPT.schema.json`](../../schemas/GATE_RECEIPT.schema.json)) |
+| `REQUIREMENTS.v2.example.yaml`    | `REQUIREMENTS.yaml`       | Scoped requirements envelope (objective, in-scope, non-goals, negative acceptance); persisted alongside the human-readable canonical `REQUIREMENTS.md` |
 | `EXECUTION_PLAN.example.yaml`     | `EXECUTION_PLAN.yaml`     | Typed task DAG with write scope, resources and expected evidence |
 | `DEFINITION_OF_DONE.python.yaml`  | `DEFINITION_OF_DONE.yaml` | Python completion policy (pytest + coverage) |
 | `DEFINITION_OF_DONE.js.yaml`      | `DEFINITION_OF_DONE.yaml` | JavaScript/TypeScript completion policy (test + build + lint) |
@@ -32,7 +35,7 @@ Copy these files into your **project** `.agile-v/` directory and adjust `policy_
 
 Full schema definitions: [docs/agile-v-runtime/01_SCHEMAS.md](../../docs/agile-v-runtime/01_SCHEMAS.md). These are source templates in the skills repository; use the path to your checked-out skills repository when copying them into a consuming project.
 
-Control matrix schema: [CONTROL_MATRIX.schema.json](CONTROL_MATRIX.schema.json).
+Control matrix schema: [schemas/CONTROL_MATRIX.schema.json](../../schemas/CONTROL_MATRIX.schema.json) (the only copy; unknown top-level keys such as a misspelled `repair_loop` are rejected).
 
 ## Quick start: control matrix
 

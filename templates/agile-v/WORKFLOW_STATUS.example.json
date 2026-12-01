@@ -11,7 +11,7 @@
   "next_steps": [
     "Decompose the baselined requirements into bounded tasks with dependency order.",
     "Declare write scope, exclusive resources and expected evidence for each task.",
-    "Draft the operational acceptance slice before build starts."
+    "Confirm the operational acceptance drafted with the requirement revision still matches the frozen baseline."
   ],
   "owner_role": "agile-v-pipeline",
   "evidence_refs": [

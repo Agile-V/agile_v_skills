@@ -10,20 +10,29 @@ registry. This checker rejects unknown skills, missing prerequisites, an
 incomplete stage set, unapproved draft skills and a packaging profile that is
 not closed over the route. It does not evaluate whether a host actually loads
 the route.
+
+Relative paths are resolved against the current working directory. Exit
+codes: 0 no error findings, 1 error findings, 2 the input could not be
+checked (missing, unreadable or malformed file; with --json a JSON object
+``{"status": "error", "error": ..., "file": ...}`` is printed). Semantic
+checks run only on schema-valid records.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 try:
-    from tools._common import ROOT, load_json, load_yaml
+    from tools._common import (
+        ROOT, CheckerInputError, display_path, dumps_report, guarded, load_json, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 except ImportError:  # executed as a script
-    from _common import ROOT, load_json, load_yaml  # noqa: E402
+    from _common import (  # noqa: E402
+        ROOT, CheckerInputError, display_path, dumps_report, guarded, load_json, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 
 from contracts import workflow  # noqa: E402
 
@@ -32,38 +41,35 @@ SCHEMA = WORKFLOW_DIR / "workflow-profile.schema.json"
 PACKAGING = ROOT / "packaging" / "agent-plugins" / "profiles.yaml"
 
 
-def _resolve(path: str) -> Path:
-    candidate = Path(path)
-    return candidate if candidate.is_absolute() else (ROOT / candidate)
-
-
 def check_profile(path: Path, skills: dict, packaging: dict) -> list[dict]:
-    profile = load_yaml(path)
-    errors = [f"{list(error.path)}: {error.message}" for error in Draft202012Validator(load_json(SCHEMA)).iter_errors(profile)]
+    """Check one profile; raises CheckerInputError when it cannot be read or evaluated."""
+    profile = load_record(path, label="workflow profile")
+    errors = schema_errors(profile, SCHEMA)
     if errors:
         return [workflow.finding("PROFILE_SCHEMA", message) for message in errors]
-    return workflow.workflow_profile_findings(profile, skills, packaging_profiles=packaging)
+    return guarded(workflow.workflow_profile_findings, profile, skills, packaging_profiles=packaging, path=path)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", action="append", default=[], help="profile file to check (default: all)")
+    parser.add_argument("--profile", action="append", default=[],
+                        help="profile file to check, relative to the current directory (default: all)")
     parser.add_argument("--json", action="store_true", help="emit machine-readable findings")
     args = parser.parse_args(argv)
 
-    skills = {entry["name"]: entry for entry in load_json(ROOT / "catalog" / "skills.json")["skills"]}
-    packaging = {entry["name"]: entry for entry in load_yaml(PACKAGING)["profiles"]}
-    paths = [_resolve(item) for item in args.profile] or sorted(
-        item for item in WORKFLOW_DIR.glob("*.yaml") if item.name != SCHEMA.name
-    )
-    results = []
-    failed = False
-    for path in paths:
-        findings = check_profile(path, skills, packaging)
-        failed = failed or any(item["severity"] == "error" for item in findings)
-        results.append({"profile": path.relative_to(ROOT).as_posix(), "findings": findings})
+    try:
+        skills = {entry["name"]: entry for entry in load_json(ROOT / "catalog" / "skills.json")["skills"]}
+        packaging = {entry["name"]: entry for entry in load_record(PACKAGING, label="packaging profiles")["profiles"]}
+        paths = [resolve_user_path(item) for item in args.profile] or sorted(WORKFLOW_DIR.glob("*.yaml"))
+        results = [
+            {"profile": display_path(path), "findings": check_profile(path, skills, packaging)}
+            for path in paths
+        ]
+    except CheckerInputError as error:
+        return report_input_error(error, as_json=args.json)
+    failed = any(item["severity"] == "error" for result in results for item in result["findings"])
     if args.json:
-        print(json.dumps({"results": results}, indent=2, sort_keys=True))
+        print(dumps_report({"results": results}))
     else:
         for result in results:
             print(f"{result['profile']}: {'FAIL' if any(f['severity'] == 'error' for f in result['findings']) else 'PASS'}")
@@ -73,4 +79,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

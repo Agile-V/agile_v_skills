@@ -3,7 +3,7 @@ name: safety-engineer
 description: Establishes a tailored safety lifecycle from hazards through operational feedback and assurance evidence. Use when a system can create unacceptable harm.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.0"
+  version: "1.1"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -43,7 +43,7 @@ Halt if the safety boundary, hazard severity basis, applicable authority, risk a
 | Analysis/review | Assign competence and independence proportionate to risk and selected profile; the author must not be sole approver of their hazard analysis or safety evidence. |
 | Verification | `red-team-verifier` independently checks specified safety requirements and evidence; a PASS does not itself establish intended-use validation. |
 | Validation | `validation-agent` or authorized independent role evaluates safety-related intended use in representative conditions. |
-| Tools/AI | Make and record a tool-confidence/qualification decision where the profile or risk requires it. Record AI influence with `AI_RUN_MANIFEST.yaml`; do not treat AI output as independent assurance. |
+| Tools/AI | Make and record a tool-confidence/qualification decision where the profile or risk requires it. Record AI influence per the AI influence policy (AI run manifest where available, otherwise the evidence summary); do not treat AI output as independent assurance. |
 
 Build a structured `SAFETY_ASSURANCE_CASE.md`: `CLAIM-XXXX | argument | assumptions | context | evidence links | rebuttals/open issues | owner | status`. Claims must be bounded to evidence and approved scope; unresolved rebuttals block the affected claim.
 

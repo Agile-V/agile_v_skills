@@ -1,6 +1,6 @@
 # Agile V Skills Documentation Hub
 
-> **Version:** 3.10.x
+> **Version:** see [`package.json`](../package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
 > **Updated:** 2026-12-01
 > **Status:** Current repository documentation. A skill with `metadata.status: draft` is a preview even when present on `main`.
 
@@ -13,7 +13,7 @@
 | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) | Complete current skill catalog and intent routing |
 | [Routing Evaluation](ROUTING_EVALUATION.md) | Routing metadata corpus and what a live evaluation would require |
 | [Performance Measurement](../PERFORMANCE.md) | Reproducible size, token, runtime, and outcome methodology |
-| [Practical Tutorials](tutorials/README.md) | Authentication, independent verification, AI manifests, and regulated adoption |
+| [Practical Tutorials](tutorials/README.md) | Authentication, independent verification, AI manifests, regulated adoption, and a preview GxP qualification pilot |
 | [Approach Comparisons](COMPARISONS.md) | When to use or combine Agile V with adjacent approaches |
 | [Community Showcase](SHOWCASE.md) | Submit evidence-based, appropriately redacted case studies |
 | [External Use Register](EXTERNAL_USE_REGISTER.md) | External projects that describe or compare Agile-V concepts, with limitations |

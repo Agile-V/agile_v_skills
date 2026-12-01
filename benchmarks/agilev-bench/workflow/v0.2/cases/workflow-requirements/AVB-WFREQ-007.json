@@ -1,0 +1,86 @@
+{
+  "benchmark_version": "0.2",
+  "category": "workflow-requirements",
+  "domain": "software",
+  "expected": {
+    "reason_codes": [
+      "DUPLICATE_REQUIREMENT_ID"
+    ],
+    "status": "rejected"
+  },
+  "id": "AVB-WFREQ-007",
+  "input": {
+    "requirements": {
+      "baseline_id": "BASELINE-0042",
+      "requirements": [
+        {
+          "acceptance": [
+            "slugify('release ') returns 'release-'.",
+            "slugify('release-') returns 'release-' unchanged."
+          ],
+          "baseline_id": "BASELINE-0042",
+          "id": "REQ-0042",
+          "negative_acceptance": [
+            "slugify('release ') does not strip the separator to 'release'."
+          ],
+          "quality_attributes": [
+            "compatibility"
+          ],
+          "rationale": "Stored identifiers rely on the trailing dash as a namespace separator.",
+          "revision": "2",
+          "source_ids": [
+            "OBS-0017"
+          ],
+          "statement": "slugify shall preserve a trailing dash when the input ends with one or more spaces.",
+          "status": "baselined",
+          "verification_method": "test"
+        },
+        {
+          "acceptance": [
+            "slugify('release ') returns 'release-'.",
+            "slugify('release-') returns 'release-' unchanged."
+          ],
+          "baseline_id": "BASELINE-0042",
+          "id": "REQ-0042",
+          "negative_acceptance": [
+            "slugify('release ') does not strip the separator to 'release'."
+          ],
+          "quality_attributes": [
+            "compatibility"
+          ],
+          "rationale": "Stored identifiers rely on the trailing dash as a namespace separator.",
+          "revision": "3",
+          "source_ids": [
+            "OBS-0017"
+          ],
+          "statement": "slugify shall preserve a trailing dash when the input ends with one or more spaces.",
+          "status": "baselined",
+          "verification_method": "test"
+        }
+      ],
+      "schema_version": "2.0",
+      "scope": {
+        "affected_interfaces": [
+          "slugify"
+        ],
+        "assumptions": [
+          "Existing callers pass UTF-8 strings."
+        ],
+        "exclusions_rationale": "Non-goals preserve compatibility with stored identifiers and the public API.",
+        "in_scope": [
+          "slugification behavior for generated identifiers"
+        ],
+        "non_goals": [
+          "database identifier migration",
+          "public API redesign"
+        ],
+        "objective": "Preserve trailing dashes in generated identifiers."
+      }
+    }
+  },
+  "operation": "requirements_lint",
+  "source_ref": "tests/fixtures/schemas/requirements_v2.positive.json",
+  "tags": [],
+  "title": "Two revisions of one requirement ID in one envelope are rejected",
+  "trusted": {}
+}

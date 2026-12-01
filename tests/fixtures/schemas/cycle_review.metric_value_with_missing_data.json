@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "cycle_id": "C2",
+  "task_id": "AAV-0042",
+  "review_date": "2026-12-01T10:00:00Z",
+  "review_kind": "release",
+  "release_ref": "REL-0042",
+  "observation_window_closed": true,
+  "metrics": [
+    {
+      "name": "lead_time",
+      "value": 3.5,
+      "unit": "days",
+      "denominator": "released changes with a closed observation window",
+      "source": "release ledger",
+      "missing_data": false
+    },
+    {
+      "name": "change_failure_rate",
+      "value": 0.0,
+      "unit": "ratio",
+      "denominator": "released changes with a closed observation window",
+      "source": "release ledger",
+      "missing_data": true,
+      "missing_reason": "No failed eligible release occurred in this window."
+    }
+  ],
+  "improvements": [
+    {
+      "id": "IMP-001",
+      "description": "Add a regression test for the trailing-dash compatibility case.",
+      "root_cause_hypothesis": "The prior suite covered slugification only with clean inputs.",
+      "affected_requirement": "REQ-0042@2",
+      "owner_role": "build-agent",
+      "due_date": "2026-12-15",
+      "evidence_refs": [
+        "VER-0042"
+      ],
+      "status": "proposed",
+      "changes_controls": false
+    }
+  ]
+}

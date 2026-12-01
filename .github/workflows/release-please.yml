@@ -5,10 +5,9 @@ on:
     workflows: ["Validate Skills and Contracts"]
     types: [completed]
 
+# Release Please acts only through RELEASE_PLEASE_TOKEN; GITHUB_TOKEN needs no write scope.
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: release-please-main
@@ -16,9 +15,12 @@ concurrency:
 
 jobs:
   release:
+    # Only a successful validation of a push to main in this repository (never a PR or fork branch named main).
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -1,6 +1,7 @@
 # Machine-readable form of conformance/README.md's scenario catalog.
-# status: specified | implemented | tested (see AGILE_V_SKILLS_REPOSITORY_IMPROVEMENT_SPEC.md
-# section 1.1 for the evidence-status distinction). "tested" means an
+# status: specified | implemented | tested (evidence-status distinction:
+# specified = documented only, implemented = logic exists, tested = an
+# executable test in this repository exercises it). "tested" means an
 # executable test in this repository's own suite exercises the decision
 # logic -- it does NOT mean the scenario has been executed against a live
 # external agent platform.

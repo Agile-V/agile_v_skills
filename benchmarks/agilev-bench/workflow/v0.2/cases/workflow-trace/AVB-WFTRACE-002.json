@@ -4,6 +4,7 @@
   "domain": "software",
   "expected": {
     "reason_codes": [
+      "ORPHAN_TEST",
       "REQUIREMENT_NOT_TESTED"
     ],
     "status": "rejected"
@@ -184,6 +185,6 @@
   "operation": "trace_stage_check",
   "source_ref": "tests/fixtures/trace/missing-test-lineage.json",
   "tags": [],
-  "title": "A baselined requirement without a verifying test blocks Gate 2",
+  "title": "A baselined requirement without a verifying test blocks Gate 2; the unbound test is an orphan",
   "trusted": {}
 }

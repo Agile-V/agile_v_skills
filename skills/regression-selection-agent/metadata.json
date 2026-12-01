@@ -1,6 +1,6 @@
 {
   "name": "regression-selection-agent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Selects and prioritizes regression tests from the impact map and graph dependency relationships. Identifies gaps in regression coverage before the Red Team step.",
   "category": "testing",
   "lifecycle_position": "post-impact",

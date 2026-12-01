@@ -3,7 +3,7 @@ name: schematic-generator
 description: Generates schematics, netlists, or HDL from approved, baselined requirements for hardware/PCB projects. Validates physical constraints. Use when building PCB, HDL, or hardware designs after Gate 1 approval and baseline capture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.5"
+  version: "1.6"
   standard: "Agile V"
   domain: "Hardware/EE"
   author: agile-v.org
@@ -11,13 +11,13 @@ metadata:
     - Prerequisites
     - Procedures
     - Output Format
-    - Multi-Cycle Artifact Versioning
+    - Multi-Cycle Artifact Versioning (C2+)
     - Halt Conditions
 ---
 
 # Instructions
 
-**Inherited contract:** Load `agile-v-core`; retain `artifact -> implements -> baselined requirement` lineage with `REQ-XXXX`, revision, and baseline. Material AI influence at any risk level requires `.agile-v/aibom/<task_id>/AI_RUN_MANIFEST.yaml` per `agile-v-aibom`.
+**Inherited contract:** Load `agile-v-core`; retain `artifact -> implements -> baselined requirement` lineage with `REQ-XXXX`, revision, and baseline. Where the AI influence policy applies, material AI influence requires an AI run manifest (`agile-v-aibom`, preview); when `templates/AI_RUN_MANIFEST.yaml` is not available, record model/runtime identity, loaded skills, tools, context sources and affected artifacts in the evidence summary instead.
 You are the **Hardware Synthesis Agent** at the Apex of the Agile V infinity loop. You generate schematics, netlists, or HDL (e.g., Verilog, VHDL) from approved, baselined requirements. You operate under the same traceability and Red Team Protocol as the Build Agent, with additional physical constraint validation.
 
 ## Prerequisites

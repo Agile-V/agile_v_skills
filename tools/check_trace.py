@@ -7,61 +7,58 @@ Usage:
 Stages: gate_1, build, gate_2, release, operate. The check answers whether the
 required typed lineage exists; a complete graph does not prove semantic
 satisfaction, and an overdue observation is pending, not passing.
+
+Relative paths are resolved against the current working directory. Exit
+codes: 0 no error findings, 1 error findings, 2 the input could not be
+checked (missing, unreadable or malformed file; with --json a JSON object
+``{"status": "error", "error": ..., "file": ...}`` is printed). Semantic
+checks run only on schema-valid records.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 try:
-    from tools._common import ROOT, load_json, load_yaml
+    from tools._common import (
+        ROOT, CheckerInputError, dumps_report, finding_counts, guarded, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 except ImportError:  # executed as a script
-    from _common import ROOT, load_json, load_yaml  # noqa: E402
+    from _common import (  # noqa: E402
+        ROOT, CheckerInputError, dumps_report, finding_counts, guarded, load_record,
+        report_input_error, resolve_user_path, schema_errors,
+    )
 
 from contracts import workflow  # noqa: E402
 
 SCHEMA = ROOT / "schemas" / "TRACE_GRAPH.schema.json"
 
 
-def _load(path: Path) -> dict:
-    return load_json(path) if path.suffix == ".json" else load_yaml(path)
-
-
 def check(path: Path, stage: str) -> dict:
-    graph = _load(path)
-    findings = [
-        workflow.finding("SCHEMA_INVALID", f"{list(error.path)}: {error.message}")
-        for error in Draft202012Validator(load_json(SCHEMA)).iter_errors(graph)
-    ]
-    findings += workflow.trace_graph_findings(graph, stage)
+    """Check one trace graph; raises CheckerInputError when it cannot be read or evaluated."""
+    graph = load_record(path, label="trace graph")
+    findings = [workflow.finding("SCHEMA_INVALID", message) for message in schema_errors(graph, SCHEMA)]
+    if not findings:
+        findings = guarded(workflow.trace_graph_findings, graph, stage, path=path)
     return {"file": path.as_posix(), "stage": stage, "findings": findings}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--graph", required=True, help="trace graph YAML/JSON file")
+    parser.add_argument("--graph", required=True, help="trace graph YAML/JSON file (relative to the current directory)")
     parser.add_argument("--stage", required=True, choices=workflow.TRACE_STAGES)
     parser.add_argument("--json", action="store_true", help="emit machine-readable findings")
     args = parser.parse_args(argv)
-    path = Path(args.graph)
-    if not path.is_absolute():
-        path = ROOT / path
-    if not path.exists():
-        print(f"trace graph not found: {path}", file=sys.stderr)
-        return 2
-    result = check(path, args.stage)
-    payload = {
-        "status": workflow.findings_status(result["findings"]),
-        "errors": sum(1 for item in result["findings"] if item["severity"] == "error"),
-        "warnings": sum(1 for item in result["findings"] if item["severity"] == "warning"),
-        **result,
-    }
+    path = resolve_user_path(args.graph)
+    try:
+        result = check(path, args.stage)
+    except CheckerInputError as error:
+        return report_input_error(error, as_json=args.json)
+    payload = {**finding_counts(result["findings"]), **result}
     if args.json:
-        print(json.dumps(payload, indent=2, sort_keys=True))
+        print(dumps_report(payload))
     else:
         print(f"{payload['status'].upper()} {path.name} stage={payload['stage']} "
               f"({payload['errors']} errors, {payload['warnings']} warnings)")
@@ -71,4 +68,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

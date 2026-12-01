@@ -49,7 +49,7 @@
         "output_locator": {"type": "string", "minLength": 1},
         "started_at": {"type": "string", "format": "date-time"},
         "finished_at": {"type": "string", "format": "date-time"},
-        "notes": {"type": "string"}
+        "notes": {"type": "string", "description": "Free text. When the checker or tool is not available, record status error with notes NOT_AVAILABLE (never a pass)."}
       },
       "additionalProperties": false
     }

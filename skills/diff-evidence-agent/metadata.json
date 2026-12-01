@@ -1,6 +1,6 @@
 {
   "name": "diff-evidence-agent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Creates evidence comparing the predicted impact map to the actual implementation diff. Closes the pre-change to post-change evidence loop for audit and Red Team verification.",
   "category": "evidence",
   "lifecycle_position": "post-traceability",

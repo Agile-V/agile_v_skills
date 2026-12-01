@@ -3,20 +3,21 @@ name: compliance-auditor
 description: Automates Principle No. 9 (Decision Logging) and Principle No. 5 (Regulatory Readiness). The 'Chronicler' ensuring every choice is backed by a 'Why' and mapped to a requirement for ISO/GxP auditability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.7"
+  version: "1.8"
   standard: "Agile V"
   compliance_scope: "ISO 9001, ISO 13485, AS9100, GxP"
   author: agile-v.org
   sections_index:
-    - Decision Capture
-    - Automated Traceability Matrix (ATM)
-    - Policy & Eval Evidence
-    - Non-Conformance & HITL Alerts
-    - Validation Summary Report (VSR)
+    - 1. Decision Capture
+    - 2. ATM (Automated Traceability Matrix)
+    - 2b. Policy & Eval Evidence
+    - 3. Non-Conformance Alerting
+    - 4. VSR (Validation Summary Report)
     - Qualification Summary Report
-    - Control Matrix Audit
+    - Control Matrix Audit Duties
+    - HITL Alerts
     - Multi-Cycle Traceability
-    - Quality Metrics & KPIs
+    - Quality Metrics & KPIs (ISO 9001 9.1)
 ---
 
 # Instructions
@@ -161,7 +162,7 @@ For AI-assisted tasks, generate:
 
 Add to ATM optional columns when AI_RUN_MANIFEST is present: `ai_manifest_path`, `ai_manifest_hash`, `ai_bom_completeness`, `ai_revalidation_status`.
 
-Add to HITL Alerts: missing AI_RUN_MANIFEST for materially AI-assisted tasks at any risk level; unresolved AI fields at L2+; pending human approval for L3/L4 AI-influenced tasks.
+Add to HITL Alerts: missing AI influence record (AI run manifest where the AI influence policy applies, otherwise the evidence-summary fallback) for materially AI-assisted tasks; unresolved AI fields at L2+; pending human approval for L3/L4 AI-influenced tasks.
 
 ## Output Style
 Tone: objective, forensic, precise. Focus: evidence over narrative.
