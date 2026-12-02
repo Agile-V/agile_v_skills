@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. Releases are managed by [Release Please](https://github.com/googleapis/release-please) from Conventional Commits.
 
+## [3.11.0](https://github.com/Agile-V/agile_v_skills/compare/v3.10.0...v3.11.0) (2026-12-02)
+
+
+### Features
+
+* **bench:** extend AgileV-Bench with the v0.2 workflow corpus (S15) ([fc20ec9](https://github.com/Agile-V/agile_v_skills/commit/fc20ec91682f267f2b4f443fe233c31633fe650e))
+* **extensions:** add declarative extensions and deterministic routing metadata (S13, S14) ([5d10062](https://github.com/Agile-V/agile_v_skills/commit/5d10062a9d76981bca31f3f9d5dae781f37abeb5))
+* **operations:** add operational acceptance, cycle review and SSDF security mapping (S10-S12) ([b944ac9](https://github.com/Agile-V/agile_v_skills/commit/b944ac92615688bf946a9432a2f4cdccf9e2329c))
+* **review:** add review lenses and bounded repair loops (S07, S08 contract) ([bdf7aae](https://github.com/Agile-V/agile_v_skills/commit/bdf7aae3b6b699923e2fffeeda5ebacfb2881fdc))
+* **workflow:** add production route, state-aware status and workflow profile (S02, S03) ([afb247e](https://github.com/Agile-V/agile_v_skills/commit/afb247e3670787c8e9700d9ac3a13ca47c538c44))
+* **workflow:** add scoped requirements, execution plans, Definition of Done and stage-aware trace (S04-S06, S09) ([dda950c](https://github.com/Agile-V/agile_v_skills/commit/dda950c074f24211f2009192d70117066812cebf))
+
+
+### Bug Fixes
+
+* close review findings across workflow semantics, checkers, skills, docs and CI ([#53](https://github.com/Agile-V/agile_v_skills/issues/53)) ([3555a96](https://github.com/Agile-V/agile_v_skills/commit/3555a96e8d897182cbfab7ae64e62caa2cf2e858))
+* **contracts:** parse RFC 3339 date-times identically on every Python version ([#54](https://github.com/Agile-V/agile_v_skills/issues/54)) ([b1349e1](https://github.com/Agile-V/agile_v_skills/commit/b1349e1193d7ad4225f02ab3556f277f1f4182e6))
+
 ## [3.10.0](https://github.com/Agile-V/agile_v_skills/compare/v3.9.0...v3.10.0) (2026-10-05)
 
 
