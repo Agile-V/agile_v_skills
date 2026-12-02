@@ -844,7 +844,7 @@ def manifest(cases: list[dict]) -> dict:
         "benchmark": "AgileV-Bench workflow-conformance extension",
         "benchmark_version": VERSION,
         "extends": "v0.1",
-        "released": False,
+        "released": True,
         "case_count": len(cases),
         "categories": dict(sorted(by_category.items())),
         "corpus_digest": corpus,

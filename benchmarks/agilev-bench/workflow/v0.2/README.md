@@ -5,8 +5,8 @@ their manifest. Do not edit the cases by hand: change
 `tools/build_workflow_bench.py` and regenerate with `python
 tools/build_workflow_bench.py`.
 
-v0.2 is **unreleased**: it is updated in place until its first release and
-frozen from then on. v0.1 is immutable.
+v0.2 is **frozen** from its first release (v3.11.0); any case change produces a
+new corpus version. v0.1 is immutable.
 
 ## What a case contains
 

@@ -27,11 +27,12 @@ runtime must atomically recheck and enforce the decision at the action boundary.
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import re
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -47,8 +48,32 @@ RISK_LEVEL_ORDER = ["L0", "L1", "L2", "L3", "L4"]
 REUSE_ELIGIBLE_RESULTS = {"UNCHANGED"}
 
 
+_RFC3339_RE = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})$"
+)
+
+
 def _parse_datetime(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    """Parse an RFC 3339 date-time with a mandatory offset.
+
+    ``datetime.fromisoformat`` accepts different forms on Python 3.9/3.10 and
+    3.11+ (week dates, basic format, naive values), so reference results would
+    depend on the interpreter. This parser accepts exactly RFC 3339 on every
+    supported version and raises ``ValueError`` otherwise."""
+    match = _RFC3339_RE.match(value) if isinstance(value, str) else None
+    if match is None:
+        raise ValueError(f"not an RFC 3339 date-time with offset: {value!r}")
+    year, month, day, hour, minute, second, fraction, offset = match.groups()
+    micro = int((fraction or "0")[:6].ljust(6, "0"))
+    if offset in ("Z", "z"):
+        tz = timezone.utc
+    else:
+        sign = 1 if offset[0] == "+" else -1
+        hours, minutes = int(offset[1:3]), int(offset[4:6])
+        if hours > 23 or minutes > 59:
+            raise ValueError(f"invalid UTC offset: {value!r}")
+        tz = timezone(sign * timedelta(hours=hours, minutes=minutes))
+    return datetime(int(year), int(month), int(day), int(hour), int(minute), int(second), micro, tzinfo=tz)
 
 
 # ---------------------------------------------------------------------------

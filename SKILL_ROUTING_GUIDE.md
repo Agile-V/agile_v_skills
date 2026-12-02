@@ -3,7 +3,7 @@
 > **Repository version:** see [`package.json`](package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
 > **Catalog:** 49 skills currently present. **[Preview]** means the skill's current YAML frontmatter contains `metadata.status: draft`; presence on `main` does not make that contract stable.
 
-Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the `agile-v-production-delivery` package (a release asset from the first release after v3.10.0; until then the `production-delivery` manual copy set) rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
+Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the `agile-v-production-delivery` package (a release asset from v3.11.0, or the `production-delivery` manual copy set) rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
 
 ## Complete Catalog
 

@@ -22,9 +22,9 @@ The contracts are [`19_WORKFLOW_ROUTE_AND_STATUS.md`](../../../docs/agile-v-runt
 [`22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`](../../../docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md)
 and [`ROUTING_EVALUATION.md`](../../../docs/ROUTING_EVALUATION.md).
 
-**Release status:** v0.2 has **not been released**. Until its first release
-the corpus is updated in place; at that release it is frozen like v0.1
-(`manifest.json` carries `"released": false` until then).
+**Release status:** v0.2 is frozen from its first release (Agile V Skills
+v3.11.0), like v0.1: `manifest.json` carries `"released": true`, and any case
+change produces a new corpus version.
 
 ## Files
 
