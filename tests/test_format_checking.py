@@ -46,3 +46,32 @@ def test_bogus_date_rejected():
 def test_release_manifest_rejects_bogus_generated_at():
     manifest = rm.release_manifest(commit="f" * 40, generated_at="yesterday")
     assert any("date-time" in problem for problem in rm.validate_manifest(manifest))
+
+
+# contracts.semantics._parse_datetime must accept exactly RFC 3339 with an
+# offset on every supported Python version (fromisoformat differs 3.9/3.10 vs 3.11+).
+@pytest.mark.parametrize("value, expected", [
+    ("2026-12-02T10:00:00Z", "2026-12-02T10:00:00+00:00"),
+    ("2026-12-02t10:00:00z", "2026-12-02T10:00:00+00:00"),
+    ("2026-12-02T10:00:00.1234567+02:00", "2026-12-02T10:00:00.123456+02:00"),
+    ("2026-12-02T10:00:00-05:30", "2026-12-02T10:00:00-05:30"),
+])
+def test_reference_datetime_parser_accepts_rfc3339(value, expected):
+    from contracts.semantics import _parse_datetime
+    assert _parse_datetime(value).isoformat() == expected
+
+
+@pytest.mark.parametrize("value", [
+    "2026-12-02T10:00:00",          # naive: no offset
+    "2026-W01-1T00:00Z",            # ISO week date (accepted by 3.11 fromisoformat)
+    "20260101T000000Z",             # basic format (accepted by 3.11 fromisoformat)
+    "2026-12-02 10:00:00Z",         # space separator
+    "2026-12-02",                   # date only
+    "2026-13-02T10:00:00Z",         # invalid month
+    "2026-12-02T10:00:00+24:00",    # invalid offset
+    None,
+])
+def test_reference_datetime_parser_rejects_non_rfc3339(value):
+    from contracts.semantics import _parse_datetime
+    with pytest.raises(ValueError):
+        _parse_datetime(value)

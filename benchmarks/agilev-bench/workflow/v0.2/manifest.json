@@ -867,6 +867,6 @@
   },
   "corpus_digest": "sha256:8d86ac21378999e98faac4ab0616023efc2813ae101ca95b629d8a08b68e827d",
   "extends": "v0.1",
-  "released": false,
+  "released": true,
   "result_schema": "../result.schema.json"
 }

@@ -29,7 +29,7 @@ def test_case_count_and_categories():
     assert len(CASES) == MANIFEST["case_count"] == 106
     assert MANIFEST["benchmark_version"] == "0.2"
     assert MANIFEST["extends"] == "v0.1"
-    assert MANIFEST["released"] is False
+    assert MANIFEST["released"] is True
     assert set(MANIFEST["categories"]) == CATEGORIES
     assert sum(MANIFEST["categories"].values()) == len(CASES)
 
@@ -345,3 +345,13 @@ def test_cases_are_self_contained_json():
         text = json.dumps(case)
         assert "contracts.workflow" not in text
         assert "lambda" not in text
+
+
+# v0.2 was frozen with its first release (v3.11.0). Changing any case must
+# produce a new corpus version instead of editing this digest.
+FROZEN_V02_CORPUS_DIGEST = "sha256:8d86ac21378999e98faac4ab0616023efc2813ae101ca95b629d8a08b68e827d"
+
+
+def test_released_v02_corpus_is_frozen():
+    assert MANIFEST["released"] is True
+    assert MANIFEST["corpus_digest"] == FROZEN_V02_CORPUS_DIGEST

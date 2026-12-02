@@ -1,7 +1,7 @@
 # Agile V Installation Profiles
 
 > **Repository version:** see [`package.json`](../package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
-> **Status:** Five stable profiles are generated as [Agent Plugins 1.0](https://agent-plugins.org/specification) packages (release assets publish the stable set; `agile-v-production-delivery` is published from the first release after v3.10.0; see below). The remaining profiles are documentation; copy each listed skill directory into a skill-discovery directory supported by your agent.
+> **Status:** Five stable profiles are generated as [Agent Plugins 1.0](https://agent-plugins.org/specification) packages (release assets publish the stable set; `agile-v-production-delivery` from v3.11.0; see below). The remaining profiles are documentation; copy each listed skill directory into a skill-discovery directory supported by your agent.
 
 Use the smallest profile that meets the work's risk and lifecycle needs. Add one domain build agent from `domains/` when implementation is in scope.
 
@@ -29,7 +29,7 @@ If your client supports Agent Plugins 1.0, install a release asset instead of co
 |---|---|
 | `agile-v-core-<version>.zip` | `core-minimal` |
 | `agile-v-verified-build-<version>.zip` | `verified-build` (add a domain build skill manually) |
-| `agile-v-production-delivery-<version>.zip` | `production-delivery` (add one domain build skill from `domains/` manually; published from the first release after v3.10.0) |
+| `agile-v-production-delivery-<version>.zip` | `production-delivery` (add one domain build skill from `domains/` manually; published from v3.11.0) |
 | `agile-v-regulated-<version>.zip` | `regulated` (released skills only; preview skills excluded) |
 | `agile-v-embedded-<version>.zip` | `verified-build` + `build-agent-embedded`, `agile-v-behavioral`, `safety-engineer`, `schematic-generator` |
 
