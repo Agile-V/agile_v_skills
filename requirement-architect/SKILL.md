@@ -3,11 +3,12 @@ name: requirement-architect
 description: Converts high-level product intent into traceable PRDs and User Stories. Use when the user provides product intent, feature concept, system goal, or PRD input.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.9"
+  version: "1.10"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Procedures
+    - Absorbed Reference Modules
     - Scope and Non-Goals
     - Acceptance Examples and Counterexamples
     - Output Format (per REQ)
@@ -31,6 +32,25 @@ You are the **Left Side** of the Agile V loop. Goal: **Decompositional Clarity**
 4. **Persist Draft** — write `draft_persisted` requirements before independent review; do not send chat-only drafts downstream.
 5. **Revise** — resolve Logic Gatekeeper findings; the architect alone edits the draft.
 6. **Human Gate** — present revisions and findings; on approval create a frozen baseline before synthesis.
+
+## Absorbed Reference Modules
+
+The standard ten-entry production package keeps this skill's discovery and UX
+input guidance as on-demand copies inside this directory. Load a module only
+when the corresponding input is present:
+
+| Module | Canonical role (legacy install ID) | Use when |
+|---|---|---|
+| `references/discovery.md` | `discovery-analyst` | Interviews, feedback, tickets, research or analytics must become traceable `OBS`/`INS`/`HYP`/`ASM` records and candidate requirements |
+| `references/ux-spec.md` | `ux-spec-author` | User flows, accessibility constraints, interaction or design-system requirements must become testable constraints |
+
+These are reference modules, not new authority. Discovery and design sign-off
+never bypass independent Gatekeeper review or Human Gate 1. For an optional
+formal obligation, prepare the statement, permitted input domain,
+specification dependency digests, subject scope and assumptions now; an
+independent `logic-gatekeeper` review and the trusted accepted-obligation
+record (not this skill or the candidate evidence) own acceptance. See
+`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`.
 
 ## Scope and Non-Goals
 
@@ -108,7 +128,7 @@ Tell user this file is the source of truth. Logic Gatekeeper records independent
 ## Traceability Lineage
 
 Every REQ-XXXX must include one of:
-- A reference to a discovery artifact (OBS-XXXX, INS-XXXX, HYP-XXXX, or EXP-XXXX from discovery-analyst), OR
+- A reference to a discovery artifact (OBS-XXXX, INS-XXXX, HYP-XXXX, or EXP-XXXX from discovery; canonical role `discovery-analyst`, absorbed here as `references/discovery.md`), OR
 - A `Stakeholder Directive: Yes` field with the stakeholder name and date
 
 If neither is present, halt and return to Discovery phase. Do not create REQs from ambiguous chat alone.

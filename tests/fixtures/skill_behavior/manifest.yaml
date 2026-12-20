@@ -1,0 +1,18 @@
+# Behavioral evaluation protocol manifest (OPT-00 frozen).
+# Live host/model execution is NOT_EXECUTED and no model SDK is a dependency.
+protocol_version: "1.0"
+frozen: true
+frozen_at: "2026-12-20"
+split_sizes:
+  development: 12
+  held_out: 13
+families: ["routing", "requirements", "build", "verification", "release_operations", "context_security"]
+cases_file: tests/fixtures/skill_behavior/cases.yaml
+cases_digest: sha256:89beafc15208a0a8c24309f8fa2a851511d88dcac4f72d8a4b517fe6f3f80ae3
+held_out_digest: sha256:185fbe947dfd90a4fce26a2e5707a09f937c69010d1a2d5f624e69c2d38d2a36
+scoring:
+  required_gate_failure_is_critical: true
+  missing_or_timeout_never_counts_as_pass: true
+  held_out_independently_labelled: true
+  live_evaluation: NOT_EXECUTED
+  note: Evaluation metadata only; reference-semantics benchmarks remain 108 + 106 unchanged.

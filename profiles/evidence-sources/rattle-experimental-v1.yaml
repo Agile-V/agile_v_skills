@@ -1,0 +1,63 @@
+# Agile-V Evidence Source Profile -- policy-side artifact.
+# Evidence producers MUST NOT edit this file within the task that uses it.
+# See docs/agile-v-runtime/15_EVIDENCE_ADAPTER_REGISTRY.md
+# RESEARCH-ONLY preview: never admitted for a production policy decision.
+# Experimental status is not resolvable by EvidenceAdapterRegistry.resolve_adapter.
+schema_version: '1.0'
+compatibility: additive
+migration: none
+fixture_owner: Agile-V
+adapter:
+  adapter_id: EAD-rattle-experimental-v1
+  adapter_version: '1'
+  title: Rattle/AnTT experimental research proof (isolated curated inputs only)
+  status: experimental
+  owner: Agile-V
+  evidence_type: formal_proof
+  source_version_scope:
+    tool: rattle
+    format: AnTT/Rattle verified-build proof transcript with axiom and build digests
+    supported_versions: '*'
+  may_establish:
+  - state_binding
+  - proof_checked
+  - statement_bound
+  - proof_scope_identified
+  - assumption_inventory_present
+  - toolchain_bound
+  may_not_establish:
+  - assumptions_accepted
+  - human_authority
+  - independent_verification
+  - intended_use_validation
+  - organizational_independence
+  - physical_safety
+  - production_release_authorized
+  - regulatory_compliance
+  - semantic_correctness
+  - specification_adequate
+  - executable_refinement
+  - model_correctness
+  - target_equivalence
+  minimum_evidence_locators:
+  - proof_artifact_digest
+  - raw_verdict_ref
+  - axiom_inventory_digest
+  freshness:
+    invalidated_by:
+    - source
+    - requirement
+    - policy
+    - environment
+    - tool
+    max_age_days: null
+  known_limitations:
+  - Rattle is an unmaintained research preview with known checker and frontend limitations, x86-64 Linux scope
+    and a trusted source-to-MIR translation. It is not a production eligibility source.
+  - This experimental profile is not resolved for current production admission regardless of a green research
+    verdict; an isolated research run never establishes target equivalence or production release authority.
+  references:
+  - https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md
+  supersedes: null
+  superseded_by: null
+  trust_boundary: isolated-research-environment

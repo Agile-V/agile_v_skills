@@ -1,0 +1,95 @@
+{
+  "benchmark": "AgileV-Bench formal-assurance extension",
+  "benchmark_version": "0.3",
+  "case_count": 16,
+  "case_schema": "../formal-benchmark.schema.json",
+  "cases": [
+    {
+      "id": "AVB-FPROOF-001",
+      "path": "cases/formal-proof/AVB-FPROOF-001.json",
+      "sha256": "sha256:5097fd6b4cb55973322d382d38b4ee11e2ee3aaaf904ba77252b176c69df135b"
+    },
+    {
+      "id": "AVB-FPROOF-002",
+      "path": "cases/formal-proof/AVB-FPROOF-002.json",
+      "sha256": "sha256:9882dcb62c526d20732fc4edbb8973ab58ccbb9ee4c87fce34198a2cf24d8f2a"
+    },
+    {
+      "id": "AVB-FPROOF-003",
+      "path": "cases/formal-proof/AVB-FPROOF-003.json",
+      "sha256": "sha256:b83f635407aa742446f49ed2aabfd77741fbfa5a9922631015a736d7b4266052"
+    },
+    {
+      "id": "AVB-FPROOF-004",
+      "path": "cases/formal-proof/AVB-FPROOF-004.json",
+      "sha256": "sha256:b499256324756ec4a677438554e7d34b7a08dcb0f56037b422719b0f1726e75d"
+    },
+    {
+      "id": "AVB-FPROOF-005",
+      "path": "cases/formal-proof/AVB-FPROOF-005.json",
+      "sha256": "sha256:a1375dabca9ee77e33e94e3ba08c28c555b28dcda4d85cd3cf3f42141e2ac3d7"
+    },
+    {
+      "id": "AVB-FPROOF-006",
+      "path": "cases/formal-proof/AVB-FPROOF-006.json",
+      "sha256": "sha256:31793336d1b4bd99844fcff3c17de223e5ef9c3fd35bb84788ace9dc29f18c05"
+    },
+    {
+      "id": "AVB-FPROOF-007",
+      "path": "cases/formal-proof/AVB-FPROOF-007.json",
+      "sha256": "sha256:44cf514b85c677ec8be20500ee23250b03d92862ed9a211a23a14eef5079698b"
+    },
+    {
+      "id": "AVB-FPROOF-008",
+      "path": "cases/formal-proof/AVB-FPROOF-008.json",
+      "sha256": "sha256:dd9410dcc0069736af9b3222dd20f69900f2cf4f218c8d1a37b81e6d8223c143"
+    },
+    {
+      "id": "AVB-FPROOF-009",
+      "path": "cases/formal-proof/AVB-FPROOF-009.json",
+      "sha256": "sha256:1035132e24117246e528f07b00f5ad34146ca6812fe7534a1affce34a8de1272"
+    },
+    {
+      "id": "AVB-FPROOF-010",
+      "path": "cases/formal-proof/AVB-FPROOF-010.json",
+      "sha256": "sha256:3ae95331ef98f0dbfa14f42e937324efb97f81c9383605605f644949cf5aee62"
+    },
+    {
+      "id": "AVB-FPROOF-011",
+      "path": "cases/formal-proof/AVB-FPROOF-011.json",
+      "sha256": "sha256:0c083af9d9b5bf120d1106ef2d4890c2d96d1f319cca6cda26498a29ab396eda"
+    },
+    {
+      "id": "AVB-FPROOF-012",
+      "path": "cases/formal-proof/AVB-FPROOF-012.json",
+      "sha256": "sha256:a9f122ac155a33882f76201b7cc6743e8abf1770ef1c12e4a9cd6bddd0d8c646"
+    },
+    {
+      "id": "AVB-FPROOF-013",
+      "path": "cases/formal-proof/AVB-FPROOF-013.json",
+      "sha256": "sha256:46850437c85e0779670c7c368888bcd95d4e18c13c9f66c97fff4f229fd2f4bd"
+    },
+    {
+      "id": "AVB-FPROOF-014",
+      "path": "cases/formal-proof/AVB-FPROOF-014.json",
+      "sha256": "sha256:bf99689849bfeabde6621871ba91539440c6d48c061c7a0cd0f3d2875735605f"
+    },
+    {
+      "id": "AVB-FPROOF-015",
+      "path": "cases/formal-proof/AVB-FPROOF-015.json",
+      "sha256": "sha256:afba349cdc66b9175a83324cb0a13e88ac266cad97d3e808960ed325a5e6b319"
+    },
+    {
+      "id": "AVB-FPROOF-016",
+      "path": "cases/formal-proof/AVB-FPROOF-016.json",
+      "sha256": "sha256:ba7a98ffe5e429bb96c6f2c585f8a4bd510f6c29438a4ea135c253675b814367"
+    }
+  ],
+  "categories": {
+    "formal-proof": 16
+  },
+  "corpus_digest": "sha256:f6b393dbe42fd6498515cac610a7070c9e4d54e2004a49299c623af4e89df72d",
+  "extends": "v0.1+v0.2",
+  "released": true,
+  "result_schema": "../result.schema.json"
+}

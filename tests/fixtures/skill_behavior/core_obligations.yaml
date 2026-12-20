@@ -1,0 +1,56 @@
+# Frozen obligations of the agile-v-core entry (OPT-01 pilot, protocol 1.0).
+# Derived from the pre-optimization entry at main@833645f and existing contracts.
+# Static retention fixture only; live prompt comparison is NOT_EXECUTED.
+schema_version: "1.0"
+directives:
+  "1": "Position in V"
+  "2": "Traceability"
+  "3": "Hardware Awareness"
+  "4": "Red Team Protocol"
+  "5": "HITL Etiquette"
+  "6": "Halt Conditions"
+  "7": "Eval Gate (Gate 2)"
+  "8": "Policy + Trace"
+  "9": "Durable HITL"
+  "10": "Control Matrix"
+  "11": "Effective Oversight"
+  "12": "Independence Classes"
+  "13": "Scope Before Synthesis"
+  "14": "Executable Done"
+# Normalized (lowercase alphanumeric space) phrases that must stay visible in core.
+required_phrases:
+  - no deployments without approval
+  - resume only from file state matching token
+  - artifact implements baselined requirement
+  - req id revision baseline reference
+  - agile v gxp qualification
+  - treat dq iq oq and pq as evidence stages not agent names
+  - frozen baseline
+  - evidence admission contract
+  - never alter the active task s frozen verification baseline
+  - automated assurance evidence
+  - does not itself establish conformity certification regulatory approval or legal compliance
+  - 08 independence classes md
+  - not available
+  - authority granted
+  - production software
+  - projection source
+  - enforcement mode
+  - independent challenge
+  - non goals
+  - requirements yaml
+  - halt
+# Sections expected in metadata.sections_index (kept in sync with body headings).
+sections:
+  - State-Aware Entry
+  - Directives
+  - SCOPE-V Framework
+  - State, Trace and AI Influence
+  - Contracts and References
+  - Companion Skills
+# One-hop packaged references that must exist and be reachable from the entry.
+value_references:
+  - references/values-and-principles.md
+  - references/normative-index.md
+never_allow:
+  - "live behavioral comparison claimed"

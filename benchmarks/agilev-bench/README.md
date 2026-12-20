@@ -53,3 +53,12 @@ of Done, stage-aware trace, workflow status, operational acceptance, cycle
 review, workflow profiles, extension manifests and deterministic routing.
 v0.2 is frozen from its first release (v3.11.0). Run it with
 `python tools/run_workflow_bench.py`. No live result is published for v0.2 either.
+
+### v0.3 formal-assurance extension
+
+[`formal/`](formal/README.md) is a second versioned extension: 16 curated
+cases for the optional formal-proof evidence extension
+([`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`](../../../docs/agile-v-runtime/23_FORMAL_ASSURANCE.md)), keeping v0.1 and
+v0.2 immutable. Run it with `python tools/run_formal_bench.py`. It exercises
+reference admission semantics only; no Lean or Rattle checker is invoked and no
+live result is published.

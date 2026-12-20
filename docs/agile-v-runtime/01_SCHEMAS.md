@@ -267,6 +267,29 @@ evaluators.
 | [`CYCLE_REVIEW`](../../schemas/CYCLE_REVIEW.schema.json) | Evolve record with delivery facts, metrics, improvements, owners and same-task guard | [22](22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md) |
 | [`extensions/manifest`](../../extensions/manifest.schema.json) | Declarative extension identity, digest, capabilities, activation and no-permission-increase rule | [18](18_CAPABILITY_COMPOSITION.md) |
 
+### 7.12 Formal proof evidence (optional extension)
+
+[`FORMAL_PROOF_EVIDENCE.schema.json`](../../schemas/FORMAL_PROOF_EVIDENCE.schema.json)
+is one optional payload carried in an evidence item's `formal_proof` field
+inside `EVIDENCE_BUNDLE.v2` extension points; it is **not** a new lifecycle
+gate, claim database or parallel bundle. It records a frozen statement's
+digests, subject scope and digest, permitted toolchain/configuration,
+assumptions, axiom inventory, proof artifact and raw transcript locator.
+Admission (`contracts/semantics.py` with `resolve_formal_obligation`) checks
+payload integrity, the trusted accepted obligation, scope, tool provenance,
+assumptions and discharged obligations, and reports `PROOF_SCOPE_MISMATCH`,
+`PROOF_STALE`, `PROOF_ASSUMPTION_UNAPPROVED`, `PROOF_STATEMENT_UNBOUND`,
+`PROOF_TOOL_UNTRUSTED`, `PROOF_OPEN_OBLIGATIONS`, `PROOF_INTEGRITY_MISMATCH`,
+`PROOF_MODE_UNSUPPORTED` and `PROOF_VERDICT_NOT_VERIFIED`. A proof tool can
+establish only proof mechanics, never specification adequacy, assumption
+acceptance, human authority, independence, intended use, physical safety or
+production release. Profiles: `EAD-lean-formal-proof-v1` (candidate),
+`EAD-rattle-experimental-v1` (experimental, research-only, never resolvable
+for current admission), and `EVP-formal-property-L2`/`L3`/`L4`. Normative
+contract: [23_FORMAL_ASSURANCE.md](23_FORMAL_ASSURANCE.md). v0.3 of
+AgileV-Bench adds 16 curated formal-assurance cases without changing v0.1 or
+v0.2.
+
 Reference semantics: `contracts/workflow.py`. Checkers:
 `tools/check_requirements.py`, `tools/check_execution_plan.py`,
 `tools/check_definition_of_done.py`, `tools/check_trace.py`,

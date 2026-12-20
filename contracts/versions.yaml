@@ -31,6 +31,7 @@ contracts:
   review_lenses_and_bounded_loops: "1.0"
   workflow_profiles: "1.0"
   extension_manifest_contract: "1.0"
+  formal_assurance: "1.0"
 
   # Schemas (schemas/) -- value must equal that schema's schema_version const
   requirements: "1.0"
@@ -57,3 +58,4 @@ contracts:
   definition_of_done_result: "1.0"
   operational_acceptance: "1.0"
   cycle_review: "1.0"
+  formal_proof_evidence: "1.0"

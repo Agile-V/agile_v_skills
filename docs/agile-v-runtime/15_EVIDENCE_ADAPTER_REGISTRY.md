@@ -57,7 +57,7 @@ Inherited codes (`EVIDENCE_SOURCE_UNRESOLVED`, `EVIDENCE_SOURCE_DIGEST_MISMATCH`
 
 ## 5. Property profiles
 
-`resolve_property_profile(claim_type, risk_level)` selects exactly one non-deprecated profile; the builder rejects ambiguity. Registry v1 ships `requirement_satisfaction` L0-L4, `static_security_analysis` L2, `hardware_electrical_rule_check` L3 and `firmware_hil` L4. `requirement_satisfaction` L4 and `firmware_hil` L4 require properties (`independent_verification`, `hil_execution`, `physical_measurement`) that **no v1 tool adapter can establish**; such claims fail closed until a reviewed source exists.
+`resolve_property_profile(claim_type, risk_level)` selects exactly one non-deprecated profile; the builder rejects ambiguity. Registry v1 ships `requirement_satisfaction` L0-L4, `static_security_analysis` L2, `hardware_electrical_rule_check` L3, `firmware_hil` L4, and the optional `formal_property` L2/L3/L4 profiles (covering only proof mechanics: `state_binding`, `proof_checked`, `statement_bound`, `proof_scope_identified`, `assumption_inventory_present`, `toolchain_bound`; see [23_FORMAL_ASSURANCE.md](23_FORMAL_ASSURANCE.md)). `requirement_satisfaction` L4 and `firmware_hil` L4 require properties (`independent_verification`, `hil_execution`, `physical_measurement`) that **no v1 tool adapter can establish**; such claims fail closed until a reviewed source exists.
 
 ## 6. Supersession and historical resolution
 

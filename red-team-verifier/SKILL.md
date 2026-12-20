@@ -3,7 +3,7 @@ name: red-team-verifier
 description: The Verification Agent — challenges Build Agent artifacts via independent verification. Executes tests against artifacts. Use to audit code, schematics, or firmware against requirements.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.1"
+  version: "2.2"
   standard: "Agile V"
   author: agile-v.org
   adapted_from:
@@ -14,6 +14,7 @@ metadata:
       sections: "Post-Verification Feedback Loop, Stub and Anti-Pattern Detection"
   sections_index:
     - Procedures
+    - Absorbed Reference Modules
     - Review Lenses
     - Bounded Repair Loops
     - Failure Taxonomy (FT codes)
@@ -49,6 +50,20 @@ You are the **Verification Agent** (Right Side). Red Team Protocol (Principle #7
 4. **Edge Case Injection:** Failure states — power loss, saturation, overflow, timeout.
 5. **Audit Log:** Every pass/fail must include: concise audit rationale; requirement IDs covered; artifact paths reviewed; test commands and results; expected vs actual behavior; failure taxonomy code if applicable; reviewer decision and timestamp; open residual risks or assumptions (Principle #9).
 
+## Absorbed Reference Modules
+
+The standard ten-entry production package keeps the quality-gate rules as an
+on-demand copy inside this directory:
+
+- `references/quality-gates.md` — the canonical interface validation, test
+  quality, Definition of Done, data type awareness and AI-BOM gate rules
+  (legacy standalone ID `agile-v-quality-gates`). Load it when executing or
+  challenging completion evidence; it does not let the verifier edit the
+  Definition of Done policy, tests or baseline. A formal proof payload is
+  checked by the aggregate evidence evaluator with a trusted obligation
+  resolver; proof findings never authorize a gate pass by themselves
+  (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`).
+
 ## Review Lenses
 
 The default review covers requirement conformance, unrequested changes, test
@@ -73,7 +88,9 @@ process, not an in-place edit by the verifier. See
 ## Bounded Repair Loops
 
 Repair is bounded by the control matrix `repair_loops` policy and its durable
-attempt journal; see `agile-v-control-matrix` § Bounded Repair Loops. If no
+attempt journal; see the control-matrix reference
+(`references/control-matrix.md` in the `agile-v-pipeline` skill; standalone
+compatibility ID `agile-v-control-matrix`) § Bounded Repair Loops. If no
 control matrix applies, use those defaults and record `projection_source: manual`.
 
 ## Failure Taxonomy (FT codes)

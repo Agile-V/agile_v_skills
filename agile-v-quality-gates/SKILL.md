@@ -3,7 +3,7 @@ name: agile-v-quality-gates
 description: Quality validation gates for Agile V agents. Adds interface validation, test quality checks, data type awareness, and time allocation guidance to prevent common failure patterns identified in comprehensive testing.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.3"
+  version: "2.4"
   standard: "Agile V"
   compliance: "Supports ISO 9001/ISO 27001-aligned design controls; not a conformity or certification claim"
   author: agile-v.org
@@ -531,3 +531,12 @@ This skill works with:
 **Based on:** Comprehensive framework testing (May 2026)  
 **Prevents:** Interface bugs, type errors, test gaps, rushed implementations  
 **Expected Impact:** +12% quality improvement on complex tasks
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `red-team-verifier/references/quality-gates.md` (digest-pinned, on demand) for the retained
+`red-team-verifier` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.

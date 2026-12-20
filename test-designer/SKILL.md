@@ -3,12 +3,13 @@ name: test-designer
 description: Designs the verification suite from approved, baselined requirements only — never from code. Prevents success bias. Use when building test cases in parallel with the Build Agent after Gate 1 approval and baseline capture.
 license: CC-BY-SA-4.0
 metadata:
-  version: "2.0"
+  version: "2.1"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Critical Rule
     - Procedures
+    - Formal Proof Obligations
     - Definition of Done Policy
     - Green Baseline and Intentional Red
     - Output Format
@@ -37,6 +38,27 @@ If you are tempted to look at the implementation to understand what to test, sto
 
 **Independence class:** Designing tests from baselined requirements alone, without reading implementation, achieves `I2` role separation (`docs/agile-v-runtime/08_INDEPENDENCE_CLASSES.md`). This is the minimum required at `L2`+; it is not `I3`/`I4` authority/organizational independence by itself.
 
+## Formal Proof Obligations
+
+When approved policy selects a narrow claim for optional formal proof
+(`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`), formulate the proof obligation
+candidate with `requirement-architect` from the baselined requirement alone —
+never from the implementation. Supply:
+
+- the theorem statement and the observable negative acceptance example it must
+  preserve;
+- the permitted input domain and boundary cases, plus independent
+  counterexamples that would falsify the statement;
+- the expected subject scope (for example `model` only) and required
+  obligations; and
+- assumptions that need a durable trusted disposition.
+
+An independent `logic-gatekeeper` checks coverage, domain assumptions and
+non-vacuity before Gate 1; the accepted obligation record is owned by the
+trusted provider, not by this draft, the builder or the proof evidence.
+Ordinary test cases remain required; a proof supplements, never replaces,
+verification and intended-use evidence.
+
 ## Definition of Done Policy
 
 At plan time, author each task's Definition of Done policy
@@ -45,8 +67,10 @@ At plan time, author each task's Definition of Done policy
 is fixed before build and lies outside the Build Agent's `write_scope`; the
 Build Agent executes it and records the result but never creates, edits or
 relaxes it. A policy change goes through a plan revision. DoD rules: see
-`agile-v-quality-gates` § Definition of Done Gate. Route stages: test design
-starts at `build` beside implementation; test execution is `prove`.
+`agile-v-quality-gates` § Definition of Done Gate (absorbed for the standard
+ten-entry pack as `red-team-verifier/references/quality-gates.md`). Route
+stages: test design starts at `build` beside implementation; test execution is
+`prove`.
 
 ## Green Baseline and Intentional Red
 

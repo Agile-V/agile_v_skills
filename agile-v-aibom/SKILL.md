@@ -3,7 +3,7 @@ name: agile-v-aibom
 description: Captures, validates, compares, and summarizes the AI system context that influenced an Agile-V task. Produces AI_RUN_MANIFEST, AI_BOM_EVIDENCE_FRAGMENT, AI_INFLUENCE_SUMMARY, and optional CycloneDX ML-BOM export. Load for any materially AI-influenced task, including L0.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.6"
+  version: "1.7"
   standard: "Agile V"
   author: agile-v.org
   status: draft
@@ -63,6 +63,7 @@ Load this skill when the user asks to:
 9. Determine and record the affected-artifact and revalidation scope from the baseline diff.
 10. Never store hidden chain-of-thought.
 11. Prefer hashes, IDs, versions, config snapshots, logs, and output artifacts over internal reasoning traces.
+12. For optional formal proof work, record proof-generator and checker identity, model/run ID when known, package/skill digests and exact observed inputs using the existing `models`, `tools`, `agile_v_skills`, `context.observed` and `hashes` fields; never store hidden reasoning or raw secrets. A proof-model change alone does not automatically invalidate an independently checked mathematical term unless it changes a material dependency or governing policy. A change to the checker, statement, assumptions, imported definitions, build flags, target or relevant trust configuration requires impact assessment and revalidation (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`; `docs/ai-bom-revalidation-triggers.md`).
 
 ## Process
 

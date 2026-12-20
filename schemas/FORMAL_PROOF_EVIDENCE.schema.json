@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/schemas/FORMAL_PROOF_EVIDENCE.schema.json",
+  "title": "Formal proof evidence payload (optional evidence item extension)",
+  "description": "Optional, versioned payload carried in an Evidence Bundle v2 evidence item's formal_proof field. It records statement/assumption/toolchain bindings and the checker verdict for a narrow formal claim. It is not a lifecycle gate, a claim database, a parallel evidence bundle or a new language. A proof checker may establish only proof mechanics; it never establishes specification adequacy, assumption acceptance, human authority, intended-use validation, physical safety, production release authority or generic semantic correctness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "obligation_ref", "requirement_ref", "theorem_ref",
+    "statement_digest", "specification_digest", "subject_scope", "subject_digest",
+    "environment_digest", "verifier", "verification_mode", "verdict",
+    "assumptions", "axiom_inventory_digest", "dependency_manifest_digest",
+    "proof_artifact_digest", "raw_verdict_ref", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "obligation_ref": {"type": "string", "pattern": "^OBL-[A-Z0-9-]+$"},
+    "requirement_ref": {"type": "string", "pattern": "^REQ-[A-Z0-9-]+@[A-Za-z0-9._-]+$"},
+    "theorem_ref": {"type": "string", "minLength": 1},
+    "statement_digest": {"$ref": "#/$defs/digest"},
+    "specification_digest": {"$ref": "#/$defs/digest"},
+    "subject_scope": {
+      "enum": ["model", "source", "ir", "executable", "bounded_transition_system"]
+    },
+    "subject_digest": {"$ref": "#/$defs/digest"},
+    "environment_digest": {"$ref": "#/$defs/digest"},
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_id", "toolchain_digest", "configuration_digest"],
+      "properties": {
+        "tool_id": {"type": "string", "minLength": 1},
+        "toolchain_digest": {"$ref": "#/$defs/digest"},
+        "configuration_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "verification_mode": {
+      "enum": ["checked_proof", "bounded_checking", "solver", "unproved", "dev"]
+    },
+    "verdict": {"enum": ["verified", "failed", "incomplete", "error", "unknown"]},
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "digest", "disposition_ref"],
+        "properties": {
+          "ref": {"type": "string", "minLength": 1},
+          "digest": {"$ref": "#/$defs/digest"},
+          "disposition_ref": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "axiom_inventory_digest": {"$ref": "#/$defs/digest"},
+    "dependency_manifest_digest": {"$ref": "#/$defs/digest"},
+    "proof_artifact_digest": {"$ref": "#/$defs/digest"},
+    "raw_verdict_ref": {"type": "string", "minLength": 1},
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}

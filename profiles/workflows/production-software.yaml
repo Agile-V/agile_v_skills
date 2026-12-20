@@ -11,6 +11,11 @@
 # performed by agile-v-core before it. Test design starts at `build` in
 # parallel with implementation, so test-designer is listed under both `build`
 # and `prove` (test execution and independent verification).
+#
+# The standard production pack ships at most ten discoverable SKILL.md entries.
+# Absorbed role instructions are generated, digest-pinned reference modules
+# inside those entries (tools/build_skill_references.py); the canonical skill
+# directories remain in the catalog for compatibility installs.
 schema_version: "1.0"
 profile: production-software
 version: "1.0"
@@ -20,20 +25,20 @@ always_load:
   - agile-v-core
 stages:
   specify:
-    - discovery-analyst
+    # requirement-architect absorbs references/discovery.md and references/ux-spec.md
     - requirement-architect
     - logic-gatekeeper
   plan:
+    # agile-v-pipeline absorbs references/control-matrix.md
     - agile-v-pipeline
-    - agile-v-control-matrix
   build:
+    # build-agent absorbs references/behavioral-guardrails.md
     - build-agent
-    - agile-v-behavioral
     - test-designer
   prove:
+    # red-team-verifier absorbs references/quality-gates.md
     - test-designer
     - red-team-verifier
-    - agile-v-quality-gates
   release:
     - release-manager
   operate:
@@ -41,7 +46,7 @@ stages:
   evolve:
     - agile-v-lifecycle
 conditional:
-  existing_system:
+  existing_system:  # absorbed modules live in agile-v-pipeline/references/brownfield/
     - system-understanding-agent
     - impact-analysis-agent
     - regression-selection-agent
@@ -53,9 +58,14 @@ conditional:
     - threat-modeler
   intended_use_trigger:
     - validation-agent
+  assurance_trigger:
+    - compliance-auditor
   high_assurance:  # use the regulated package; production-delivery does not install these
     - agile-v-compliance
     - safety-engineer
+    - agile-v-control-matrix
+    - agile-v-quality-gates
+    - agile-v-behavioral
 domain_build:
   - build-agent-python
   - build-agent-js

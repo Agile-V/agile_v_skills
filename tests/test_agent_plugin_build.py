@@ -22,7 +22,8 @@ def test_stable_packages_and_preview(built):
     _, results = built
     names = {r["name"]: r["channel"] for r in results}
     assert names == {"agile-v-core": "stable", "agile-v-verified-build": "stable",
-                     "agile-v-production-delivery": "stable", "agile-v-regulated": "stable",
+                     "agile-v-production-delivery": "stable",
+                     "agile-v-production-delivery-legacy": "stable", "agile-v-regulated": "stable",
                      "agile-v-embedded": "stable", "agile-v-regulated-preview": "preview"}
 
 

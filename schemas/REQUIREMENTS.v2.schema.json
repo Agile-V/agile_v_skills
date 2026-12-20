@@ -70,6 +70,11 @@
             "draft_persisted", "independent_findings", "architect_revisions", "gate_1",
             "approved", "baselined", "changed", "retired", "draft", "validated"
           ]
+        },
+        "profile_specific": {
+          "type": "object",
+          "description": "Optional policy/profile-specific metadata (for example a linked formal specification or obligation reference under docs/agile-v-runtime/23_FORMAL_ASSURANCE.md). Never authority, acceptance evidence or a waiver; the trusted accepted obligation record remains outside candidate write authority.",
+          "additionalProperties": true
         }
       },
       "additionalProperties": false

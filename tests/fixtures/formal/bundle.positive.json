@@ -1,0 +1,136 @@
+{
+  "bundle": {
+    "admission": {
+      "rationale_ref": "GATE-1",
+      "status": "admitted"
+    },
+    "baseline": {
+      "requirement_baseline_id": "BL-0042",
+      "requirement_digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+      "subject_state": {
+        "subject_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "subject_ref": "cccccccccccccccccccccccccccccccccccccccc",
+        "subject_type": "source_control_commit"
+      }
+    },
+    "claims": [
+      {
+        "claim_id": "CLM-FORMAL",
+        "claim_type": "formal_property",
+        "object_ref": "REQ-0042@2",
+        "predicate": "satisfies_formal_property",
+        "required_evidence_properties": [
+          "state_binding",
+          "proof_checked",
+          "statement_bound",
+          "proof_scope_identified",
+          "assumption_inventory_present",
+          "toolchain_bound"
+        ],
+        "subject_ref": "ART-AUTHZ-MODEL"
+      }
+    ],
+    "environment_binding": {
+      "environment_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "environment_id": "ENV-PROOF-1"
+    },
+    "evidence": [
+      {
+        "establishes_properties": [
+          "state_binding",
+          "proof_checked",
+          "statement_bound",
+          "proof_scope_identified",
+          "assumption_inventory_present",
+          "toolchain_bound"
+        ],
+        "evidence_id": "EVI-PROOF-1",
+        "evidence_source": {
+          "adapter_digest": "sha256:bbfc341d17e9378e21921115017d06e055184e8886103cb5ad2ccdc0ab380893",
+          "adapter_ref": "EAD-lean-formal-proof-v1",
+          "locators": {
+            "axiom_inventory_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "proof_artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "raw_verdict_ref": "artifact://proof-check/OBL-0042/transcript.json"
+          },
+          "tool_version": "4.12.0"
+        },
+        "evidence_type": "formal_proof",
+        "formal_proof": {
+          "assumptions": [
+            {
+              "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+              "disposition_ref": "TRUSTED-REVIEW-ASSUMP-001",
+              "ref": "ASSUMP-001"
+            }
+          ],
+          "axiom_inventory_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "dependency_manifest_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+          "environment_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "limitations": [
+            "model_scope_only"
+          ],
+          "obligation_ref": "OBL-0042",
+          "proof_artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "raw_verdict_ref": "artifact://proof-check/OBL-0042/transcript.json",
+          "requirement_ref": "REQ-0042@2",
+          "schema_version": "1.0",
+          "specification_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "statement_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "subject_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "subject_scope": "model",
+          "theorem_ref": "Authorization.no_revoked_access",
+          "verdict": "verified",
+          "verification_mode": "checked_proof",
+          "verifier": {
+            "configuration_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "tool_id": "lean",
+            "toolchain_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        },
+        "integrity": {
+          "digest": "sha256:d2bd663d1562ccb3e56538b8a1ce3da5863e78e811e619d13e725544fa873d71"
+        },
+        "policy_binding": {
+          "policy_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "producer": {
+          "identity": "proof-checker-job",
+          "role": "verification-tool",
+          "runtime_ref": "isolated-proof-checker-1"
+        },
+        "result": {
+          "status": "pass"
+        },
+        "state_binding": {
+          "subject_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "subject_ref": "cccccccccccccccccccccccccccccccccccccccc",
+          "subject_type": "source_control_commit"
+        },
+        "supports": [
+          "CLM-FORMAL"
+        ]
+      }
+    ],
+    "id": "EVD-AAV-0042",
+    "obligations": [
+      {
+        "evidence_ref": "EVI-PROOF-1",
+        "obligation_id": "OBL-0042",
+        "state": "discharged"
+      }
+    ],
+    "policy_binding": {
+      "policy_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "policy_id": "POL-1",
+      "policy_version": "2.3"
+    },
+    "residual_risks": [],
+    "risk_level": "L2",
+    "task_id": "AAV-0042"
+  },
+  "compatibility": "additive",
+  "fixture_owner": "benchmarks/agilev-bench/formal",
+  "migration": "none",
+  "schema_version": "2.4"
+}

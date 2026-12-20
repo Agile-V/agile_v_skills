@@ -1,0 +1,26 @@
+# Agile-V Evidence Property Profile -- policy-side artifact.
+# See docs/agile-v-runtime/15_EVIDENCE_ADAPTER_REGISTRY.md
+# Formal-assurance extension: docs/agile-v-runtime/23_FORMAL_ASSURANCE.md
+schema_version: '1.0'
+compatibility: additive
+migration: none
+fixture_owner: Agile-V
+profile:
+  profile_id: EVP-formal-property-L2
+  claim_type: formal_property
+  risk_level: L2
+  required_properties:
+  - state_binding
+  - proof_checked
+  - statement_bound
+  - proof_scope_identified
+  - assumption_inventory_present
+  - toolchain_bound
+  status: candidate
+  owner: Agile-V
+  rationale: 'L2: a narrow formal property claim requires a checked proof bound to the statement, scope, assumptions and toolchain.'
+  known_limitations:
+  - Admission validates recorded bindings and trusted-context acceptance; it does not re-execute the checker or
+    prove specification adequacy for the requirement.
+  supersedes: null
+  superseded_by: null

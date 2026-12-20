@@ -535,11 +535,23 @@ def test_routing_corpus_routes_through_deterministic_metadata(case: dict) -> Non
         assert set(alternatives) & set(result["candidates"])
 
 
-def test_routing_targets_are_installed_in_the_production_package() -> None:
-    included = set(_packaging()["agile-v-production-delivery"]["include"])
+def test_routing_targets_are_installed_in_a_stable_package() -> None:
+    # The ten-entry default package absorbs role instructions as reference modules;
+    # conditional/assurance roles remain installable through the regulated or
+    # legacy compatibility package. Every routed target is installable from a
+    # stable package, and the default package's own targets stay within ten entries.
+    packaging = _packaging()
+    stable = set()
+    for profile in packaging.values():
+        if profile["channel"] == "stable":
+            stable.update(profile["include"])
+            if profile.get("extends"):
+                stable.update(packaging[profile["extends"]]["include"])
+    default = set(packaging["agile-v-production-delivery"]["include"])
+    assert len(default) <= 10
     for case in _routing_cases():
         for skill in [case["expected_skill"], *case.get("acceptable_alternatives", [])]:
-            assert skill in included, f"{case['id']}: {skill} is not installed by the production-delivery package"
+            assert skill in stable, f"{case['id']}: {skill} is not installed by a stable package"
 
 
 def test_live_routing_evaluation_is_not_claimed() -> None:

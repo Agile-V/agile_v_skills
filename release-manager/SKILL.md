@@ -3,7 +3,7 @@ name: release-manager
 description: Manages post-Gate-2 release activities with Agile V rigor. Rollout plans, rollback procedures, sign-off checklists. Use after Human Gate 2 for production deployment.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.6"
+  version: "1.7"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -39,6 +39,19 @@ Artifacts verified → approved → safe deployment to production with traceabil
 8. **Incident Handoff** — Production issues → CR-XXXX for next cycle
 
 **Traceability:** Release notes cite REQ-XXXX · Rollout steps cite TC-XXXX · Rollback triggers are measurable · Post-release checks map to REQ Done Criteria
+
+## Formal Proof Evidence Boundary
+
+Optional formal proof evidence (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`)
+is a narrow claim about a frozen statement, subject scope and permitted
+toolchain. It is never a release authorization: a proof tool cannot establish
+`production_release_authorized`, `assumptions_accepted`,
+`specification_adequate`, `physical_safety`, regulatory compliance or intended
+use. Keep proof artifact digests and raw transcript locators with the release
+payload when a claim relies on them; changing the checker, statement,
+assumptions, imported definitions, build flags or target triggers impact
+assessment and revalidation. Gate 2 approval and the exact release scope remain
+separate human authority records.
 
 ## Operational Acceptance
 

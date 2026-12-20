@@ -4,7 +4,7 @@ description: Create traceability from Agile V requirements to Understand Anythin
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.3"
+  version: "1.4"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -232,3 +232,12 @@ Use typed graph relations from the canonical lifecycle contract: artifacts `impl
 ## Compatible tools
 
 Claude Code, Cursor, Copilot, Codex, Gemini CLI, OpenCode, Cline.
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `agile-v-pipeline/references/brownfield/graph-traceability.md` (digest-pinned, on demand) for the retained
+`agile-v-pipeline` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.

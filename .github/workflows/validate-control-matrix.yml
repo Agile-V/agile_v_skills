@@ -29,12 +29,17 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements-test.txt
       - name: Evidence adapter catalog is current
         run: python tools/build_evidence_adapter_catalog.py --check
+      - name: Absorbed skill reference modules are current
+        run: python tools/build_skill_references.py --check
       - name: Benchmark corpus is current and valid
         run: |
           python tools/build_agilev_bench.py --check
           python tools/validate_benchmark.py
       - name: Workflow benchmark corpus (v0.2) is current
         run: python tools/build_workflow_bench.py --check
+      - name: Formal-assurance benchmark extension (v0.3) is current and valid
+        run: |
+          python tools/build_formal_bench.py --check
       - name: Workflow profiles and extensions are valid
         run: |
           python tools/check_workflow_profiles.py
@@ -43,9 +48,23 @@ jobs:
         run: python tools/build_agent_plugins.py --check
       - name: Release digests match repository state
         run: python tools/build_release_manifest.py --check
+      - name: Repository and package footprint inventory (input bytes, not LLM tokens)
+        run: python tools/audit_inventory.py --strict --out dist/audit/inventory.json
+      - name: Static skill footprint (declared load sets; not host token usage)
+        run: python tools/measure_skill_footprint.py --profile agile-v-production-delivery --stage build --domain python --out dist/audit/footprint-build-python.json
+      - name: Frozen behavioural evaluation protocol validates (live evaluation NOT_EXECUTED)
+        run: python tools/eval_skill_behavior.py --validate --json
+      - name: Upload inventory baseline artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: inventory-baseline
+          if-no-files-found: error
+          path: dist/audit/inventory.json
       - name: Run complete test suite
         run: python -m pytest tests -q -rs
       - name: Reference benchmark (reference semantics, not runtime conformance)
         run: python tools/run_agilev_bench.py
       - name: Reference workflow benchmark v0.2 (reference semantics, not runtime conformance)
         run: python tools/run_workflow_bench.py
+      - name: Reference formal-assurance benchmark v0.3 (reference semantics, no checker invoked)
+        run: python tools/run_formal_bench.py

@@ -3,13 +3,14 @@ name: logic-gatekeeper
 description: Validates requirements for ambiguity and physical hardware constraints. Use this after requirements are generated but before code/hardware synthesis begins.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.9"
+  version: "1.10"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
     - Requirements Source
     - Procedures
     - Scope and Non-Goals Review
+    - Formal Obligation Review
     - Multi-Cycle Re-Validation (C2+)
     - Halt Conditions
     - Human-Origin Evidence Preservation
@@ -50,6 +51,29 @@ as a deterministic pre-check. If the Agile V checker is not available in this wo
 warnings as questions requiring reviewer judgment, not as proof of quality.
 Never edit the scope, acceptance criteria or baseline to resolve your own
 finding — the Requirement Architect revises.
+
+## Formal Obligation Review
+
+Only when approved policy selects a claim for optional formal proof
+(`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`), review the proposed proof
+obligation before Gate 1 approval or through an explicit scoped baseline change.
+You never author the draft obligation and never approve the baseline:
+
+| Check | Finding category |
+|---|---|
+| The theorem statement matches the frozen requirement revision and scope | `PROOF-STATEMENT` |
+| Domain and permitted input assumptions are explicit and listed for trusted disposition | `PROOF-ASSUMPTION` |
+| The obligation is non-vacuous (domain not empty, hypotheses satisfiable, negative acceptance preserved) | `PROOF-VACUITY` |
+| Subject scope (`model`, `source`, `ir`, `executable`, `bounded_transition_system`) matches the claim; a model proof is not accepted as executable refinement | `PROOF-SCOPE` |
+| Specification dependency digests, permitted tool/configuration and required obligations are declared | `PROOF-BOUNDARY` |
+
+Record the review reference (`non_vacuity_review_ref`) as independent finding
+evidence so the trusted provider can include it in the accepted obligation
+record. A proof establishes proof mechanics only; it cannot establish
+specification adequacy, assumption acceptance, human authority, independence,
+intended use or production release. A stronger `requires`, weaker `ensures`,
+changed model or new axiom is a change request, never a repair to obtain a
+green verdict.
 
 ## Multi-Cycle Re-Validation (C2+)
 

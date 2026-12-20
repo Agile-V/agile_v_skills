@@ -3,7 +3,7 @@ name: agile-v-behavioral
 description: Anti-pattern prevention guidelines for Agile V agents. Prevents common LLM coding mistakes while maintaining Agile V traceability. Use when implementing requirements to avoid overcomplication, silent assumptions, scope creep, and verification failures.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.1"
+  version: "1.2"
   standard: "Agile V"
   author: agile-v.org
   adapted_from:
@@ -210,3 +210,12 @@ Always load alongside `agile-v-core` and any build agent skill. This skill adds 
 
 **License:** CC-BY-SA-4.0 | **Author:** Agile V™  
 **Adapted from:** Karpathy Skills (MIT License) | **Homepage:** https://github.com/Agile-V/agile_v_skills
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `build-agent/references/behavioral-guardrails.md` (digest-pinned, on demand) for the retained
+`build-agent` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.

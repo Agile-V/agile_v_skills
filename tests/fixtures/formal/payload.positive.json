@@ -1,0 +1,32 @@
+{
+  "assumptions": [
+    {
+      "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "disposition_ref": "TRUSTED-REVIEW-ASSUMP-001",
+      "ref": "ASSUMP-001"
+    }
+  ],
+  "axiom_inventory_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  "dependency_manifest_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "environment_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "limitations": [
+    "model_scope_only"
+  ],
+  "obligation_ref": "OBL-0042",
+  "proof_artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "raw_verdict_ref": "artifact://proof-check/OBL-0042/transcript.json",
+  "requirement_ref": "REQ-0042@2",
+  "schema_version": "1.0",
+  "specification_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "statement_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "subject_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+  "subject_scope": "model",
+  "theorem_ref": "Authorization.no_revoked_access",
+  "verdict": "verified",
+  "verification_mode": "checked_proof",
+  "verifier": {
+    "configuration_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "tool_id": "lean",
+    "toolchain_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+  }
+}

@@ -3,7 +3,7 @@
 > **Repository version:** see [`package.json`](package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
 > **Catalog:** 49 skills currently present. **[Preview]** means the skill's current YAML frontmatter contains `metadata.status: draft`; presence on `main` does not make that contract stable.
 
-Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the `agile-v-production-delivery` package (a release asset from v3.11.0, or the `production-delivery` manual copy set) rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
+Load `agile-v-core` first, then only the stage and risk-relevant skills. For an existing production software change, start from the `production-software` route and the ten-entry `agile-v-production-delivery` package (or the `production-delivery` manual copy set) rather than choosing roles manually ([Workflow Route and Status](docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md)). Absorbed role instructions are installed as digest-pinned `references/` inside the retained entries; the canonical skill directories and legacy IDs remain installable through the compatibility pack and the catalog `aliases` map ([Capability Composition](docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md)). See [Installation Profiles](docs/INSTALL_PROFILES.md) and the [Golden Journey](docs/GOLDEN_JOURNEY.md).
 
 ## Complete Catalog
 
@@ -70,14 +70,14 @@ Load `agile-v-core` first, then only the stage and risk-relevant skills. For an 
 | “Build this” | `build-agent` + one domain build skill | Requires Gate 1-approved, frozen baseline and an approved write scope |
 | “Plan the tasks / what can run in parallel?” | `agile-v-pipeline` + `tools/check_execution_plan.py` | Typed DAG; rejects cycles, orphans and overlapping parallel writes |
 | “Design the tests” | `test-designer` | Reads the baseline, not implementation; green baseline and intentional red stay separate |
-| “Is it done?” | `agile-v-quality-gates` + `tools/check_definition_of_done.py` | DoD result is evidence, not admission; zero-test and false-green passes fail |
+| “Is it done?” | `red-team-verifier` (`references/quality-gates.md`) + `tools/check_definition_of_done.py` | DoD result is evidence, not admission; zero-test and false-green passes fail |
 | “Verify it works as specified” | `red-team-verifier` | Produces `.agile-v/VERIFICATION_SUMMARY.md` and `VER-XXXX` evidence; triggered review lenses do not replace core verification |
 | “Is the trace complete for this stage?” | `graph-traceability-agent` + `tools/check_trace.py` | Stage-specific lineage; a complete graph is not semantic satisfaction |
 | “Is this human approval real oversight, or just a signature?” | `agile-v-human-oversight` | Requires a blind precommit, claim-specific independence, and recovery evidence — a second agent is not independent assurance |
 | “Validate it with users/in operations” | `validation-agent` | Produces intended-use validation plan/protocol/report after verification |
 | “Run Eval Gate / prepare Gate 2” | `red-team-verifier` + `compliance-auditor` | `EVAL_RESULTS.md` status must be `PASS` or authorized `WAIVED`; link it from `VERIFICATION_SUMMARY.md` |
 | “Assess hazards or unacceptable harm” | `safety-engineer` | Tailors safety methods and assurance; does not replace verification or validation |
-| “Can the agent/tool execute?” | `agile-v-control-matrix` + `agile-v-compliance` | Check data, tool, model, rights, approval, rollback, and evidence controls |
+| “Can the agent/tool execute?” | `agile-v-pipeline` (`references/control-matrix.md`) + `agile-v-compliance` | Check data, tool, model, rights, approval, rollback, and evidence controls |
 | “Understand this existing repo/change impact” | `system-understanding-agent` then impact/regression skills | Complete Gate 0 before requirements and build |
 | “Plan a release” | `release-manager` | Starts after Gate 2 approval; binds exact payload and rollback; no autonomous production release |
 | “What should we watch in production?” | `observability-planner` | Plan the signal/threshold/owner/window before the baseline; pending is not passing |

@@ -3,7 +3,7 @@ name: observability-planner
 description: Defines metrics, events, dashboards, alerts and SLOs. Drafts the operational acceptance slice with the requirement revision before Gate 1; configures monitoring before rollout and observes after release.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.4"
+  version: "1.5"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -27,6 +27,15 @@ Requirements are continuously observed in production. Every metric maps to REQ-X
 
 **Position:** specify (draft operational acceptance, before Gate 1) … [Gate 2] → release-manager ∥ **observability-planner** (monitoring live before rollout) → **operate** (You) → cycle review → `agile-v-lifecycle`
 **Checkpoint Type:** Auto (monitoring) + Human-Verify (thresholds) + Human-Action (incidents)
+
+## Formal Proof Boundary for Operations
+
+Optional formal proof evidence (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`)
+covers only the stated mathematical or model property. It never establishes
+operational behavior, physical safety, intended-use validation, live
+measurements or production readiness. Operational acceptance, monitoring live
+before rollout and incident feedback remain separately required for the
+released requirement.
 
 ## Operations Planning Before Baseline
 

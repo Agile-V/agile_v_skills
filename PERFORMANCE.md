@@ -49,3 +49,93 @@ Tokenizer commands are intentionally not prescribed because this repository has 
 ## Current Guidance
 
 Load only the stage-relevant profile from [Installation Profiles](docs/INSTALL_PROFILES.md), pass durable evidence by path, and use fresh independent contexts where the lifecycle requires independence. These are context-management practices, not quantified performance claims.
+
+## Baseline and frozen comparison protocol (OPT-00)
+
+Measured before optimization on branch `feat/skill-performance-optimization` at
+`main` commit `833645ff96e2af4a87d49d560fd18a09984544fd` (repository version
+`3.11.0`, Python 3.14.6, pytest 9.1.1, jsonschema 4.26.0, PyYAML 6.0.3).
+Raw evidence stayed outside the distribution (`git status --short`,
+`git rev-parse HEAD`, package and test outputs); the table below is the compact
+aggregate record. Counts are static input proxies and declared load sets, **not**
+observed LLM tokens and **not** evidence of host loading.
+
+Baseline checks: `pytest tests -q -rs` = **2,059 passed, 24 skipped**
+(`tests/test_runtime_conformance.py`: external runtime not configured);
+`tools/run_agilev_bench.py` 108/108, `tools/run_workflow_bench.py` 106/106,
+`tools/run_formal_bench.py` 16/16, all `status_agreement` and
+`reason_code_agreement` 1.0; every `--check` generator, `validate_benchmark`,
+workflow profiles, extensions, plugin composition, release manifest and
+`audit_inventory.py --strict` exited 0. Packages built outside the source tree:
+`agile-v-production-delivery` ZIP 106,776 bytes (24 entries).
+
+Reproduce:
+
+```bash
+python tools/measure_skill_footprint.py --profile agile-v-production-delivery --json
+python tools/measure_skill_footprint.py --profile agile-v-production-delivery --stage build --domain python --json
+python tools/measure_skill_footprint.py --load-set /tmp/actual-loads.json --json
+python tools/eval_skill_behavior.py --validate --json
+python tools/build_agent_plugins.py --out /tmp/agilev-packages --zip --include-preview
+```
+
+The tool reports the real generated package inventory separately from a
+*declared* stage load set. The declared set resolves `always_load`, stage roles,
+selected domain and explicit conditionals; it is not actual host loading.
+`--load-set` accepts ordered read events (repeats and byte ranges), reports
+unique-file, unique-loaded and cumulative bytes per classification, rejects
+invalid paths, symlink escapes and malformed ranges, and never traverses
+unlisted references. Token counts require a named installed tokenizer adapter;
+otherwise they are `null` with a reason.
+
+| Declared set | Files | Bytes | Entry body bytes | Skills |
+|---|---:|---:|---:|---|
+| initial (`agile-v-core` only) | 1 | 13,630 | 12,671 | `agile-v-core` |
+| specify | 3 | 30,383 | 28,183 | core, requirement-architect, logic-gatekeeper |
+| plan | 2 | 21,830 | 20,071 | core, agile-v-pipeline |
+| build | 3 | 34,523 | 31,743 | core, build-agent, test-designer |
+| build + `--domain python` | 4 | 57,783 | 54,444 | + build-agent-python (manual install, not in package) |
+| prove | 3 | 41,661 | 38,814 | core, test-designer, red-team-verifier |
+| release | 2 | 34,331 | 32,804 | core, release-manager |
+| operate | 2 | 26,801 | 25,244 | core, observability-planner |
+| evolve | 2 | 19,584 | 18,061 | core, agile-v-lifecycle |
+| specify risk L3 (adds `high_assurance`) | 8 | 86,567 | 80,585 | + compliance, safety-engineer, control-matrix, quality-gates, behavioral |
+
+Frozen behavioural protocol (version 1.0, `tests/fixtures/skill_behavior/`):
+25 rubric-labelled scenarios (12 development, 13 held-out locked by digest)
+covering routing, requirements, build, verification, release/operations and
+context/security. `tools/eval_skill_behavior.py` is an offline scorer/validator
+only; live host/model evaluation is **NOT_EXECUTED** (no model SDK or provider
+access is configured). Required gate failures are critical criteria; missing,
+timed-out and inconclusive runs never count as passes. Static reductions alone
+are reported as static; no performance-improvement or live-behavioral claim is
+made.
+
+
+## OPT-01 core pilot result (static only)
+
+`agile-v-core/SKILL.md` was compacted from 13,630 bytes / 1,684 words to
+7,987 bytes / 864 words (version 1.14), with extended material moved one hop
+into packaged on-demand references (`agile-v-core/references/values-and-principles.md`,
+`agile-v-core/references/normative-index.md`). All 14 directive IDs and mandatory
+entry rules were retained.
+
+| Declared set | Files | Before (bytes) | After (bytes) | Reduction |
+|---|---:|---:|---:|---:|
+| initial | 1 | 13,630 | 7,987 | 41.4% |
+| specify | 3 | 30,383 | 24,740 | 18.6% |
+| plan | 2 | 21,830 | 16,187 | 25.9% |
+| build | 3 | 34,523 | 28,880 | 16.3% |
+| build + `--domain python` | 4 | 57,783 | 52,140 | 9.8% |
+| prove | 3 | 41,661 | 36,018 | 13.5% |
+| release | 2 | 34,331 | 28,688 | 16.4% |
+| operate | 2 | 26,801 | 21,158 | 21.1% |
+| evolve | 2 | 19,584 | 13,941 | 28.8% |
+| specify risk L3 | 8 | 86,567 | 80,924 | 6.5% |
+
+Package inventory: raw logical bytes 245,091 (was 241,667), ZIP 109,205
+(was 106,760); declared load sets shrink because the two core references are
+on-demand and not part of the initial set. Suite 2,135 passed / 24 skipped;
+reference benchmarks 108/108, 106/106, 16/16 unchanged; live behavioral
+evaluation remains **NOT_EXECUTED** and the core candidate is behaviourally
+unvalidated. Detailed handoff: `docs/history/OPT_PILOT_STATUS.md`.

@@ -65,6 +65,8 @@ def test_conformance_corpus_includes_benchmark_and_fixtures():
     assert "benchmarks/agilev-bench/manifests/v0.1.json" in paths
     assert any(p.startswith("benchmarks/agilev-bench/cases/") for p in paths)
     assert "tests/fixtures/schemas/gate_receipt.positive.json" in paths
+    assert "benchmarks/agilev-bench/formal/v0.3/manifest.json" in paths
+    assert "tests/fixtures/formal/payload.positive.json" in paths
 
 
 def test_catalog_digest_ignores_release_managed_version():
@@ -95,6 +97,13 @@ def test_invalid_commit_rejected(tmp_path):
 
 def test_release_manifest_without_plugin_artifacts_rejected():
     assert any("should be non-empty" in p or "too short" in p for p in rm.validate_manifest(manifest()))
+
+
+def test_formal_benchmark_corpus_digest_bound():
+    expected = load_json(ROOT / "benchmarks/agilev-bench/formal/v0.3/manifest.json")["corpus_digest"]
+    assert rm.digests()["formal_benchmark_corpus_digest"] == expected
+    schema = load_json(ROOT / "release/ASSURANCE_RELEASE_MANIFEST.schema.json")
+    assert "formal_benchmark_corpus_digest" in schema["required"]
 
 
 def test_workflow_benchmark_corpus_digest_bound():

@@ -1,0 +1,37 @@
+{
+  "accepted_assumptions": [
+    {
+      "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "disposition_ref": "TRUSTED-REVIEW-ASSUMP-001",
+      "ref": "ASSUMP-001"
+    }
+  ],
+  "accepted_axiom_inventory_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  "accepted_proof_artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "allowed_subject_scopes": [
+    "model"
+  ],
+  "claim_ref": "CLM-FORMAL",
+  "dependency_manifest_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+  "environment_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "non_vacuity_review_ref": "GATEKEEPER-REVIEW-17",
+  "obligation_ref": "OBL-0042",
+  "permitted_tools": [
+    {
+      "configuration_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "tool_id": "lean",
+      "toolchain_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "required_obligations": [
+    "OBL-0042"
+  ],
+  "requirement_baseline_id": "BL-0042",
+  "requirement_digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+  "requirement_ref": "REQ-0042@2",
+  "specification_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "statement_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "subject_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+  "subject_scope": "model",
+  "theorem_ref": "Authorization.no_revoked_access"
+}

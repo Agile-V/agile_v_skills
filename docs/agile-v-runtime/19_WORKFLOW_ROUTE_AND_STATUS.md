@@ -40,21 +40,27 @@ covers SCOPE-V Prove and Verify.
 | Stage | Purpose | Default skills | Entry evidence | Stop condition |
 |---|---|---|---|---|
 | `classify` | Establish risk, scope and applicable controls (entry step, not a profile stage) | `agile-v-core` | Risk assessment, profile decision | Unknown risk, unknown authority or a risk trigger that changes the route |
-| `specify` | Turn intent into a scoped, reviewed, baselined requirement set | `discovery-analyst`, `requirement-architect`, `logic-gatekeeper`; `observability-planner` with `release-manager` draft the operational acceptance | `REQUIREMENTS` v2 with scope/non-goals, findings, the operational acceptance draft included in the revision presented at Gate 1, Gate 1 approval, frozen baseline | Unresolved blocking finding, missing non-goals, missing approval |
-| `plan` | Turn the baseline into a bounded execution plan | `agile-v-pipeline`, `agile-v-control-matrix`; `test-designer` authors the Definition of Done policy with `agile-v-pipeline` | `EXECUTION_PLAN` with dependency order, write scope, expected evidence and budgets; control matrix; DoD policy fixed before build; confirmation that the operational acceptance still matches the frozen baseline | Cycle, orphan task, overlapping parallel write, missing lineage |
-| `build` | Implement only the approved baseline; design tests in parallel | `build-agent`, one domain build skill, `agile-v-behavioral`; `test-designer` (test design starts here, in parallel with implementation) | Artifact lineage `ART -> implements -> REQ@revision`, DoD result recorded by the Build Agent | Out-of-scope change, missing test-first evidence where required |
-| `prove` | Execute the tests and challenge the result independently | `test-designer` (test execution), `red-team-verifier`, `agile-v-quality-gates` | `DEFINITION_OF_DONE_RESULT`, `VER` records, evidence bundle | Zero-test pass, false green, stale subject, threshold not applied, contradiction |
+| `specify` | Turn intent into a scoped, reviewed, baselined requirement set | `requirement-architect` (absorbs `references/discovery.md`, `references/ux-spec.md`), `logic-gatekeeper`; `observability-planner` with `release-manager` draft the operational acceptance | `REQUIREMENTS` v2 with scope/non-goals, findings, the operational acceptance draft included in the revision presented at Gate 1, Gate 1 approval, frozen baseline | Unresolved blocking finding, missing non-goals, missing approval |
+| `plan` | Turn the baseline into a bounded execution plan | `agile-v-pipeline` (absorbs `references/control-matrix.md`), `agile-v-control-matrix` compatibility entry; `test-designer` authors the Definition of Done policy with `agile-v-pipeline` | `EXECUTION_PLAN` with dependency order, write scope, expected evidence and budgets; control matrix; DoD policy fixed before build; confirmation that the operational acceptance still matches the frozen baseline | Cycle, orphan task, overlapping parallel write, missing lineage |
+| `build` | Implement only the approved baseline; design tests in parallel | `build-agent` (absorbs `references/behavioral-guardrails.md`), one domain build skill, `agile-v-behavioral` compatibility entry; `test-designer` (test design starts here, in parallel with implementation) | Artifact lineage `ART -> implements -> REQ@revision`, DoD result recorded by the Build Agent | Out-of-scope change, missing test-first evidence where required |
+| `prove` | Execute the tests and challenge the result independently | `test-designer` (test execution), `red-team-verifier` (absorbs `references/quality-gates.md`), `agile-v-quality-gates` compatibility entry | `DEFINITION_OF_DONE_RESULT`, `VER` records, evidence bundle | Zero-test pass, false green, stale subject, threshold not applied, contradiction |
 | `release` | Authorize and execute a scoped release | `release-manager` in parallel with `observability-planner` (monitoring live before rollout) | Gate 2 decision, exact payload, rollback rehearsal, operational acceptance | Missing approval, payload drift, missing rollback, unmonitored service |
 | `operate` | Observe the released requirement and handle incidents | `observability-planner` | Expected signals, observed readings, incidents, corrective actions | Pending observation is not passing; out-of-threshold signal opens an incident |
 | `evolve` | Turn outcomes into a future-baseline improvement | `agile-v-lifecycle`, `agile-v-product-owner` when used | `CYCLE_REVIEW`, CAPA/governance conversion when controls change | Attempt to change the current baseline's controls or acceptance rules |
 
-Directive 10 requires a control matrix for non-trivial work, so
-`agile-v-control-matrix` is part of the default route at `plan` and of the
-`agile-v-production-delivery` package. When no matrix applies (`L0` or
-trivial work), the repair-loop defaults apply and the projection reports the
-control as `manual`. `compliance-auditor` is installed by the package and
-observes every stage; the profile's `high_assurance` group adds
-`agile-v-compliance` and `safety-engineer`.
+Directive 10 requires a control matrix for non-trivial work, so the control
+matrix rules (`agile-v-control-matrix` and its absorbed
+`agile-v-pipeline/references/control-matrix.md` module) apply at `plan`.
+When no matrix applies (`L0` or trivial work), the repair-loop defaults apply
+and the projection reports the control as `manual`. The standard
+`agile-v-production-delivery` package installs ten discoverable entries and
+their on-demand `references/`; conditional roles (`compliance-auditor`,
+`threat-modeler`, `validation-agent`, the existing-repository agents) and the
+profile's `high_assurance` group (`agile-v-compliance`, `safety-engineer`)
+remain installable from `agile-v-regulated` or the
+`agile-v-production-delivery-legacy` compatibility pack. Formal proof is an
+optional claim-specific policy ([23_FORMAL_ASSURANCE.md](23_FORMAL_ASSURANCE.md));
+it adds no required production skill.
 
 `Gate 1` authorizes a frozen requirement revision. `Gate 2` authorizes the
 scoped acceptance action. A design-plan authorization or a production
