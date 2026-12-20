@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. Releases are managed by [Release Please](https://github.com/googleapis/release-please) from Conventional Commits.
 
+## [4.0.0](https://github.com/Agile-V/agile_v_skills/compare/v3.12.0...v4.0.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* raw checkout paths moved from <skill>/ to skills/<skill>/ and from domains/build-<skill>/ to skills/build-<skill>/. Installed Agent Skills and published package paths are unchanged.
+
+### Features
+
+* consolidate all skills into flat skills/&lt;name&gt;/ layout ([#57](https://github.com/Agile-V/agile_v_skills/issues/57)) ([04f96ff](https://github.com/Agile-V/agile_v_skills/commit/04f96ff9dec010bc117ddf89e81b816d89c90261))
+
 ## [3.12.0](https://github.com/Agile-V/agile_v_skills/compare/v3.11.0...v3.12.0) (2026-12-20)
 
 
