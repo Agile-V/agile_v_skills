@@ -19,7 +19,7 @@ def _frontmatter(path: Path) -> dict:
 
 
 def _discoverable_skills() -> dict[str, dict]:
-    paths = [*ROOT.glob("*/SKILL.md"), *ROOT.glob("domains/*/SKILL.md"), *ROOT.glob("skills/*/SKILL.md")]
+    paths = [*ROOT.glob("skills/*/SKILL.md")]
     return {f"./{path.parent.relative_to(ROOT).as_posix()}": _frontmatter(path) for path in paths}
 
 

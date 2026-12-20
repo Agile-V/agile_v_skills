@@ -46,13 +46,13 @@ def test_risk_classification_declares_minimum_independence_class() -> None:
 
 
 def test_core_skill_references_independence_classes() -> None:
-    core = _text("agile-v-core/SKILL.md")
+    core = _text("skills/agile-v-core/SKILL.md")
     assert "08_INDEPENDENCE_CLASSES.md" in core
 
 
 def test_red_team_and_test_designer_qualify_independence_claims() -> None:
-    verifier = _text("red-team-verifier/SKILL.md")
-    designer = _text("test-designer/SKILL.md")
+    verifier = _text("skills/red-team-verifier/SKILL.md")
+    designer = _text("skills/test-designer/SKILL.md")
     assert "08_INDEPENDENCE_CLASSES.md" in verifier
     assert "08_INDEPENDENCE_CLASSES.md" in designer
     # The Red Team Protocol sentence itself must remain intact (existing contract).
@@ -60,12 +60,12 @@ def test_red_team_and_test_designer_qualify_independence_claims() -> None:
 
 
 def test_human_oversight_profile_maps_to_independence_classes() -> None:
-    hoc = _text("agile-v-human-oversight/SKILL.md")
+    hoc = _text("skills/agile-v-human-oversight/SKILL.md")
     assert "08_INDEPENDENCE_CLASSES.md" in hoc
 
 
 def test_gxp_dq_independence_is_class_qualified() -> None:
-    gxp = _text("agile-v-gxp-qualification/SKILL.md")
+    gxp = _text("skills/agile-v-gxp-qualification/SKILL.md")
     assert "08_INDEPENDENCE_CLASSES.md" in gxp
 
 

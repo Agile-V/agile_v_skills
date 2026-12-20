@@ -2,7 +2,7 @@
 
 # Regression selection
 
-> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `skills/regression-selection-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
+> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `regression-selection-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
 
 ## Purpose
 

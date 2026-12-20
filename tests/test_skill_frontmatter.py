@@ -72,29 +72,29 @@ def test_skill_uses_exact_instructions_heading(skill_dir: Path):
 
 
 def test_control_matrix_skill_exists():
-    skill_path = ROOT / "agile-v-control-matrix" / "SKILL.md"
-    assert skill_path.exists(), "agile-v-control-matrix/SKILL.md not found"
+    skill_path = ROOT / "skills" / "agile-v-control-matrix" / "SKILL.md"
+    assert skill_path.exists(), "skills/agile-v-control-matrix/SKILL.md not found"
 
 
 def test_control_matrix_skill_name():
-    skill_path = ROOT / "agile-v-control-matrix" / "SKILL.md"
+    skill_path = ROOT / "skills" / "agile-v-control-matrix" / "SKILL.md"
     fm = _parse_frontmatter(skill_path)
     assert fm.get("name") == "agile-v-control-matrix"
 
 
 def test_control_matrix_skill_has_version():
-    skill_path = ROOT / "agile-v-control-matrix" / "SKILL.md"
+    skill_path = ROOT / "skills" / "agile-v-control-matrix" / "SKILL.md"
     fm = _parse_frontmatter(skill_path)
     meta = fm.get("metadata", {})
-    assert "version" in meta, "agile-v-control-matrix/SKILL.md missing metadata.version"
+    assert "version" in meta, "skills/agile-v-control-matrix/SKILL.md missing metadata.version"
 
 
 def test_control_matrix_skill_has_sections_index():
-    skill_path = ROOT / "agile-v-control-matrix" / "SKILL.md"
+    skill_path = ROOT / "skills" / "agile-v-control-matrix" / "SKILL.md"
     fm = _parse_frontmatter(skill_path)
     meta = fm.get("metadata", {})
     assert "sections_index" in meta, (
-        "agile-v-control-matrix/SKILL.md missing metadata.sections_index"
+        "skills/agile-v-control-matrix/SKILL.md missing metadata.sections_index"
     )
     assert isinstance(meta["sections_index"], list)
     assert len(meta["sections_index"]) > 0

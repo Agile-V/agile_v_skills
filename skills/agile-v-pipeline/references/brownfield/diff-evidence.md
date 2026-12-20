@@ -2,7 +2,7 @@
 
 # Predicted-versus-actual diff evidence
 
-> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `skills/diff-evidence-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
+> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `diff-evidence-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
 
 ## Purpose
 

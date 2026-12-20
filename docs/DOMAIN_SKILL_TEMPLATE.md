@@ -453,8 +453,8 @@ When contributing a new domain skill:
 
 For questions, see:
 - **SKILL_ROUTING_GUIDE.md** - How skills are activated
-- **agile-v-core/SKILL.md** - SCOPE-V framework
-- **build-agent/SKILL.md** - Base build agent patterns
+- **skills/agile-v-core/SKILL.md** - SCOPE-V framework
+- **skills/build-agent/SKILL.md** - Base build agent patterns
 
 ---
 

@@ -39,7 +39,7 @@ EXCLUDED_PARTS = {"__pycache__", ".DS_Store", "node_modules"}
 # Normal plugin installations exclude project-test assets, examples,
 # benchmark/research material and maintainer-only scripts inside a skill
 # directory unless a selected capability explicitly needs a particular file.
-# (For example, agile-v-sop-adapter/validate.py is a documented project CI
+# (For example, skills/agile-v-sop-adapter/validate.py is a documented project CI
 # helper referenced by its SKILL.md and stays packaged.)
 EXCLUDED_DIRS = {"tests", "examples", "benchmarks", "scripts"}
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)

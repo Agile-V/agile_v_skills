@@ -260,4 +260,4 @@ See [Review Lenses and Bounded Loops](21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md).
 - Template: [templates/agile-v/CONTROL_MATRIX.example.yaml](../../templates/agile-v/CONTROL_MATRIX.example.yaml)
 - Schema: [schemas/CONTROL_MATRIX.schema.json](../../schemas/CONTROL_MATRIX.schema.json)
 - Schemas index: [01_SCHEMAS.md](01_SCHEMAS.md)
-- Skill: [agile-v-control-matrix/SKILL.md](../../agile-v-control-matrix/SKILL.md)
+- Skill: [agile-v-control-matrix/SKILL.md](../../skills/agile-v-control-matrix/SKILL.md)

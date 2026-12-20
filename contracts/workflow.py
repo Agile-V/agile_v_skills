@@ -1750,7 +1750,7 @@ def workflow_profile_findings(profile: dict, skills: dict[str, dict], *, packagi
                     findings.append(finding("PROFILE_DOMAIN_TYPE", "domain_build entries must be skill names", path="domain_build"))
                 elif skill not in skills:
                     findings.append(finding("PROFILE_UNKNOWN_DOMAIN", f"unknown domain build skill {skill}", skill=skill))
-                elif not str(skills[skill].get("path", "")).startswith("domains/"):
+                elif not skill.startswith("build-agent-"):
                     findings.append(finding("PROFILE_DOMAIN_PATH", f"{skill} is not a domain build skill", skill=skill))
                 else:
                     if draft_unapproved(skill):

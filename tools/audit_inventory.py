@@ -216,7 +216,7 @@ def build_inventory() -> dict:
         "root": {
             "directories": len(root_dirs),
             "skill_directories": len(root_skill_entries),
-            "domain_skill_directories": len(list((ROOT / "domains").glob("*/SKILL.md"))),
+            "domain_skill_directories": sum(1 for p in (ROOT / "skills").glob("*/SKILL.md") if p.parent.name.startswith("build-agent-")),
             "nested_skill_directories": len(list((ROOT / "skills").glob("*/SKILL.md"))),
         },
         "catalog": {

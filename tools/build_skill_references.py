@@ -99,11 +99,12 @@ def render(target_skill: str, reference: str, source_skill: str, skills: dict[st
         f"{header}\n"
         f"# {title}\n\n"
         f"> Absorbed reference module for `{target_skill}`. The canonical role contract is "
-        f"`{Path(entry['path']).parent.as_posix()}`; this in-package copy keeps the retained "
+        f"`{source_skill}`; this in-package copy keeps the retained "
         f"entry self-contained when installed without the legacy skill directory.\n\n"
         f"{_body(source_dir)}"
     )
-    return ROOT / target_skill / reference, content
+    target_dir = ROOT / Path(skills[target_skill]["path"]).parent
+    return target_dir / reference, content
 
 
 def build() -> tuple[list[tuple[Path, str]], list[str]]:

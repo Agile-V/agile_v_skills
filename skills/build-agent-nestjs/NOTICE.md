@@ -58,7 +58,7 @@ SOFTWARE.
 To sync with upstream updates:
 
 ```bash
-cd domains/build-agent-nestjs/upstream
+cd skills/build-agent-nestjs/upstream
 git pull origin main
 # Review changes and update SKILL.md if new patterns emerge
 ```

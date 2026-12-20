@@ -1,5 +1,5 @@
 # Human Oversight Case. Copy to `.agile-v/HUMAN_OVERSIGHT_CASE_<task_id>.yaml`.
-# See agile-v-human-oversight/SKILL.md for field meaning and halt conditions.
+# See skills/agile-v-human-oversight/SKILL.md for field meaning and halt conditions.
 # A claim with an unresolved material defeater cannot be marked "supported".
 
 schema_version: "1.0"

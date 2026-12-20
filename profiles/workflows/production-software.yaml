@@ -46,7 +46,7 @@ stages:
   evolve:
     - agile-v-lifecycle
 conditional:
-  existing_system:  # absorbed modules live in agile-v-pipeline/references/brownfield/
+  existing_system:  # absorbed modules live in skills/agile-v-pipeline/references/brownfield/
     - system-understanding-agent
     - impact-analysis-agent
     - regression-selection-agent

@@ -1,4 +1,4 @@
-<!-- Generated from agile-v-quality-gates/SKILL.md (version 2.4, status released) by tools/build_skill_references.py; source digest: sha256:ac48b551ea0a85001a5705f4027f49598bee0cfd4a091e3b73e9622e0d82a247. Do not edit this copy; change the canonical source and regenerate. -->
+<!-- Generated from skills/agile-v-quality-gates/SKILL.md (version 2.4, status released) by tools/build_skill_references.py; source digest: sha256:ac48b551ea0a85001a5705f4027f49598bee0cfd4a091e3b73e9622e0d82a247. Do not edit this copy; change the canonical source and regenerate. -->
 
 # Quality gates and Definition of Done rules
 

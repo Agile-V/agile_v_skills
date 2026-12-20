@@ -377,7 +377,7 @@ The `upstream/` directory contains the original `Kadajett/agent-nestjs-skills` c
 
 **Updating Upstream:**
 ```bash
-cd domains/build-agent-nestjs/upstream
+cd skills/build-agent-nestjs/upstream
 git pull origin main
 # Review changes and update main SKILL.md if new patterns emerge
 ```

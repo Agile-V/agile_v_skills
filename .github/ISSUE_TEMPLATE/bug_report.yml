@@ -11,7 +11,7 @@ body:
     id: location
     attributes:
       label: Affected file or skill
-      placeholder: "agile-v-core/SKILL.md or schemas/..."
+      placeholder: "skills/agile-v-core/SKILL.md or schemas/..."
     validations:
       required: true
   - type: input

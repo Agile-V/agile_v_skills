@@ -394,7 +394,7 @@ def test_formal_revalidation_triggers_and_aibom_boundary_are_documented():
     triggers = (ROOT / "docs" / "ai-bom-revalidation-triggers.md").read_text(encoding="utf-8")
     assert "proof_checker_changed" in triggers
     assert "does **not** trigger revalidation" in triggers
-    aibom = (ROOT / "agile-v-aibom" / "SKILL.md").read_text(encoding="utf-8")
+    aibom = (ROOT / "skills" / "agile-v-aibom" / "SKILL.md").read_text(encoding="utf-8")
     assert "proof-generator and checker identity" in aibom
     text = (ROOT / "docs" / "agile-v-runtime" / "23_FORMAL_ASSURANCE.md").read_text(encoding="utf-8")
     assert "Adapter **not implemented here**" in text

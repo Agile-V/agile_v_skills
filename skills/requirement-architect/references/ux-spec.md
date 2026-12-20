@@ -1,4 +1,4 @@
-<!-- Generated from ux-spec-author/SKILL.md (version 1.4, status released) by tools/build_skill_references.py; source digest: sha256:6b529cd2570ce7e1bf8b1fae71c5d59cb1a4cdf57431b1c7b286d730d1384dd1. Do not edit this copy; change the canonical source and regenerate. -->
+<!-- Generated from skills/ux-spec-author/SKILL.md (version 1.4, status released) by tools/build_skill_references.py; source digest: sha256:6b529cd2570ce7e1bf8b1fae71c5d59cb1a4cdf57431b1c7b286d730d1384dd1. Do not edit this copy; change the canonical source and regenerate. -->
 
 # UX specification and accessibility constraints
 

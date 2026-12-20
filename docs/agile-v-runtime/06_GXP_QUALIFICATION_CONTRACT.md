@@ -3,7 +3,7 @@
 > **Status:** Draft companion contract for the `agile-v-gxp-qualification` skill.
 > This Agile V profile supports structured qualification and validation evidence. It does not determine legal applicability, replace controlled procedures, provide technical Part 11 controls, or establish regulatory compliance.
 
-This document defines the machine-checkable evidence contracts a consuming runtime relies on when qualification is enabled. The skill (`agile-v-gxp-qualification/SKILL.md`) is the normative narrative; the schemas are the evidence contract.
+This document defines the machine-checkable evidence contracts a consuming runtime relies on when qualification is enabled. The skill (`skills/agile-v-gxp-qualification/SKILL.md`) is the normative narrative; the schemas are the evidence contract.
 
 ## Evidence stages, not agents
 

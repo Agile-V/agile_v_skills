@@ -14,10 +14,10 @@ For example, install `core-minimal` from a checkout:
 
 ```bash
 mkdir -p .cursor/skills
-cp -R agile-v-core requirement-architect logic-gatekeeper .cursor/skills/
+cp -R skills/agile-v-core skills/requirement-architect skills/logic-gatekeeper .cursor/skills/
 ```
 
-For a production software change, prefer `production-delivery`; for other implementation work, use `verified-build` or `existing-repo`. Add one domain directory such as `domains/build-agent-python`. Copy nested existing-repository skills from `skills/` as individual directories. Do not invent `.cursor/rules/*.mdc` equivalents; copy the Agent Skills directories containing their authoritative `SKILL.md` contracts.
+For a production software change, prefer `production-delivery`; for other implementation work, use `verified-build` or `existing-repo`. Add one domain directory such as `skills/build-agent-python`. All skills are individual directories under `skills/`. Do not invent `.cursor/rules/*.mdc` equivalents; copy the Agent Skills directories containing their authoritative `SKILL.md` contracts.
 
 Available profiles:
 

@@ -27,6 +27,6 @@ def test_automated_compliance_value_label_is_not_used() -> None:
 
 
 def test_core_skill_uses_bounded_replacement_and_disclaimer() -> None:
-    core = _normalized((ROOT / "agile-v-core" / "SKILL.md").read_text(encoding="utf-8"))
+    core = _normalized((ROOT / "skills" / "agile-v-core" / "SKILL.md").read_text(encoding="utf-8"))
     assert "automated assurance evidence" in core
     assert "does not itself establish conformity certification regulatory approval or legal compliance" in core

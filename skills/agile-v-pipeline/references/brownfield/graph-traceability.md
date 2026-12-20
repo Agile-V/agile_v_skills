@@ -2,7 +2,7 @@
 
 # Requirement, component and test traceability
 
-> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `skills/graph-traceability-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
+> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `graph-traceability-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
 
 ## Purpose
 

@@ -18,7 +18,7 @@
         "required": ["retained", "reference", "status"],
         "properties": {
           "retained": {"$ref": "#/$defs/skillName"},
-          "reference": {"type": "string", "pattern": "^[a-z0-9-]+/references/[a-z0-9/_-]+\\.md$"},
+          "reference": {"type": "string", "pattern": "^skills/[a-z0-9-]+/references/[a-z0-9/_-]+\\.md$"},
           "status": {"enum": ["legacy-shim", "deprecated"]}
         }
       }
@@ -58,7 +58,7 @@
       "required": ["name", "path", "version", "status", "category", "routing"],
       "properties": {
         "name": {"$ref": "#/$defs/skillName"},
-        "path": {"type": "string", "pattern": "^(?:domains/|skills/)?[a-z0-9]+(?:-[a-z0-9]+)*/SKILL\\.md$"},
+        "path": {"type": "string", "pattern": "^skills/[a-z0-9]+(?:-[a-z0-9]+)*/SKILL\\.md$"},
         "version": {"$ref": "#/$defs/version"},
         "status": {"enum": ["released", "draft"]},
         "category": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
