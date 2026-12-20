@@ -12,7 +12,8 @@ from tools._common import ROOT, load_json
 
 PROFILES = b.load_profiles()
 SKILLS = b.catalog_skills()
-STABLE = {"agile-v-core", "agile-v-verified-build", "agile-v-production-delivery", "agile-v-regulated", "agile-v-embedded"}
+STABLE = {"agile-v-core", "agile-v-verified-build", "agile-v-production-delivery",
+          "agile-v-production-delivery-legacy", "agile-v-regulated", "agile-v-embedded"}
 
 
 def test_vendored_agent_plugins_schemas_are_unmodified():

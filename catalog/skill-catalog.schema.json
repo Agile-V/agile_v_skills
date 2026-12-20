@@ -8,6 +8,21 @@
   "properties": {
     "$schema": {"const": "./skill-catalog.schema.json"},
     "schema_version": {"const": "1.0"},
+    "aliases": {
+      "description": "Legacy skill IDs absorbed into a retained standard-pack entry. The alias maps the old name to the retained entry and its generated on-demand reference module; no public skill ID or install path is removed, and authority is not silently changed.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/skillName"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["retained", "reference", "status"],
+        "properties": {
+          "retained": {"$ref": "#/$defs/skillName"},
+          "reference": {"type": "string", "pattern": "^[a-z0-9-]+/references/[a-z0-9/_-]+\\.md$"},
+          "status": {"enum": ["legacy-shim", "deprecated"]}
+        }
+      }
+    },
     "skills": {
       "type": "array",
       "items": {"$ref": "#/$defs/skill"}

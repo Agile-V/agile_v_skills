@@ -459,8 +459,8 @@ def test_a2_12_doc_19_route_applies_d2_d4_d6() -> None:
     text = DOC19.read_text()
     table = text[text.index("## 2. Canonical"):text.index("`Gate 1` authorizes")]
     rows = {line.split("|")[1].strip(): line for line in table.splitlines() if line.startswith("| `")}
-    assert "agile-v-control-matrix" not in rows["`classify`"]
-    assert "agile-v-control-matrix" in rows["`plan`"]
+    assert "control-matrix" not in rows["`classify`"]
+    assert "control-matrix" in rows["`plan`"]
     assert "observability-planner" in rows["`specify`"] and "release-manager" in rows["`specify`"]
     assert "test-designer" in rows["`build`"] and "test-designer" in rows["`prove`"]
     assert "observability-planner" in rows["`release`"]

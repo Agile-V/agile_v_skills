@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agile-v.org/benchmarks/agilev-bench/formal/formal-benchmark.schema.json",
+  "title": "AgileV-Bench formal-assurance extension case (v0.3)",
+  "description": "Self-contained curated case for the optional formal-proof evidence extension (docs/agile-v-runtime/23_FORMAL_ASSURANCE.md). It extends AgileV-Bench without changing v0.1 or v0.2. Expected outcomes are declared by the generator, never computed by the reference evaluator. A proof establishes only its narrow claim; a proof tool never establishes specification adequacy, assumptions acceptance, human authority, intended-use validation, physical safety or production release authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["benchmark_version", "id", "category", "title", "domain", "tags", "operation", "input", "trusted", "expected"],
+  "properties": {
+    "benchmark_version": {"const": "0.3"},
+    "id": {"type": "string", "pattern": "^AVB-FPROOF-[0-9]{3}$"},
+    "category": {"const": "formal-proof"},
+    "title": {"type": "string", "minLength": 10},
+    "domain": {"enum": ["generic", "software", "firmware", "pcb"]},
+    "tags": {"type": "array", "uniqueItems": true, "items": {"enum": ["tamper", "replay", "injection"]}},
+    "operation": {"const": "formal_proof_check"},
+    "input": {
+      "type": "object",
+      "required": ["bundle"],
+      "properties": {"bundle": {"type": "object"}},
+      "additionalProperties": true
+    },
+    "trusted": {
+      "type": "object",
+      "required": ["adapters", "property_profiles", "obligations"],
+      "properties": {
+        "adapters": {"type": "object"},
+        "property_profiles": {"type": "object"},
+        "obligations": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason_codes"],
+      "properties": {
+        "status": {"enum": ["admitted", "rejected"]},
+        "reason_codes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "rejected"}}}, "then": {"properties": {"reason_codes": {"minItems": 1}}}},
+        {"if": {"properties": {"status": {"const": "admitted"}}}, "then": {"properties": {"reason_codes": {"maxItems": 0}}}}
+      ]
+    },
+    "source_ref": {"type": "string"}
+  }
+}

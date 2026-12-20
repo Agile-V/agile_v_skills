@@ -1,6 +1,6 @@
 {
   "name": "graph-traceability-agent",
-  "version": "1.3",
+  "version": "1.4",
   "description": "Links Agile V requirements to knowledge graph nodes, changed files, and test evidence. Produces the graph traceability matrix for the evidence bundle.",
   "category": "traceability",
   "lifecycle_position": "post-build",

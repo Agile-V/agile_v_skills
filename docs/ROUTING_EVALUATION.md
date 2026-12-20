@@ -14,9 +14,12 @@ repository tests validate the semantics:
 - a positive prompt does not contain its own skill's negative trigger;
 - the curated corpus (`tests/fixtures/routing/core_cases.yaml`) routes through
   the deterministic keyword router in `contracts/workflow.py`;
-- every routing target is included in the `agile-v-production-delivery`
-  package, so a route does not lead to a skill that the default profile does
-  not install.
+- every routing target is included in a stable installation package
+  (`agile-v-production-delivery` for the ten default entries, or the
+  `agile-v-regulated` / `agile-v-production-delivery-legacy` compatibility
+  packages for conditional assurance roles), so a route does not lead to a
+  skill that no stable package installs. Absorbed role references ship inside
+  the ten default entries.
 
 This is a **routing-metadata regression test**. It is not a live host/model
 routing evaluation and it is not a measurement of how a model or host selects
@@ -65,3 +68,14 @@ Risk floors, independent challenge and evidence requirements cannot be omitted
 to meet a context budget. Measure with the method in [`PERFORMANCE.md`](../PERFORMANCE.md);
 do not compare static reading estimates with observed provider usage without
 labelling the difference.
+
+## Behavioral evaluation protocol
+
+A separate frozen behavioral corpus exists for future live model comparison:
+`tests/fixtures/skill_behavior/` (protocol 1.0, 12 development and 13
+held-out rubric-labelled cases across routing, requirements, build,
+verification, release/operations and context/security) and the offline scorer
+`tools/eval_skill_behavior.py`. **Live host/model evaluation is `NOT_EXECUTED`**;
+the scorer validates records and computes counts only. This is evaluation
+metadata, not a new assurance contract, and the 25 static routing cases above
+remain unchanged.

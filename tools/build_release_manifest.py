@@ -36,6 +36,7 @@ GENERATOR_VERSION = "1.1"
 DIGESTS = ROOT / "release" / "assurance-digests.json"
 SCHEMA = ROOT / "release" / "ASSURANCE_RELEASE_MANIFEST.schema.json"
 WORKFLOW_BENCH_MANIFEST = ROOT / "benchmarks" / "agilev-bench" / "workflow" / "v0.2" / "manifest.json"
+FORMAL_BENCH_MANIFEST = ROOT / "benchmarks" / "agilev-bench" / "formal" / "v0.3" / "manifest.json"
 
 # Where each contracts/versions.yaml key is defined. Schema keys must equal the
 # schema's schema_version const; document keys must exist and, when the
@@ -67,6 +68,7 @@ CONTRACT_SOURCES = {
     "cycle_review_contract": DOCS / "22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md",
     "workflow_profiles": ROOT / "profiles" / "workflows" / "workflow-profile.schema.json",
     "extension_manifest_contract": ROOT / "extensions" / "manifest.schema.json",
+    "formal_assurance": DOCS / "23_FORMAL_ASSURANCE.md",
     "requirements": "REQUIREMENTS", "trace_graph": "TRACE_GRAPH", "approval": "APPROVAL",
     "approval_v2": "APPROVAL.v2", "evidence_bundle": "EVIDENCE_BUNDLE", "evidence_bundle_v2": "EVIDENCE_BUNDLE.v2",
     "gate_receipt": "GATE_RECEIPT", "exception_decision": "EXCEPTION_DECISION",
@@ -79,6 +81,7 @@ CONTRACT_SOURCES = {
     "workflow_status": "WORKFLOW_STATUS", "definition_of_done": "DEFINITION_OF_DONE",
     "definition_of_done_result": "DEFINITION_OF_DONE_RESULT",
     "operational_acceptance": "OPERATIONAL_ACCEPTANCE", "cycle_review": "CYCLE_REVIEW",
+    "formal_proof_evidence": "FORMAL_PROOF_EVIDENCE",
 }
 
 
@@ -118,6 +121,9 @@ def conformance_corpus_files() -> list[Path]:
                   "benchmarks/agilev-bench/*.schema.json", "benchmarks/agilev-bench/workflow/*.schema.json",
                   "benchmarks/agilev-bench/workflow/*.md", "benchmarks/agilev-bench/workflow/v0.2/*.json",
                   "benchmarks/agilev-bench/workflow/v0.2/*.md", "benchmarks/agilev-bench/workflow/v0.2/cases/*/*.json",
+                  "benchmarks/agilev-bench/formal/*.schema.json", "benchmarks/agilev-bench/formal/*.md",
+                  "benchmarks/agilev-bench/formal/v0.3/*.json", "benchmarks/agilev-bench/formal/v0.3/cases/*/*.json",
+                  "tests/fixtures/formal/*.json",
                   "extensions/manifest.schema.json", "extensions/*/extension.yaml", "extensions/*/*.md")
 
 
@@ -152,6 +158,7 @@ def digests() -> dict:
         "conformance_corpus_digest": tree_digest(conformance_corpus_files()),
         "benchmark_corpus_digest": load_json(ROOT / "benchmarks" / "agilev-bench" / "manifests" / "v0.1.json")["corpus_digest"],
         "workflow_benchmark_corpus_digest": load_json(WORKFLOW_BENCH_MANIFEST)["corpus_digest"],
+        "formal_benchmark_corpus_digest": load_json(FORMAL_BENCH_MANIFEST)["corpus_digest"],
         "agent_plugin_profiles_digest": sha256_file(ROOT / "packaging" / "agent-plugins" / "profiles.yaml"),
         "runtime_conformance_claim": "none",
         "generator_version": GENERATOR_VERSION,

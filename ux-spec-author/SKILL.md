@@ -3,7 +3,7 @@ name: ux-spec-author
 description: Converts UX/design intent into testable design specifications that feed requirements. Use when defining user flows, accessibility, or design constraints.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.3"
+  version: "1.4"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -204,3 +204,12 @@ Produce:
 3. **Design Approval** — Stakeholder sign-off before handoff
 
 Design is not afterthought — it's **first-class input to requirements**. Accessibility and performance are CRITICAL requirements that block release if violated.
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `requirement-architect/references/ux-spec.md` (digest-pinned, on demand) for the retained
+`requirement-architect` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.

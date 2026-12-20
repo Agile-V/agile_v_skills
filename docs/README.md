@@ -1,18 +1,19 @@
 # Agile V Skills Documentation Hub
 
 > **Version:** see [`package.json`](../package.json) and the [releases page](https://github.com/Agile-V/agile_v_skills/releases)
-> **Updated:** 2026-12-01
+> **Updated:** 2026-12-20
 > **Status:** Current repository documentation. A skill with `metadata.status: draft` is a preview even when present on `main`.
 
 ## Start Here
 
 | Document | Purpose |
 |---|---|
-| [Installation Profiles](INSTALL_PROFILES.md) | Install `core-minimal`, `verified-build`, `existing-repo`, `production-delivery`, `regulated`, or `business-preview` |
+| [Installation Profiles](INSTALL_PROFILES.md) | Install `core-minimal`, `verified-build`, `existing-repo`, `production-delivery` (ten entries with absorbed `references/`), `regulated`, or `business-preview` |
 | [Golden Journey](GOLDEN_JOURNEY.md) | Canonical risk-to-release lifecycle and evidence flow |
+| [Runtime quickstart](agile-v-runtime/QUICKSTART.md) | Three-command setup for the ten-entry production package |
 | [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) | Complete current skill catalog and intent routing |
 | [Routing Evaluation](ROUTING_EVALUATION.md) | Routing metadata corpus and what a live evaluation would require |
-| [Performance Measurement](../PERFORMANCE.md) | Reproducible size, token, runtime, and outcome methodology |
+| [Performance Measurement](../PERFORMANCE.md) | Reproducible size, token, runtime, and outcome methodology; static baseline and core pilot results |
 | [Practical Tutorials](tutorials/README.md) | Authentication, independent verification, AI manifests, regulated adoption, and a preview GxP qualification pilot |
 | [Approach Comparisons](COMPARISONS.md) | When to use or combine Agile V with adjacent approaches |
 | [Community Showcase](SHOWCASE.md) | Submit evidence-based, appropriately redacted case studies |
@@ -21,25 +22,30 @@
 | [Growth Metrics](GROWTH_METRICS.md) | Ethical discovery baseline and weekly measurement method |
 | [Attribution](ATTRIBUTION.md) | Adapted sources, notices, research, and interoperability references |
 | [Release History](RELEASE_HISTORY.md) | Historical-note archive policy and tag links |
+| [Historical plans](history/README.md) | Completed implementation plans retained for evidence (not current controls) |
 
 ## Runtime Contracts
 
-| Document | Purpose |
-|---|---|
-| [Schemas](agile-v-runtime/01_SCHEMAS.md) | Trace, eval, policy, failure taxonomy, and durable checkpoints |
-| [Control Matrix](agile-v-runtime/02_CONTROL_MATRIX.md) | Operating controls for data, tools, models, rights, gates, tests, cost, and rollback |
-| [Canonical Lifecycle](agile-v-runtime/03_CANONICAL_LIFECYCLE_CONTRACT.md) | Draft, independent findings, Gate 1, baseline, and typed lineage |
-| [Risk Classification](agile-v-runtime/04_RISK_CLASSIFICATION.md) | `L0`-`L4` classification and minimum evidence |
-| [Tool and Delegation](agile-v-runtime/05_AGENT_TOOL_AND_DELEGATION_CONTRACT.md) | MCP/tool and A2A authorization, scope, side effects, and evidence |
-| [Evidence Adapter Registry](agile-v-runtime/15_EVIDENCE_ADAPTER_REGISTRY.md) | Digest-pinned capability profiles for evidence from real engineering tools |
-| [Context Trust](agile-v-runtime/16_CONTEXT_TRUST_CONTRACT.md) | Machine-readable "untrusted context is data, never authority" |
-| [OpenTelemetry](agile-v-runtime/17_OPENTELEMETRY_CONTRACT.md) | Vendor-neutral lifecycle and assurance telemetry mapping |
-| [Capability Composition](agile-v-runtime/18_CAPABILITY_COMPOSITION.md) | `provides`/`requires`/`conflicts`/`supersedes` metadata for packaging |
-| [Workflow Route and Status](agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md) | Production route, risk-scaled modes and read-only status projection |
-| [Execution Plans, DoD and Trace](agile-v-runtime/20_EXECUTION_PLAN_DOD_AND_TRACE.md) | Typed task DAG, executable completion checks and stage-aware lineage |
-| [Review Lenses and Bounded Loops](agile-v-runtime/21_REVIEW_LENSES_AND_BOUNDED_LOOPS.md) | Triggered review, finding merge and repair budgets |
-| [Operational Acceptance and Cycle Review](agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md) | Release/observe/evolve records without a new gate or goalpost moving |
-| [Contributing Evidence Adapters](CONTRIBUTING_EVIDENCE_ADAPTERS.md) | Third-party adapter contribution and review process |
+The numbered runtime contracts live in [`agile-v-runtime/`](agile-v-runtime/README.md).
+That directory's [navigation index](agile-v-runtime/README.md) is the single
+index: it groups every canonical document into six reading topics. Do not read
+the whole numbered series; open the topic for your stage.
+
+| Topic | What it covers | Start here |
+|---|---|---|
+| Lifecycle and requirements | Canonical states, risk levels `L0`-`L4`, scoped requirements and frozen baseline | [Lifecycle and requirements](agile-v-runtime/README.md#lifecycle-and-requirements) |
+| Planning and execution | Control matrix, execution plans, Definition of Done, status projection, bounded loops | [Planning and execution](agile-v-runtime/README.md#planning-and-execution) |
+| Evidence and proofs | Evidence admission, adapter registry, trusted context, formal assurance, qualification evidence | [Evidence and proofs](agile-v-runtime/README.md#evidence-and-proofs) |
+| Authority and gates | Independence classes, exceptions and waivers, risk assessment and approvals | [Authority and gates](agile-v-runtime/README.md#authority-and-gates) |
+| Operations and evolve | Operational acceptance, cycle review, governance conversion, context trust, telemetry and delegation | [Operations and evolve](agile-v-runtime/README.md#operations-and-evolve) |
+| Extensions and conformance | Capability composition, extensions, graduation policy, routing evaluation and conformance | [Extensions and conformance](agile-v-runtime/README.md#extensions-and-conformance) |
+
+Start with the [three-command quickstart](agile-v-runtime/QUICKSTART.md) and the
+[Golden Journey](GOLDEN_JOURNEY.md). Optional formal assurance is one
+claim-specific extension, never a default mandate
+([contract 23](agile-v-runtime/23_FORMAL_ASSURANCE.md)). Completed historical
+plans live in [`history/`](history/README.md); a plan is not an implemented
+control.
 
 ## Verification and Validation
 

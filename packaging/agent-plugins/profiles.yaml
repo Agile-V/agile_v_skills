@@ -25,9 +25,30 @@ profiles:
       - red-team-verifier
       - agile-v-quality-gates
 
+  # Standard production pack: at most ten discoverable SKILL.md entries.
+  # Absorbed capabilities live as on-demand references/ inside these entries;
+  # legacy role IDs remain installable through agile-v-production-delivery-legacy
+  # or the regulated/embedded packs (no public skill ID was removed).
   - name: agile-v-production-delivery
     channel: stable
-    description: "Agile-V production delivery: the default end-to-end route for changing an existing production software repository, from scoped requirements to release, operations and Evolve."
+    description: "Agile-V production delivery: the default end-to-end route for changing an existing production software repository, from scoped requirements to release, operations and Evolve. Ships ten discoverable entries with absorbed reference modules."
+    include:
+      - agile-v-core
+      - requirement-architect
+      - logic-gatekeeper
+      - agile-v-pipeline
+      - build-agent
+      - test-designer
+      - red-team-verifier
+      - release-manager
+      - observability-planner
+      - agile-v-lifecycle
+
+  # Compatibility pack preserving the v3.11 production-delivery install set.
+  # Retained for one migration release; existing IDs and install paths still work.
+  - name: agile-v-production-delivery-legacy
+    channel: stable
+    description: "Agile-V production delivery (compatibility pack): the pre-v3.12 installation set retaining legacy role IDs for one migration release. Prefer agile-v-production-delivery."
     include:
       - agile-v-core
       - discovery-analyst

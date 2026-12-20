@@ -36,6 +36,12 @@ PLUGIN_SCHEMA_ID = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 EXTENSION_NS = "org.agile-v"
 SOURCE_REPOSITORY = "Agile-V/agile_v_skills"
 EXCLUDED_PARTS = {"__pycache__", ".DS_Store", "node_modules"}
+# Normal plugin installations exclude project-test assets, examples,
+# benchmark/research material and maintainer-only scripts inside a skill
+# directory unless a selected capability explicitly needs a particular file.
+# (For example, agile-v-sop-adapter/validate.py is a documented project CI
+# helper referenced by its SKILL.md and stays packaged.)
+EXCLUDED_DIRS = {"tests", "examples", "benchmarks", "scripts"}
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
 
 
@@ -165,17 +171,32 @@ def git_tree_clean() -> bool | None:
         return None
 
 
+def _is_excluded(rel: Path) -> bool:
+    return any(part in EXCLUDED_PARTS or part.startswith(".") for part in rel.parts) or any(
+        part in EXCLUDED_DIRS for part in rel.parts[:-1]
+    )
+
+
 def _skill_files(skill_dir: Path) -> list[Path]:
     files = []
     for path in sorted(skill_dir.rglob("*")):
         rel = path.relative_to(skill_dir)
-        if any(part in EXCLUDED_PARTS or part.startswith(".") for part in rel.parts):
+        if _is_excluded(rel):
             continue
         if path.is_symlink():
             raise CompositionError(f"{path.relative_to(ROOT)}: symlinks are not packaged")
         if path.is_file():
             files.append(path)
     return files
+
+
+def _excluded_skill_files(skill_dir: Path) -> list[str]:
+    excluded = []
+    for path in sorted(skill_dir.rglob("*")):
+        rel = path.relative_to(skill_dir)
+        if _is_excluded(rel) and not any(part in EXCLUDED_PARTS for part in rel.parts) and path.is_file():
+            excluded.append(rel.as_posix())
+    return excluded
 
 
 def _digest_files(base: Path, files: list[Path]) -> str:
@@ -236,6 +257,7 @@ def build_package(profile: dict, out_dir: Path, *, skills: dict[str, dict], vers
             "skill_status": entry["status"],
             "skill_md_digest": sha256_bytes((source_dir / "SKILL.md").read_bytes()),
             "content_digest": _digest_files(source_dir, files),
+            "excluded_paths": _excluded_skill_files(source_dir),
         })
     shutil.copyfile(ROOT / "LICENSE", root / "LICENSE")
     shutil.copyfile(ROOT / "CHANGELOG.md", root / "CHANGELOG.md")

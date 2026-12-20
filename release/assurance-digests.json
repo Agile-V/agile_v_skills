@@ -1,15 +1,16 @@
 {
-  "agent_plugin_profiles_digest": "sha256:6bf3e683790c91a096bf53c09ced40dd5611f6721515d5bf2207700089c073ba",
+  "agent_plugin_profiles_digest": "sha256:82d160a40d2dca5ffd01480b8b7c244e8e1f37c5f96374fe526690d9bdc661f2",
   "benchmark_corpus_digest": "sha256:9c8a2dfbe886615eda36d220855ebbba3ac0f6040e2117f6062a6a1371906b99",
-  "catalog_content_digest": "sha256:ad2ed96d18fda9490ad43878a292e7081237c5ce6dc0d8552cff829e271676a6",
+  "catalog_content_digest": "sha256:4ce0f8699446edf2f3360f23b3acb613e90d0757e201aecf51e70a42ec1741cd",
   "catalog_ref": "catalog/skills.json",
-  "conformance_corpus_digest": "sha256:7fdbcc3c99c85b3f8113c5ee96120af4d2f741e88f0718179525e9770dad4fd4",
-  "contract_versions_digest": "sha256:a9fb9d62725482ea92599e653e1122cdefd61630b14087a5b9fb6705cd3b35bf",
+  "conformance_corpus_digest": "sha256:426b730bfc8e2fa2f6472c9450e23753f5ca798b39bfc7a68d4618da91210ed8",
+  "contract_versions_digest": "sha256:31c6c7ac9ab2e622644be369e57f3d549e769d0cd8de434ab7e339a5a02c04a7",
   "contract_versions_ref": "contracts/versions.yaml",
-  "evidence_adapter_catalog_digest": "sha256:06ea94433a41029ba4b71e58591964d4e526d1cfd2eee50ee3d932d68f34c6ed",
+  "evidence_adapter_catalog_digest": "sha256:727c0fa6b0b679e2df2c712c204808d23ad18df6d4d826f94ba2eb6577105b0a",
+  "formal_benchmark_corpus_digest": "sha256:f6b393dbe42fd6498515cac610a7070c9e4d54e2004a49299c623af4e89df72d",
   "generator_version": "1.1",
-  "profiles_digest": "sha256:a7d1da13787318f4fcd3c0371433764f96570d4162bee9412d4795c3b7d3a49c",
-  "reference_semantics_digest": "sha256:5663ff0f18109a64407efae04665fcf845b6bfa5a1ebcb69f881b13c32605b0f",
+  "profiles_digest": "sha256:3869d094e99251ef707f6f5e3c398d95926fc0632b74a09cffb3a7d7a0abcf6e",
+  "reference_semantics_digest": "sha256:311dd8731b8db0e1ebf5498e35b523e00abbe112ef7ade9bd2f256d7048b8f6b",
   "repository": "Agile-V/agile_v_skills",
   "runtime_conformance_claim": "none",
   "schemas": [
@@ -35,6 +36,7 @@
     "schemas/EVIDENCE_SOURCE_PROFILE.schema.json",
     "schemas/EXCEPTION_DECISION.schema.json",
     "schemas/EXECUTION_PLAN.schema.json",
+    "schemas/FORMAL_PROOF_EVIDENCE.schema.json",
     "schemas/GATE_RECEIPT.schema.json",
     "schemas/GOVERNANCE_CONVERSION.schema.json",
     "schemas/OPERATIONAL_ACCEPTANCE.schema.json",
@@ -61,6 +63,6 @@
     "schemas/VERIFICATION_SUMMARY.schema.json",
     "schemas/WORKFLOW_STATUS.schema.json"
   ],
-  "schemas_digest": "sha256:ea433004867e4ba221ef4db1619881d7dd1a68a0b288c6678fc2d97b1498effb",
+  "schemas_digest": "sha256:ec9d61861f8c6b74651f18ca97db46392c240c671508e8e6a8b6ac16f229f24e",
   "workflow_benchmark_corpus_digest": "sha256:8d86ac21378999e98faac4ab0616023efc2813ae101ca95b629d8a08b68e827d"
 }

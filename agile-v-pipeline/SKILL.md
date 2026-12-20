@@ -3,10 +3,10 @@ name: agile-v-pipeline
 description: Orchestration pipeline, wave execution, handoff protocols, and checkpoint types for the Agile V canonical lifecycle (5 pipeline stages; 8 user-facing route stages). Load when orchestrating multi-agent pipelines or managing stage transitions.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.8"
+  version: "1.9"
   standard: "Agile V"
   author: agile-v.org
-  sections_index: ["Pipeline", "Production Route", "Execution Plan", "Status Projection", "Handoffs", "Stage Failure Handling", "Wave Execution", "Checkpoint Types"]
+  sections_index: ["Pipeline", "Production Route", "Absorbed Reference Modules", "Execution Plan", "Status Projection", "Handoffs", "Stage Failure Handling", "Wave Execution", "Checkpoint Types"]
   adapted_from:
     - name: "Get Shit Done (GSD)"
       url: "https://github.com/gsd-build/get-shit-done"
@@ -35,15 +35,39 @@ For an existing production software repository, the default route is
 (`classify` is the `agile-v-core` risk classification; the route profile starts
 at `specify`). The route is a presentation and installation convenience over
 the canonical states above, never a new risk classification or waiver
-(`docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md`). In `plan`, apply
-`agile-v-control-matrix` (Directive 10). Test design starts at `build` beside
-implementation; test execution and independent verification are `prove`.
+(`docs/agile-v-runtime/19_WORKFLOW_ROUTE_AND_STATUS.md`). In `plan`, apply the
+control-matrix rules (`references/control-matrix.md`; standalone compatibility
+ID `agile-v-control-matrix`, Directive 10). Test design starts at `build`
+beside implementation; test execution and independent verification are `prove`.
 
 The Observability Planner (with the Release Manager) drafts the operational
 acceptance slice with the requirement revision before Gate 1; the Requirement
 Architect includes it in the revision presented at Gate 1. During `plan`, only
 confirm it still matches the frozen baseline. Record contract: see
 `release-manager` § Operational Acceptance.
+
+## Absorbed Reference Modules
+
+The standard ten-entry production package keeps the control matrix and the
+existing-repository guidance as on-demand copies inside this directory. Load
+only the modules the change actually needs; each keeps its original role
+boundaries and attribution:
+
+| Module | Canonical role (legacy install ID) | Use when |
+|---|---|---|
+| `references/control-matrix.md` | `agile-v-control-matrix` | A non-trivial task needs the control matrix, bounded repair loops or extension trust checks (Directive 10) |
+| `references/brownfield/system-understanding.md` | `system-understanding-agent` | Gate 0: the change modifies an existing repository or unknown architecture |
+| `references/brownfield/impact-analysis.md` | `impact-analysis-agent` | Before implementation: map the change to graph nodes, files, interfaces and tests |
+| `references/brownfield/regression-selection.md` | `regression-selection-agent` | Existing behavior must not break; select linked regression tests and flag gaps |
+| `references/brownfield/graph-traceability.md` | `graph-traceability-agent` | Link requirements to components, files and tests for stage-aware trace |
+| `references/brownfield/diff-evidence.md` | `diff-evidence-agent` | After implementation: compare predicted impact with the actual diff and risk delta |
+
+Absorbing these modules does not merge roles into the orchestrator: the
+existing-repository outputs remain reviewable evidence inputs, and any
+independent role required by local policy (for example `compliance-auditor`)
+is still installed and routed separately. Optional formal obligations are
+planned here as bounded tasks; the trusted accepted obligation (not a task
+note) binds proof evidence (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`).
 
 ## Execution Plan
 
@@ -62,7 +86,9 @@ If the Agile V checker is not available in this workspace, record the check as `
   only through a dependency), and no orphan tasks except a
   `kind: supporting_change` task with an `authorization_ref`.
 - Author the task's Definition of Done policy with the `test-designer` at plan
-  time, before build and outside the Build Agent's `write_scope` (see
+  time, before build and outside the Build Agent's `write_scope` (see the
+  quality-gates reference `references/quality-gates.md` in the
+  `red-team-verifier` skill; standalone compatibility ID
   `agile-v-quality-gates` § Definition of Done Gate).
 - The plan digest is canonical; a material plan change re-enters the lifecycle.
 - The execution plan is separate from the system knowledge graph. Do not

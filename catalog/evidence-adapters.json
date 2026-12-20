@@ -82,6 +82,16 @@
       "status": "candidate"
     },
     {
+      "adapter_id": "EAD-lean-formal-proof-v1",
+      "adapter_version": "1",
+      "evidence_type": "formal_proof",
+      "historical": false,
+      "owner": "Agile-V",
+      "profile_digest": "sha256:bbfc341d17e9378e21921115017d06e055184e8886103cb5ad2ccdc0ab380893",
+      "profile_path": "profiles/evidence-sources/lean-formal-proof-v1.yaml",
+      "status": "candidate"
+    },
+    {
       "adapter_id": "EAD-otel-genai-trace-v1",
       "adapter_version": "1",
       "evidence_type": "telemetry_trace",
@@ -100,6 +110,16 @@
       "profile_digest": "sha256:013e364dfa4309acc7b99e6c24f9a0cab24b7122868d96bff5a20ad72ca7de05",
       "profile_path": "profiles/evidence-sources/pytest-junit-v1.yaml",
       "status": "candidate"
+    },
+    {
+      "adapter_id": "EAD-rattle-experimental-v1",
+      "adapter_version": "1",
+      "evidence_type": "formal_proof",
+      "historical": false,
+      "owner": "Agile-V",
+      "profile_digest": "sha256:558103fbc2b0b3331155e78d9b507c74649fb2ee64f41fba568bfb1dcb519d48",
+      "profile_path": "profiles/evidence-sources/rattle-experimental-v1.yaml",
+      "status": "experimental"
     },
     {
       "adapter_id": "EAD-renode-simulation-v1",
@@ -160,6 +180,33 @@
       "profile_digest": "sha256:1bd2700d6b8f4097a26cf5c10e2bde32a3d87710e2415e7be2aae42c80625859",
       "profile_id": "EVP-firmware-hil-L4",
       "profile_path": "profiles/evidence-properties/firmware-hil-L4.yaml",
+      "risk_level": "L4",
+      "status": "candidate"
+    },
+    {
+      "claim_type": "formal_property",
+      "owner": "Agile-V",
+      "profile_digest": "sha256:7f9c858cfdc651ae9cac28940e057800d83a27af22f62870a9051e5b9fdbafb3",
+      "profile_id": "EVP-formal-property-L2",
+      "profile_path": "profiles/evidence-properties/formal-property-L2.yaml",
+      "risk_level": "L2",
+      "status": "candidate"
+    },
+    {
+      "claim_type": "formal_property",
+      "owner": "Agile-V",
+      "profile_digest": "sha256:e41feac122ab41b05794fc518b33d1ab61fe1d46edb6a32b6f958af8899eb823",
+      "profile_id": "EVP-formal-property-L3",
+      "profile_path": "profiles/evidence-properties/formal-property-L3.yaml",
+      "risk_level": "L3",
+      "status": "candidate"
+    },
+    {
+      "claim_type": "formal_property",
+      "owner": "Agile-V",
+      "profile_digest": "sha256:cc4e4b8e65c80a1e3982e90f1a47f96e6bd83d4670c369cd6eaeaa22b3642887",
+      "profile_id": "EVP-formal-property-L4",
+      "profile_path": "profiles/evidence-properties/formal-property-L4.yaml",
       "risk_level": "L4",
       "status": "candidate"
     },

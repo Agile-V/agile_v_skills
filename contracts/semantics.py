@@ -646,13 +646,246 @@ def _resolve(resolver, args, code: str, findings: list[dict], **locator):
         return None
 
 
+FORMAL_PROOF_PROPERTIES = frozenset({
+    "proof_checked", "statement_bound", "proof_scope_identified",
+    "assumption_inventory_present", "toolchain_bound",
+})
+# Properties a proof tool may never establish (contract 23 section 4).
+FORMAL_PROOF_FORBIDDEN_PROPERTIES = frozenset({
+    "assumptions_accepted", "complete_security", "executable_refinement", "human_authority",
+    "independent_verification", "intended_use_validated", "intended_use_validation",
+    "model_correctness", "organizational_independence", "physical_safety",
+    "production_release_authorized", "regulatory_compliance", "semantic_correctness",
+    "specification_adequate", "target_equivalence",
+})
+# Research-only tooling that is never a production eligibility source.
+RESEARCH_ONLY_PROOF_TOOLS = frozenset({"rattle"})
+# Only a checked proof is admitted; unproved/dev/solver/bounded modes never pass.
+FORMAL_PROOF_ACCEPTED_MODES = frozenset({"checked_proof"})
+_DIGEST_PATTERN = re.compile(r"^sha256:[a-f0-9]{64}$")
+
+
+def _proof_digest(value) -> bool:
+    return isinstance(value, str) and bool(_DIGEST_PATTERN.fullmatch(value))
+
+
+def _canonical_digest(value) -> str:
+    """SHA-256 of canonical JSON (sorted keys, compact separators, ASCII)."""
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=True, allow_nan=False).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+def _accepted_obligation_errors(record: dict) -> list[str]:
+    """Validate the trusted accepted-obligation record shape (fail closed)."""
+    errors: list[str] = []
+    required_strings = ("obligation_ref", "claim_ref", "requirement_ref", "theorem_ref", "subject_scope")
+    for field in required_strings:
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            errors.append(f"obligation record missing {field}")
+    for field in ("statement_digest", "specification_digest", "accepted_axiom_inventory_digest"):
+        if not _proof_digest(record.get(field)):
+            errors.append(f"obligation record missing valid {field}")
+    allowed_scopes = record.get("allowed_subject_scopes", [record.get("subject_scope")])
+    if (not isinstance(allowed_scopes, list) or not allowed_scopes
+            or any(not isinstance(item, str) for item in allowed_scopes)):
+        errors.append("obligation record has invalid allowed_subject_scopes")
+    tools = record.get("permitted_tools")
+    if not isinstance(tools, list) or not tools:
+        errors.append("obligation record missing permitted_tools")
+    else:
+        for entry in tools:
+            if (not isinstance(entry, dict) or not isinstance(entry.get("tool_id"), str)
+                    or not entry["tool_id"] or not _proof_digest(entry.get("toolchain_digest"))
+                    or not _proof_digest(entry.get("configuration_digest"))):
+                errors.append("obligation record has malformed permitted_tools entry")
+    assumptions = record.get("accepted_assumptions")
+    if not isinstance(assumptions, list):
+        errors.append("obligation record missing accepted_assumptions")
+    else:
+        for entry in assumptions:
+            if (not isinstance(entry, dict) or not isinstance(entry.get("ref"), str)
+                    or not entry["ref"] or not _proof_digest(entry.get("digest"))
+                    or not isinstance(entry.get("disposition_ref"), str)
+                    or not entry["disposition_ref"]):
+                errors.append("obligation record has malformed accepted_assumptions entry")
+    required_obligations = record.get("required_obligations")
+    if (not isinstance(required_obligations, list) or not required_obligations
+            or any(not isinstance(item, str) or not item for item in required_obligations)):
+        errors.append("obligation record missing required_obligations")
+    # F1: an independent logic-gatekeeper review of coverage, domain
+    # assumptions and non-vacuity must exist before the obligation is accepted.
+    if not isinstance(record.get("non_vacuity_review_ref"), str) or not record["non_vacuity_review_ref"].strip():
+        errors.append("obligation record missing non_vacuity_review_ref")
+    if not (_proof_digest(record.get("dependency_manifest_digest"))
+            or (isinstance(record.get("accepted_dependency_manifest_digests"), list)
+                and record["accepted_dependency_manifest_digests"]
+                and all(_proof_digest(item) for item in record["accepted_dependency_manifest_digests"]))):
+        errors.append("obligation record has no accepted dependency manifest digest")
+    for field in ("subject_digest", "environment_digest", "accepted_proof_artifact_digest"):
+        if not _proof_digest(record.get(field)):
+            errors.append(f"obligation record missing valid {field}")
+    return errors
+
+
+def _formal_proof_item_findings(item: dict, bundle: dict, claims_by_id: dict[str, dict],
+                                *, resolve_formal_obligation, locator: dict,
+                                adapter_record: dict | None) -> list[dict]:
+    """Admission checks for one evidence item carrying a formal_proof payload.
+
+    Reference semantics for docs/agile-v-runtime/23_FORMAL_ASSURANCE.md. The
+    payload is bound to a trusted, independently accepted obligation record
+    (``resolve_formal_obligation(obligation_ref)``); candidate-supplied fields
+    never supply or weaken that record. Findings use the stable proof reason
+    codes and never perform an external action.
+    """
+    findings: list[dict] = []
+    payload = item["formal_proof"]
+    if not isinstance(payload, dict):
+        findings.append({"code": "PROOF_PAYLOAD_INVALID", **locator})
+        return findings
+    for error in _schema_findings(payload, "FORMAL_PROOF_EVIDENCE"):
+        error.update(locator)
+        findings.append(error)
+    if _schema_findings(payload, "FORMAL_PROOF_EVIDENCE"):
+        return findings
+    # 1. Recompute payload integrity (canonical JSON SHA-256 of the payload).
+    integrity = item.get("integrity", {}).get("digest")
+    if integrity != _canonical_digest(payload):
+        findings.append({"code": "PROOF_INTEGRITY_MISMATCH", **locator})
+    # 2. Unsupported mode / non-verified verdict / non-passing result.
+    if payload["verification_mode"] not in FORMAL_PROOF_ACCEPTED_MODES:
+        findings.append({"code": "PROOF_MODE_UNSUPPORTED", "mode": payload["verification_mode"], **locator})
+    if payload["verdict"] != "verified":
+        findings.append({"code": "PROOF_VERDICT_NOT_VERIFIED", "verdict": payload["verdict"], **locator})
+    if item.get("result", {}).get("status") != "pass":
+        findings.append({"code": "PROOF_VERDICT_NOT_VERIFIED", "verdict": "result_not_pass", **locator})
+    # 3. Research-only tools are never production eligibility sources.
+    tool_id = payload["verifier"]["tool_id"]
+    if tool_id.casefold() in RESEARCH_ONLY_PROOF_TOOLS:
+        findings.append({"code": "PROOF_TOOL_UNTRUSTED", "tool_id": tool_id, "reason": "research_only_tool", **locator})
+    if adapter_record is not None and adapter_record.get("adapter", {}).get("status") == "experimental":
+        findings.append({"code": "PROOF_TOOL_UNTRUSTED", "reason": "experimental_profile", **locator})
+    # 4. Explicit forbidden-property overclaim (defense in depth when a resolver
+    #    returns a profile that wrongly widens capabilities).
+    claimed = set(item.get("establishes_properties", []))
+    if claimed & FORMAL_PROOF_FORBIDDEN_PROPERTIES:
+        findings.append({"code": "EVIDENCE_PROPERTY_OVERCLAIM", "reason": "proof_tool_cannot_establish",
+                         "properties": sorted(claimed & FORMAL_PROOF_FORBIDDEN_PROPERTIES), **locator})
+    # 5. Resolve the independently accepted obligation statement binding.
+    accepted = _resolve(resolve_formal_obligation, (payload["obligation_ref"],),
+                        "PROOF_STATEMENT_UNBOUND", findings, **locator)
+    if accepted is None:
+        return _unique_findings_list(findings)
+    errors = _accepted_obligation_errors(accepted)
+    if errors:
+        findings.append({"code": "PROOF_STATEMENT_UNBOUND", "reason": "accepted_obligation_malformed", **locator})
+        return _unique_findings_list(findings)
+    if (accepted["obligation_ref"] != payload["obligation_ref"]
+            or accepted["theorem_ref"] != payload["theorem_ref"]
+            or accepted["requirement_ref"] != payload["requirement_ref"]):
+        findings.append({"code": "PROOF_STATEMENT_UNBOUND", "reason": "obligation_identity_mismatch", **locator})
+    supported = set(item.get("supports", []))
+    accepted_claim = accepted["claim_ref"]
+    if accepted_claim not in supported:
+        findings.append({"code": "PROOF_STATEMENT_UNBOUND", "reason": "claim_not_bound", **locator})
+    if supported - {accepted_claim}:
+        findings.append({"code": "PROOF_SCOPE_MISMATCH", "reason": "unrelated_claim_support", **locator})
+    claim = claims_by_id.get(accepted_claim)
+    if claim is not None:
+        if claim.get("object_ref") != accepted["requirement_ref"]:
+            findings.append({"code": "PROOF_STATEMENT_UNBOUND", "reason": "requirement_mapping_mismatch", **locator})
+        declared = claim.get("formal_obligation")
+        if isinstance(declared, dict) and isinstance(declared.get("obligation_ref"), str):
+            if declared["obligation_ref"] != payload["obligation_ref"]:
+                findings.append({"code": "PROOF_STATEMENT_UNBOUND", "reason": "claim_obligation_mismatch", **locator})
+        if isinstance(declared, dict) and isinstance(declared.get("required_subject_scopes"), list):
+            if payload["subject_scope"] not in declared["required_subject_scopes"]:
+                findings.append({"code": "PROOF_SCOPE_MISMATCH", "reason": "claim_scope_not_covered", **locator})
+    # 6. Statement, specification, environment and dependency bindings must
+    #    still match the frozen accepted statement (drift = stale proof).
+    if accepted["statement_digest"] != payload["statement_digest"]:
+        findings.append({"code": "PROOF_STALE", "reason": "statement_changed", **locator})
+    if accepted["specification_digest"] != payload["specification_digest"]:
+        findings.append({"code": "PROOF_STALE", "reason": "specification_changed", **locator})
+    if accepted["subject_digest"] != payload["subject_digest"]:
+        findings.append({"code": "PROOF_STALE", "reason": "subject_changed", **locator})
+    if accepted["environment_digest"] != payload["environment_digest"]:
+        findings.append({"code": "PROOF_STALE", "reason": "environment_changed", **locator})
+    if accepted["accepted_proof_artifact_digest"] != payload["proof_artifact_digest"]:
+        findings.append({"code": "PROOF_STALE", "reason": "proof_artifact_changed", **locator})
+    if "dependency_manifest_digest" in accepted:
+        if accepted["dependency_manifest_digest"] != payload["dependency_manifest_digest"]:
+            findings.append({"code": "PROOF_STALE", "reason": "dependency_changed", **locator})
+    elif payload["dependency_manifest_digest"] not in accepted["accepted_dependency_manifest_digests"]:
+        findings.append({"code": "PROOF_STALE", "reason": "dependency_unknown", **locator})
+    baseline = bundle.get("baseline", {})
+    if "requirement_baseline_id" in accepted and accepted["requirement_baseline_id"] != baseline.get("requirement_baseline_id"):
+        findings.append({"code": "PROOF_STALE", "reason": "requirement_baseline_changed", **locator})
+    if "requirement_digest" in accepted and accepted["requirement_digest"] != baseline.get("requirement_digest"):
+        findings.append({"code": "PROOF_STALE", "reason": "requirement_digest_changed", **locator})
+    # 7. Scope: a model proof does not establish source/executable refinement.
+    allowed_scopes = accepted.get("allowed_subject_scopes") or [accepted["subject_scope"]]
+    if payload["subject_scope"] not in allowed_scopes:
+        findings.append({"code": "PROOF_SCOPE_MISMATCH", "reason": "subject_scope_not_accepted", **locator})
+    # 8. Tool/build provenance accepted by the frozen obligation.
+    verifier = payload["verifier"]
+    permitted = any(
+        entry.get("tool_id") == verifier["tool_id"]
+        and entry.get("toolchain_digest") == verifier["toolchain_digest"]
+        and entry.get("configuration_digest") == verifier["configuration_digest"]
+        for entry in accepted["permitted_tools"]
+    )
+    if not permitted:
+        findings.append({"code": "PROOF_TOOL_UNTRUSTED", "reason": "tool_not_permitted", **locator})
+    # 9. Assumptions and axioms require durable accepted dispositions.
+    accepted_assumptions = {entry["ref"]: entry for entry in accepted["accepted_assumptions"]}
+    payload_assumptions = {entry["ref"]: entry for entry in payload["assumptions"]}
+    for ref, entry in payload_assumptions.items():
+        approved_entry = accepted_assumptions.get(ref)
+        if (approved_entry is None or approved_entry["digest"] != entry["digest"]
+                or approved_entry["disposition_ref"] != entry["disposition_ref"]):
+            findings.append({"code": "PROOF_ASSUMPTION_UNAPPROVED", "assumption_ref": ref, **locator})
+    for ref in accepted_assumptions:
+        if ref not in payload_assumptions:
+            findings.append({"code": "PROOF_ASSUMPTION_UNAPPROVED", "assumption_ref": ref,
+                             "reason": "missing_from_inventory", **locator})
+    if payload["axiom_inventory_digest"] != accepted["accepted_axiom_inventory_digest"]:
+        findings.append({"code": "PROOF_ASSUMPTION_UNAPPROVED", "reason": "axiom_inventory_mismatch", **locator})
+    # 10. Obligations complete for the asserted claim.
+    bundle_obligations = {entry["obligation_id"]: entry for entry in bundle.get("obligations", [])}
+    for obligation_id in sorted(set(accepted["required_obligations"]) | {payload["obligation_ref"]}):
+        entry = bundle_obligations.get(obligation_id)
+        if entry is None or entry.get("state") != "discharged":
+            findings.append({"code": "PROOF_OPEN_OBLIGATIONS", "obligation_ref": obligation_id, **locator})
+    return _unique_findings_list(findings)
+
+
+def _unique_findings_list(findings: list[dict]) -> list[dict]:
+    seen, unique = set(), []
+    for finding in findings:
+        key = (finding.get("code"), finding.get("reason"), finding.get("evidence_ref"),
+               finding.get("obligation_ref"), finding.get("assumption_ref"))
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(finding)
+    return unique
+
+
 def evaluate_evidence_bundle(instance: dict, *, resolve_adapter=None,
-                             resolve_property_profile=None) -> dict:
+                             resolve_property_profile=None,
+                             resolve_formal_obligation=None) -> dict:
     """Trusted aggregate; all risk levels require source/property resolution.
 
     resolve_property_profile(claim_type, risk_level) selects the authoritative
     profile independently of claim-local property lists. Local additions may
     strengthen it. No resolver-less fallback exists at this entrypoint.
+
+    Evidence items carrying an optional ``formal_proof`` payload are validated
+    against the frozen, independently accepted obligation returned by
+    ``resolve_formal_obligation(obligation_ref)`` (contract 23). A missing
+    resolver fails closed with ``PROOF_STATEMENT_UNBOUND``.
     """
     findings = _schema_findings(instance, "EVIDENCE_BUNDLE.v2")
     if findings:
@@ -666,6 +899,7 @@ def evaluate_evidence_bundle(instance: dict, *, resolve_adapter=None,
     adapters = {}
     evidence_ids = set()
     claim_ids = {claim["claim_id"] for claim in bundle["claims"]}
+    claims_by_id = {claim["claim_id"]: claim for claim in bundle["claims"]}
     if len(claim_ids) != len(bundle["claims"]):
         findings.append({"code": "DUPLICATE_CLAIM_ID"})
     for item in bundle["evidence"]:
@@ -684,6 +918,12 @@ def evaluate_evidence_bundle(instance: dict, *, resolve_adapter=None,
         ref = source.get("adapter_ref")
         adapter_record = _resolve(resolve_adapter, (ref,), "EVIDENCE_SOURCE_UNRESOLVED",
                                   findings, adapter_ref=ref, **locator)
+        if "formal_proof" in item:
+            findings.extend(_formal_proof_item_findings(
+                item, bundle, claims_by_id,
+                resolve_formal_obligation=resolve_formal_obligation,
+                locator=locator, adapter_record=adapter_record,
+            ))
         if adapter_record is None:
             continue
         errors = _schema_findings(adapter_record, "EVIDENCE_SOURCE_PROFILE")
@@ -869,6 +1109,7 @@ def authorize_gate_transition(
     non_waivable_controls: set[str] = NON_WAIVABLE_CONTROLS,
     risk_level: str | None = None,
     resolve_property_profile=None,
+    resolve_formal_obligation=None,
     verify_authority=None,
     decision_context: dict | None = None,
 ) -> dict:
@@ -891,7 +1132,8 @@ def authorize_gate_transition(
     eligible = gate_result["status"] == "admitted"
     if evidence_bundle_instance is not None:
         bundle_result = evaluate_evidence_bundle(evidence_bundle_instance, resolve_adapter=resolve_adapter,
-                                                resolve_property_profile=resolve_property_profile)
+                                                resolve_property_profile=resolve_property_profile,
+                                                resolve_formal_obligation=resolve_formal_obligation)
         findings.extend(bundle_result["findings"])
         eligible = eligible and bundle_result["status"] == "admitted"
         if not _schema_findings(gate_receipt_instance, "GATE_RECEIPT") and not _schema_findings(evidence_bundle_instance, "EVIDENCE_BUNDLE.v2"):
@@ -1052,17 +1294,23 @@ SELF_SUPPLIED_PROFILE_KEYS = frozenset({"profile", "adapter_profile", "source_pr
 
 
 def evaluate_evidence_bundle_against_registry(instance: dict, registry: EvidenceAdapterRegistry, *,
-                                              historical: bool = False) -> dict:
+                                              historical: bool = False,
+                                              resolve_formal_obligation=None) -> dict:
     """Aggregate evidence evaluation using ONLY the trusted registry.
 
     ``historical=False`` answers "is this admissible under current profiles?".
     ``historical=True`` answers "was this valid under the exact profile
     snapshots it was bound to?" -- it never establishes current reuse
     eligibility (see 10_CHANGE_AWARE_REVALIDATION.md).
+
+    Formal proof payloads are admitted only when the caller supplies the
+    trusted accepted-obligation resolver; otherwise they fail closed with
+    ``PROOF_STATEMENT_UNBOUND``.
     """
     resolver = registry.historical_adapter_resolver(instance) if historical else registry.resolve_adapter
     result = evaluate_evidence_bundle(instance, resolve_adapter=resolver,
-                                      resolve_property_profile=registry.resolve_property_profile)
+                                      resolve_property_profile=registry.resolve_property_profile,
+                                      resolve_formal_obligation=resolve_formal_obligation)
     if any(f["code"] == "SCHEMA_INVALID" for f in result["findings"]):
         return result
     findings = list(result["findings"])

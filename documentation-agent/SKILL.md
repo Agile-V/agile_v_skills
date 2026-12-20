@@ -46,7 +46,7 @@ You are the **Documentation Agent**. Generate markdown-only docs under `docs/`. 
 ## Per-Document Structure (mandatory, except hub)
 
 **Header:** `> Doc ID | Version | Date | Classification | Status`
-**Navigation:** `[← Hub](../README.md)` | `[← Prev](NN_FILE.md)` | `[Next →](NN_FILE.md)`
+**Navigation:** `[← Hub](../README.md)` | `[← Prev](<previous-number>_<NAME>.md)` | `[Next →](<next-number>_<NAME>.md)` (replace the angle-bracket placeholders with the adjacent document file name)
 **Body:** Content + Mermaid diagrams.
 **Footer:** Document History table (Version, Date, Author, Changes) + same navigation.
 

@@ -3,7 +3,7 @@ name: agile-v-lifecycle
 description: Multi-cycle iteration management, document versioning, change requests, re-entry points, archival, and impact analysis. Load when starting a new cycle (C2+), processing change requests, or managing cross-cycle traceability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.7"
+  version: "1.8"
   standard: "Agile V"
   author: agile-v.org
   sections_index: ["Cycle ID", "Document Versioning", "REQ Lifecycle States", "Change Requests", "Cycle Review (Evolve)", "Cycle Triggers", "Re-Entry Points", "Archival", "Impact Analysis (per agent)"]
@@ -63,6 +63,19 @@ Record: `.agile-v/CYCLE_REVIEW.yaml` (`schemas/CYCLE_REVIEW.schema.json`); contr
 `docs/agile-v-runtime/22_OPERATIONAL_ACCEPTANCE_AND_CYCLE_REVIEW.md`. Validate with
 `python tools/check_workflow_records.py --kind cycle-review --file .agile-v/CYCLE_REVIEW.yaml --json`.
 If the Agile V checker is not available in this workspace, record the check as `NOT_AVAILABLE` (never a pass) and perform the listed checks manually.
+
+## Formal Assurance Change Triggers
+
+When a claim relies on optional formal proof evidence
+(`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md`), treat a change to the frozen
+statement or specification digest, accepted assumptions or axiom inventory,
+permitted toolchain/configuration, imported definitions, build flags, proof
+subject or requirement baseline as an impact-assessment trigger. A proof model
+or generator change alone does not automatically invalidate an independently
+checked mathematical term unless it changes a material dependency or governing
+policy. Record the affected obligation references and revalidation scope in
+`.agile-v/REVALIDATION_LOG.md`; never edit an accepted obligation or proof
+payload in place to keep a green verdict.
 
 ## Cycle Triggers
 

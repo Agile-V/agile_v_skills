@@ -21,6 +21,18 @@ A task must be marked for revalidation when any of the following AI components c
 | `sandbox_image_changed` | The sandbox container image or digest changed |
 | `system_prompt_or_policy_changed` | System instructions or policy-as-code changed |
 | `unresolved_runtime_attribute_in_l2_plus` | An L2+ task has unresolved critical AI fields |
+| `proof_checker_changed` | Formal-proof checker identity, toolchain or configuration changed after acceptance |
+| `proof_statement_changed` | Frozen theorem statement, specification dependency or proof scope changed |
+| `proof_assumption_changed` | Accepted assumption, disposition or axiom inventory changed |
+| `proof_dependency_changed` | Imported definitions, build flags, target, binary digest or relevant trust configuration changed |
+
+Formal-proof context uses the existing manifest fields: `tools` for the checker
+(with version), `models` for a proof generator when applicable, `agile_v_skills`
+for loaded skill digests, `context.observed` for exact observed inputs and
+`hashes` for statement/specification/subject/axiom/transcript digests. A proof
+generator model change alone does **not** trigger revalidation of an
+independently checked mathematical term unless it changes a material dependency
+or governing policy (`docs/agile-v-runtime/23_FORMAL_ASSURANCE.md` §5).
 
 ## Revalidation Severity by Risk Level
 

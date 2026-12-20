@@ -4,7 +4,7 @@ description: Identify the likely impact of a proposed change before implementati
 license: CC-BY-SA-4.0
 compatibility: opencode
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
 ---
@@ -155,3 +155,12 @@ The impact map informs Human Gate 1 but does not redefine it. Gate 1 reviews the
 ## Compatible tools
 
 Claude Code, Cursor, Copilot, Codex, Gemini CLI, OpenCode, Cline.
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `agile-v-pipeline/references/brownfield/impact-analysis.md` (digest-pinned, on demand) for the retained
+`agile-v-pipeline` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.

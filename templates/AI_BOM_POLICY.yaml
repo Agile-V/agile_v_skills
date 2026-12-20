@@ -44,6 +44,10 @@ revalidation_triggers:
   - sandbox_image_changed
   - system_prompt_or_policy_changed
   - unresolved_runtime_attribute_in_l2_plus
+  - proof_checker_changed
+  - proof_statement_changed
+  - proof_assumption_changed
+  - proof_dependency_changed
 
 privacy_rules:
   store_hidden_chain_of_thought: false

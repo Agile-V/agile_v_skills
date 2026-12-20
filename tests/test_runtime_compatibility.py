@@ -42,6 +42,7 @@ SCHEMA_KEY_MAP = {
     "definition_of_done_result": "DEFINITION_OF_DONE_RESULT",
     "operational_acceptance": "OPERATIONAL_ACCEPTANCE",
     "cycle_review": "CYCLE_REVIEW",
+    "formal_proof_evidence": "FORMAL_PROOF_EVIDENCE",
 }
 
 

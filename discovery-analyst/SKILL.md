@@ -3,7 +3,7 @@ name: discovery-analyst
 description: Converts messy discovery inputs (interviews, feedback, research, tickets) into structured hypotheses, assumptions, and candidate requirements with full traceability.
 license: CC-BY-SA-4.0
 metadata:
-  version: "1.2"
+  version: "1.3"
   standard: "Agile V"
   author: agile-v.org
   sections_index:
@@ -205,3 +205,12 @@ Produce:
 4. **Discovery Summary** — For Gate 0 approval
 
 Reduces Logic Gatekeeper burden of turning subjective goals into metrics. Maintains "no silent assumptions" from start.
+
+## Standard-Pack Compatibility Note
+
+This canonical skill remains installable by its public ID and path through the
+`agile-v-production-delivery-legacy` compatibility package. The standard
+ten-entry production package does not load it twice: the same instructions are
+generated into `requirement-architect/references/discovery.md` (digest-pinned, on demand) for the retained
+`requirement-architect` entry. Authority and role boundaries are unchanged; see
+`catalog/skills.json` `aliases` and `docs/agile-v-runtime/18_CAPABILITY_COMPOSITION.md`.
