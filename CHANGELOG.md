@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. Releases are managed by [Release Please](https://github.com/googleapis/release-please) from Conventional Commits.
 
+## [3.12.0](https://github.com/Agile-V/agile_v_skills/compare/v3.11.0...v3.12.0) (2026-12-20)
+
+
+### Features
+
+* add formal assurance extension, compact core and ten-entry production pack ([#55](https://github.com/Agile-V/agile_v_skills/issues/55)) ([c6c86aa](https://github.com/Agile-V/agile_v_skills/commit/c6c86aaed6647ea9712ac80bc1b58ada9b6a0103))
+
 ## [3.11.0](https://github.com/Agile-V/agile_v_skills/compare/v3.10.0...v3.11.0) (2026-12-02)
 
 
