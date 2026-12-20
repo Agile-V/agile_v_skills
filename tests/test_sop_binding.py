@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-VALIDATOR = ROOT / "agile-v-sop-adapter" / "validate.py"
+VALIDATOR = ROOT / "skills" / "agile-v-sop-adapter" / "validate.py"
 EXAMPLE = ROOT / "templates" / "agile-v" / "SOP_BINDING.example.yaml"
 SCHEMA = ROOT / "templates" / "agile-v" / "SOP_BINDING.schema.json"
 

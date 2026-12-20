@@ -16,7 +16,7 @@ from tools import eval_skill_behavior as behavior
 from tools._common import ROOT, load_json
 
 FIXTURE = ROOT / "tests" / "fixtures" / "skill_behavior" / "core_obligations.yaml"
-CORE = ROOT / "agile-v-core" / "SKILL.md"
+CORE = ROOT / "skills" / "agile-v-core" / "SKILL.md"
 
 
 def _normalized(value: str) -> str:
@@ -48,7 +48,7 @@ def test_core_keeps_every_required_normative_phrase_visible():
     for phrase in _obligations()["required_phrases"]:
         assert _normalized(phrase) in normalized, phrase
     references = " ".join(
-        _normalized((ROOT / "agile-v-core" / ref).read_text(encoding="utf-8"))
+        _normalized((ROOT / "skills" / "agile-v-core" / ref).read_text(encoding="utf-8"))
         for ref in _obligations()["value_references"]
     )
     assert references  # references exist and are non-empty
@@ -64,9 +64,9 @@ def test_core_sections_index_matches_body_headings():
 def test_core_one_hop_references_exist_are_packaged_and_bounded():
     obligations = _obligations()
     for ref in obligations["value_references"]:
-        assert (ROOT / "agile-v-core" / ref).is_file(), ref
+        assert (ROOT / "skills" / "agile-v-core" / ref).is_file(), ref
         assert ref in CORE.read_text(encoding="utf-8")
-        assert len((ROOT / "agile-v-core" / ref).read_text(encoding="utf-8").splitlines()) < 200
+        assert len((ROOT / "skills" / "agile-v-core" / ref).read_text(encoding="utf-8").splitlines()) < 200
     from tools import build_agent_plugins as plugins
     package = ROOT  # source tree check
     assert package.is_dir()

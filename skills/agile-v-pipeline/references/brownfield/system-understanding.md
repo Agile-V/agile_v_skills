@@ -2,7 +2,7 @@
 
 # Existing-system understanding (Gate 0)
 
-> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `skills/system-understanding-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
+> Absorbed reference module for `agile-v-pipeline`. The canonical role contract is `system-understanding-agent`; this in-package copy keeps the retained entry self-contained when installed without the legacy skill directory.
 
 ## Purpose
 

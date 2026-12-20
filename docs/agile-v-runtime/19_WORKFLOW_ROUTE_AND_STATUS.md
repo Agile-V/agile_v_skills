@@ -50,7 +50,7 @@ covers SCOPE-V Prove and Verify.
 
 Directive 10 requires a control matrix for non-trivial work, so the control
 matrix rules (`agile-v-control-matrix` and its absorbed
-`agile-v-pipeline/references/control-matrix.md` module) apply at `plan`.
+`skills/agile-v-pipeline/references/control-matrix.md` module) apply at `plan`.
 When no matrix applies (`L0` or trivial work), the repair-loop defaults apply
 and the projection reports the control as `manual`. The standard
 `agile-v-production-delivery` package installs ten discoverable entries and

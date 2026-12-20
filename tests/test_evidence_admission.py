@@ -57,7 +57,7 @@ def test_frozen_baseline_rule_is_normative() -> None:
 
 
 def test_core_skill_states_frozen_baseline_and_evolve_proposal_only_rule() -> None:
-    core = _normalized(_text("agile-v-core/SKILL.md"))
+    core = _normalized(_text("skills/agile-v-core/SKILL.md"))
     assert "frozen baseline" in core
     assert "evidence admission contract" in core
     assert (
@@ -72,7 +72,7 @@ def test_lifecycle_contract_cross_references_admission_contract() -> None:
 
 
 def test_agile_v_lifecycle_change_requests_are_sole_baseline_change_mechanism() -> None:
-    lifecycle_skill = _normalized(_text("agile-v-lifecycle/SKILL.md"))
+    lifecycle_skill = _normalized(_text("skills/agile-v-lifecycle/SKILL.md"))
     assert "only mechanism that may change the frozen verification baseline" in lifecycle_skill
 
 

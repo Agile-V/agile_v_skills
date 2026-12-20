@@ -91,10 +91,10 @@ def test_positive_fixture_is_currently_valid() -> None:
 
 
 def test_red_team_disposition_model_cross_references_exception_contract() -> None:
-    verifier = _normalized((ROOT / "red-team-verifier" / "SKILL.md").read_text(encoding="utf-8"))
+    verifier = _normalized((ROOT / "skills" / "red-team-verifier" / "SKILL.md").read_text(encoding="utf-8"))
     assert "09 exception and waiver contract" in verifier or "09_exception_and_waiver_contract" in verifier
 
 
 def test_compliance_risk_management_cross_references_exception_contract() -> None:
-    compliance = (ROOT / "agile-v-compliance" / "SKILL.md").read_text(encoding="utf-8")
+    compliance = (ROOT / "skills" / "agile-v-compliance" / "SKILL.md").read_text(encoding="utf-8")
     assert "09_EXCEPTION_AND_WAIVER_CONTRACT.md" in compliance

@@ -1,4 +1,4 @@
-<!-- Generated from agile-v-control-matrix/SKILL.md (version 1.8, status released) by tools/build_skill_references.py; source digest: sha256:79ff930be5e42aeb1ff4b811d636e5c4052b1abbaac3d74782b47532a6d08ee5. Do not edit this copy; change the canonical source and regenerate. -->
+<!-- Generated from skills/agile-v-control-matrix/SKILL.md (version 1.8, status released) by tools/build_skill_references.py; source digest: sha256:79ff930be5e42aeb1ff4b811d636e5c4052b1abbaac3d74782b47532a6d08ee5. Do not edit this copy; change the canonical source and regenerate. -->
 
 # Control matrix and bounded repair loops
 

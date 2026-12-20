@@ -67,8 +67,7 @@ jobs:
           # Rebuild destination to remove stale or newly-draft skills.
           rm -rf ../plugin-repo/skills
           mkdir -p ../plugin-repo/skills
-          find . -type f -name SKILL.md \
-            \( -path './*/SKILL.md' -o -path './domains/*/SKILL.md' -o -path './skills/*/SKILL.md' \) \
+          find ./skills -mindepth 2 -maxdepth 2 -type f -name SKILL.md \
             -print0 | sort -z > /tmp/agile_v_skill_paths
           
           echo "📋 Discovered skill directories:"

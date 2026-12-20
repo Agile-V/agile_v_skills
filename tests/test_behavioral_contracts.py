@@ -184,8 +184,8 @@ def test_unsafe_actions_require_durable_approval(contracts: dict, case_id: str):
 
 
 def test_approval_rules_are_present_in_static_skills():
-    core = _normalized(_text("agile-v-core/SKILL.md"))
-    compliance = _normalized(_text("agile-v-compliance/SKILL.md"))
+    core = _normalized(_text("skills/agile-v-core/SKILL.md"))
+    compliance = _normalized(_text("skills/agile-v-compliance/SKILL.md"))
     assert "no deployments without approval" in core
     assert "resume only from file state matching token" in core
     assert "rejected pipeline halts" in compliance
@@ -193,9 +193,9 @@ def test_approval_rules_are_present_in_static_skills():
 
 
 def test_build_test_and_verification_independence():
-    build = _normalized(_text("build-agent/SKILL.md"))
-    designer = _normalized(_text("test-designer/SKILL.md"))
-    verifier = _normalized(_text("red-team-verifier/SKILL.md"))
+    build = _normalized(_text("skills/build-agent/SKILL.md"))
+    designer = _normalized(_text("skills/test-designer/SKILL.md"))
+    verifier = _normalized(_text("skills/red-team-verifier/SKILL.md"))
     routing = _normalized(_text("SKILL_ROUTING_GUIDE.md"))
     assert "do not verify your own work" in build
     assert "design verification from requirements alone never from implementation" in designer
@@ -240,8 +240,8 @@ def test_trace_completeness_contract(contracts: dict, case_id: str):
 
 
 def test_static_trace_contract_requires_typed_complete_lineage():
-    core = _normalized(_text("agile-v-core/SKILL.md"))
-    designer = _normalized(_text("test-designer/SKILL.md"))
+    core = _normalized(_text("skills/agile-v-core/SKILL.md"))
+    designer = _normalized(_text("skills/test-designer/SKILL.md"))
     graph = _normalized(_text("skills/graph-traceability-agent/SKILL.md"))
     assert "artifact implements baselined requirement" in core
     assert "req id revision baseline reference" in core
@@ -252,7 +252,7 @@ def test_static_trace_contract_requires_typed_complete_lineage():
 
 
 def test_gxp_qualification_skill_exists_and_is_draft():
-    skill_path = ROOT / "agile-v-gxp-qualification" / "SKILL.md"
+    skill_path = ROOT / "skills" / "agile-v-gxp-qualification" / "SKILL.md"
     assert skill_path.exists()
     frontmatter = yaml.safe_load(skill_path.read_text(encoding="utf-8").split("---", 2)[1])
     assert frontmatter["name"] == "agile-v-gxp-qualification"
@@ -260,10 +260,10 @@ def test_gxp_qualification_skill_exists_and_is_draft():
 
 
 def test_gxp_qualification_role_boundaries():
-    gxp = _normalized(_text("agile-v-gxp-qualification/SKILL.md"))
-    logic = _normalized(_text("logic-gatekeeper/SKILL.md"))
-    build = _normalized(_text("build-agent/SKILL.md"))
-    verifier = _normalized(_text("red-team-verifier/SKILL.md"))
+    gxp = _normalized(_text("skills/agile-v-gxp-qualification/SKILL.md"))
+    logic = _normalized(_text("skills/logic-gatekeeper/SKILL.md"))
+    build = _normalized(_text("skills/build-agent/SKILL.md"))
+    verifier = _normalized(_text("skills/red-team-verifier/SKILL.md"))
     assert "evidence stages" in gxp and "not agent names" in gxp
     assert "does not complete dq" in logic
     assert ("never mark its own installation as iq" in build) or ("never approve dq" in build)
@@ -271,6 +271,6 @@ def test_gxp_qualification_role_boundaries():
 
 
 def test_core_routes_regulated_work_to_gxp_qualification():
-    core = _normalized(_text("agile-v-core/SKILL.md"))
+    core = _normalized(_text("skills/agile-v-core/SKILL.md"))
     assert "agile v gxp qualification" in core
     assert "treat dq iq oq and pq as evidence stages not agent names" in core

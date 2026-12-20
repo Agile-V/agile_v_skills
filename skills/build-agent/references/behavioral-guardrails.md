@@ -1,4 +1,4 @@
-<!-- Generated from agile-v-behavioral/SKILL.md (version 1.2, status released) by tools/build_skill_references.py; source digest: sha256:028730078fcd259427440b072ec17b5c8843dc11f93ed9fc81e1f3d88c1f981d. Do not edit this copy; change the canonical source and regenerate. -->
+<!-- Generated from skills/agile-v-behavioral/SKILL.md (version 1.2, status released) by tools/build_skill_references.py; source digest: sha256:028730078fcd259427440b072ec17b5c8843dc11f93ed9fc81e1f3d88c1f981d. Do not edit this copy; change the canonical source and regenerate. -->
 
 # Behavioral guardrails (anti-pattern prevention)
 

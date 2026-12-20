@@ -31,8 +31,8 @@ Example inventory commands on macOS/Linux:
 
 ```bash
 git rev-parse HEAD
-wc -c -l agile-v-core/SKILL.md requirement-architect/SKILL.md logic-gatekeeper/SKILL.md
-shasum -a 256 agile-v-core/SKILL.md requirement-architect/SKILL.md logic-gatekeeper/SKILL.md
+wc -c -l skills/agile-v-core/SKILL.md skills/requirement-architect/SKILL.md skills/logic-gatekeeper/SKILL.md
+shasum -a 256 skills/agile-v-core/SKILL.md skills/requirement-architect/SKILL.md skills/logic-gatekeeper/SKILL.md
 ```
 
 Tokenizer commands are intentionally not prescribed because this repository has no tokenizer dependency and model tokenization differs. Do not use a generic bytes-to-tokens ratio as measured data.
@@ -114,10 +114,10 @@ made.
 
 ## OPT-01 core pilot result (static only)
 
-`agile-v-core/SKILL.md` was compacted from 13,630 bytes / 1,684 words to
+`skills/agile-v-core/SKILL.md` was compacted from 13,630 bytes / 1,684 words to
 7,987 bytes / 864 words (version 1.14), with extended material moved one hop
-into packaged on-demand references (`agile-v-core/references/values-and-principles.md`,
-`agile-v-core/references/normative-index.md`). All 14 directive IDs and mandatory
+into packaged on-demand references (`skills/agile-v-core/references/values-and-principles.md`,
+`skills/agile-v-core/references/normative-index.md`). All 14 directive IDs and mandatory
 entry rules were retained.
 
 | Declared set | Files | Before (bytes) | After (bytes) | Reduction |

@@ -73,5 +73,5 @@ def test_proposer_cannot_approve_own_conversion() -> None:
 
 
 def test_control_matrix_skill_cross_references_governance_conversion() -> None:
-    text = (ROOT / "agile-v-control-matrix" / "SKILL.md").read_text(encoding="utf-8")
+    text = (ROOT / "skills" / "agile-v-control-matrix" / "SKILL.md").read_text(encoding="utf-8")
     assert "12_GOVERNANCE_CONVERSION.md" in text

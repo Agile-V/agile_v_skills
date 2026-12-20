@@ -1,4 +1,4 @@
-<!-- Generated from discovery-analyst/SKILL.md (version 1.3, status released) by tools/build_skill_references.py; source digest: sha256:1d2cf36f84b65424b53fb644c5a0458df8445e034d2040198120a056499a1a56. Do not edit this copy; change the canonical source and regenerate. -->
+<!-- Generated from skills/discovery-analyst/SKILL.md (version 1.3, status released) by tools/build_skill_references.py; source digest: sha256:1d2cf36f84b65424b53fb644c5a0458df8445e034d2040198120a056499a1a56. Do not edit this copy; change the canonical source and regenerate. -->
 
 # Discovery and candidate requirements
 

@@ -31,7 +31,7 @@ def test_every_retained_entry_is_stable_and_carries_its_reference_map():
     for target, references in refs.REFERENCE_MAP.items():
         assert catalog[target]["status"] == "released"
         for reference in references:
-            path = ROOT / target / reference
+            path = ROOT / "skills" / target / reference
             assert path.is_file(), reference
             text = path.read_text(encoding="utf-8")
             assert text.startswith("<!-- Generated from "), reference
@@ -45,7 +45,7 @@ def test_reference_header_digest_matches_canonical_source():
         for reference, source in references.items():
             source_path = ROOT / Path(catalog[source]["path"])
             expected = "sha256:" + hashlib.sha256(source_path.read_bytes()).hexdigest()
-            text = (ROOT / target / reference).read_text(encoding="utf-8")
+            text = (ROOT / "skills" / target / reference).read_text(encoding="utf-8")
             header = text.splitlines()[0]
             assert f"version {catalog[source]['version']}, status {catalog[source]['status']}" in header
             assert expected in header, (target, reference)
@@ -61,13 +61,13 @@ def test_catalog_aliases_point_at_existing_reference_modules():
         assert target["retained"] in skills
         assert (ROOT / target["reference"]).is_file(), target["reference"]
         assert target["status"] in {"legacy-shim", "deprecated"}
-        assert target["reference"].startswith(target["retained"] + "/references/")
+        assert target["reference"].startswith("skills/" + target["retained"] + "/references/")
 
 
 def test_absorbed_reference_modules_keep_checker_fallback_sentences():
     """Generated copies stay self-contained for installed packages lacking tools/."""
     fallback = "record the check as `NOT_AVAILABLE` (never a pass)"
-    for path in ROOT.glob("*/references/**/*.md"):
+    for path in ROOT.glob("skills/*/references/**/*.md"):
         text = " ".join(path.read_text(encoding="utf-8").split())
         if "tools/check_" in text:
             assert fallback in text, path

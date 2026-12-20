@@ -5,7 +5,7 @@ This index identifies material external sources and distinguishes adapted conten
 ## Authoritative Attribution Records
 
 - For adapted skill content, the authoritative record is the skill's YAML `metadata.adapted_from` entry, including source, license, copyright, and adapted sections.
-- For the NestJS upstream material, see `domains/build-agent-nestjs/NOTICE.md` and the skill's `metadata.upstream` entry.
+- For the NestJS upstream material, see `skills/build-agent-nestjs/NOTICE.md` and the skill's `metadata.upstream` entry.
 - For standards, regulations, editions, source status, and public publisher or regulator links, see `docs/standards/SOURCE_REGISTER.md`.
 - For external projects that describe, compare or independently express Agile-V concepts, see [`EXTERNAL_USE_REGISTER.md`](EXTERNAL_USE_REGISTER.md). Inclusion is not an endorsement, peer review, validation or certification.
 - The repository license is `CC-BY-SA-4.0`; see `LICENSE` and the [license deed](https://creativecommons.org/licenses/by-sa/4.0/) or [legal code](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en).
@@ -18,8 +18,8 @@ The following sources contributed content or patterns that were adapted. Consult
 | Source | License / notice | Adaptation record |
 |---|---|---|
 | [Get Shit Done (GSD)](https://github.com/gsd-build/get-shit-done), Lex Christopherson | MIT; Copyright (c) 2025 Lex Christopherson | `metadata.adapted_from` in the skills that adapt GSD context-engineering, orchestration, state, or verification patterns |
-| [Karpathy Skills](https://github.com/forrestchang/andrej-karpathy-skills) | MIT | `agile-v-behavioral/SKILL.md` `metadata.adapted_from` |
-| [Kadajett/agent-nestjs-skills](https://github.com/Kadajett/agent-nestjs-skills), Kadajett | MIT; Copyright (c) 2024 Kadajett | `domains/build-agent-nestjs/NOTICE.md` and `metadata.upstream` |
+| [Karpathy Skills](https://github.com/forrestchang/andrej-karpathy-skills) | MIT | `skills/agile-v-behavioral/SKILL.md` `metadata.adapted_from` |
+| [Kadajett/agent-nestjs-skills](https://github.com/Kadajett/agent-nestjs-skills), Kadajett | MIT; Copyright (c) 2024 Kadajett | `skills/build-agent-nestjs/NOTICE.md` and `metadata.upstream` |
 
 MIT copyright and permission notices must be retained where the MIT license requires them. The repository's `CC-BY-SA-4.0` license does not replace applicable upstream notices.
 

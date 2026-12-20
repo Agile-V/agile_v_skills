@@ -13,60 +13,64 @@ A skill is **preview/draft** only when its current YAML frontmatter contains `me
 This is the **Agile V Agent Skills Library** — a collection of Markdown-based
 agent skill definitions (not executable code). Each skill is a `SKILL.md` file
 with YAML frontmatter following the [AgentSkills.io specification](https://agentskills.io/specification).
-Skills are organized in directories at the repo root, with language-specific
-build agents under `domains/`.
+All skills live under `skills/<name>/SKILL.md` (49 flat entries), including the
+language-specific build agents (`skills/build-agent-*`).
 
 **License:** CC-BY-SA-4.0 (all skills and contributions).
 
 ## Repository Structure
 
 ```
-├── agile-v-core/           # Foundation skill (load first in any session)
-├── agile-v-adr/            # [Draft] Architecture Decision Records (immutable, supersession)
-├── agile-v-aibom/          # [Draft] AI Influence Traceability: AI/ML-BOM and agent run provenance
-├── agile-v-gxp-qualification/ # [Draft] Risk-based DQ/IQ/OQ/PQ, intended-use validation, requalification
-├── agile-v-pipeline/       # Orchestration, waves, handoffs
-├── agile-v-lifecycle/      # Multi-cycle management, change requests
-├── agile-v-compliance/     # Risk, CAPA, gates, security, revalidation
-├── agile-v-control-matrix/ # Agentic operating controls
-├── agile-v-human-oversight/ # [Draft] Bainbridge-aware Human Oversight Case for L2+ Human Gates
-├── agile-v-quality-gates/  # Interface, test, data type, and time checks
-├── agile-v-behavioral/     # Implementation anti-pattern prevention
-├── agile-v-product-owner/  # Sprint-based delivery, backlog management
-├── agile-v-sop-adapter/    # [Draft] Bind controlled SOPs to Agile-V controls and gates
-├── requirement-architect/  # Intent → formal requirements
-├── logic-gatekeeper/       # Ambiguity/constraint validation
-├── build-agent/            # Apex: code generation (language-agnostic)
-├── test-designer/          # Verification suite from requirements only
-├── red-team-verifier/      # Independent verification/red teaming
-├── validation-agent/       # Intended-use validation
-├── safety-engineer/        # Hazard analysis and safety assurance
-├── schematic-generator/    # Hardware schematics, netlists, HDL
-├── compliance-auditor/     # Decision logging, traceability, audit
-├── documentation-agent/    # Standards-based repo docs
-├── discovery-analyst/      # User research → candidate requirements
-├── threat-modeler/         # STRIDE analysis, privacy impact
-├── ux-spec-author/         # UX specs, accessibility, design constraints
-├── release-manager/        # Rollout plans, rollback, deployment
-├── observability-planner/  # Metrics, dashboards, alerts, SLOs
-├── venture-strategist/     # [Draft] Business: vision, product portfolio
-├── rd-innovator/           # [Draft] Business: R&D pipeline, tech radar
-├── gtm-executor/           # [Draft] Business: go-to-market, growth
-├── business-operations/    # [Draft] Business: finance, OKRs, vendors
-├── chief-exec/             # [Draft] C-Suite: CEO orchestrator, strategic alignment
-├── chief-tech/             # [Draft] C-Suite: CTO orchestrator, architecture governance
-├── chief-finance/          # [Draft] C-Suite: CFO orchestrator, financial governance
-├── chief-people/           # [Draft] C-Suite: CHRO orchestrator, people operations
-├── chief-ops/              # [Draft] C-Suite: COO orchestrator, operational excellence
-├── c-suite-foundation/     # [Draft] Shared C-Suite governance primitives
-├── c-suite-update/         # [Draft] Periodic executive briefings
-├── skills/                 # Existing-repository understanding and evidence agents
-├── domains/
+├── skills/                 # All 49 skills, flat: skills/<name>/SKILL.md
+│   ├── agile-v-adr/            # [Draft] Architecture Decision Records (immutable, supersession)
+│   ├── agile-v-aibom/          # [Draft] AI Influence Traceability: AI/ML-BOM and agent run provenance
+│   ├── agile-v-behavioral/     # Implementation anti-pattern prevention
+│   ├── agile-v-compliance/     # Risk, CAPA, gates, security, revalidation
+│   ├── agile-v-control-matrix/ # Agentic operating controls
+│   ├── agile-v-gxp-qualification/      # [Draft] Risk-based DQ/IQ/OQ/PQ, intended-use validation, requalification
+│   ├── agile-v-human-oversight/        # [Draft] Bainbridge-aware Human Oversight Case for L2+ Human Gates
+│   ├── agile-v-sop-adapter/    # [Draft] Bind controlled SOPs to Agile-V controls and gates
+│   ├── agile-v-core/           # Foundation skill (load first in any session)
+│   ├── agile-v-lifecycle/      # Multi-cycle management, change requests
+│   ├── agile-v-pipeline/       # Orchestration, waves, handoffs
+│   ├── agile-v-product-owner/  # Sprint-based delivery, backlog management
+│   ├── agile-v-quality-gates/  # Interface, test, data type, and time checks
+│   ├── build-agent/            # Apex: code generation (language-agnostic)
+│   ├── business-operations/    # [Draft] Business: finance, OKRs, vendors
+│   ├── c-suite-foundation/     # [Draft] Shared C-Suite governance primitives
+│   ├── c-suite-update/         # [Draft] Periodic executive briefings
+│   ├── chief-exec/             # [Draft] C-Suite: CEO orchestrator, strategic alignment
+│   ├── chief-finance/          # [Draft] C-Suite: CFO orchestrator, financial governance
+│   ├── chief-ops/              # [Draft] C-Suite: COO orchestrator, operational excellence
+│   ├── chief-people/           # [Draft] C-Suite: CHRO orchestrator, people operations
+│   ├── chief-tech/             # [Draft] C-Suite: CTO orchestrator, architecture governance
+│   ├── compliance-auditor/     # Decision logging, traceability, audit
+│   ├── diff-evidence-agent/    # Predicted-versus-actual diff evidence
+│   ├── discovery-analyst/      # User research → candidate requirements
+│   ├── documentation-agent/    # Standards-based repo docs
 │   ├── build-agent-dart/       # Dart/Flutter
 │   ├── build-agent-embedded/   # C/C++ embedded/firmware
 │   ├── build-agent-js/         # JavaScript/TypeScript/Web
 │   ├── build-agent-nestjs/     # NestJS
-│   └── build-agent-python/     # Python
+│   ├── build-agent-python/     # Python
+│   ├── graph-traceability-agent/       # Traceability graph links
+│   ├── gtm-executor/           # [Draft] Business: go-to-market, growth
+│   ├── impact-analysis-agent/  # Pre-change impact analysis
+│   ├── logic-gatekeeper/       # Ambiguity/constraint validation
+│   ├── observability-planner/  # Metrics, dashboards, alerts, SLOs
+│   ├── rd-innovator/           # [Draft] Business: R&D pipeline, tech radar
+│   ├── red-team-verifier/      # Independent verification / red teaming
+│   ├── regression-selection-agent/     # Regression selection
+│   ├── release-manager/        # Rollout plans, rollback, deployment
+│   ├── requirement-architect/  # Intent → formal requirements
+│   ├── safety-engineer/        # Hazard analysis and safety assurance
+│   ├── schematic-generator/    # Hardware schematics, netlists, HDL
+│   ├── system-understanding-agent/     # Existing-system Gate 0 overview
+│   ├── test-designer/          # Verification suite from requirements only
+│   ├── threat-modeler/         # STRIDE analysis, privacy impact
+│   ├── ux-spec-author/         # UX specs, accessibility, design constraints
+│   ├── validation-agent/       # Intended-use validation
+│   └── venture-strategist/     # [Draft] Business: vision, product portfolio
 ├── catalog/                # Machine-readable skill and evidence-adapter catalogs
 ├── schemas/                # JSON evidence schemas
 ├── templates/              # Reusable project evidence records (copy into .agile-v/)
@@ -197,7 +201,7 @@ for context engineering patterns.
 ## File Organization
 
 - **One `SKILL.md` per directory** — each skill lives in its own folder
-- **Domain-specific skills** go under `domains/` (e.g., `domains/build-agent-dart/`)
+- **All skills live under `skills/<name>/SKILL.md`** (including domain build skills such as `skills/build-agent-dart/`)
 - **Compliance docs** live in `docs/compliance/` (numbered: `01_`, `02_`, etc.)
 - **Do not create** `node_modules/`, lock files, or build artifacts
 - **Do not add** executable code, scripts, or binaries to this repo, except reference semantics in `contracts/` and deterministic generators/checkers in `tools/` (no runtime execution, deployment, signing or network side effects)

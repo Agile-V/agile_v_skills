@@ -9,55 +9,55 @@ Load `agile-v-core` first, then only the stage and risk-relevant skills. For an 
 
 | Intent | Skill | Location | Status |
 |---|---|---|---|
-| Foundation, directives, context and lifecycle rules | `agile-v-core` | `agile-v-core/` | Current |
-| Multi-agent waves and handoffs | `agile-v-pipeline` | `agile-v-pipeline/` | Current |
-| Cycle 2+, change requests, archival | `agile-v-lifecycle` | `agile-v-lifecycle/` | Current |
-| Risk, CAPA, approvals, security, revalidation | `agile-v-compliance` | `agile-v-compliance/` | Current |
-| Runtime control matrix | `agile-v-control-matrix` | `agile-v-control-matrix/` | Current |
-| Risk-based DQ/IQ/OQ/PQ qualification, intended-use validation, stage release, requalification | `agile-v-gxp-qualification` | `agile-v-gxp-qualification/` | **[Preview]** |
-| Bainbridge-aware Human Oversight Case for L2+ Human Gates | `agile-v-human-oversight` | `agile-v-human-oversight/` | **[Preview]** |
-| Bind controlled SOPs to Agile-V controls/gates (SOP conformance) | `agile-v-sop-adapter` | `agile-v-sop-adapter/` | **[Preview]** |
-| Interface, test, data-type, and time-allocation checks | `agile-v-quality-gates` | `agile-v-quality-gates/` | Current |
-| Coding anti-pattern prevention | `agile-v-behavioral` | `agile-v-behavioral/` | Current |
-| AI run provenance and AI/ML-BOM | `agile-v-aibom` | `agile-v-aibom/` | **[Preview]** |
-| Architecture Decision Records (immutable, supersession) | `agile-v-adr` | `agile-v-adr/` | **[Preview]** |
-| User research to candidate requirements | `discovery-analyst` | `discovery-analyst/` | Current |
-| Security/privacy threat analysis | `threat-modeler` | `threat-modeler/` | Current |
-| UX, accessibility, interaction constraints | `ux-spec-author` | `ux-spec-author/` | Current |
-| Formal requirements and baselines | `requirement-architect` | `requirement-architect/` | Current |
-| Independent ambiguity/constraint findings | `logic-gatekeeper` | `logic-gatekeeper/` | Current |
-| Language-agnostic implementation | `build-agent` | `build-agent/` | Current |
-| Python implementation | `build-agent-python` | `domains/build-agent-python/` | Current |
-| JavaScript/TypeScript/Web implementation | `build-agent-js` | `domains/build-agent-js/` | Current |
-| NestJS implementation | `build-agent-nestjs` | `domains/build-agent-nestjs/` | Current |
-| Dart/Flutter implementation | `build-agent-dart` | `domains/build-agent-dart/` | Current |
-| Embedded C/C++ and firmware | `build-agent-embedded` | `domains/build-agent-embedded/` | Current |
-| Hardware schematics, netlists, HDL | `schematic-generator` | `schematic-generator/` | Current |
-| Independent test design from baseline | `test-designer` | `test-designer/` | Current |
-| Independent execution and verification | `red-team-verifier` | `red-team-verifier/` | Current |
-| Representative intended-use validation | `validation-agent` | `validation-agent/` | Current |
-| Hazard analysis and safety assurance | `safety-engineer` | `safety-engineer/` | Current |
-| Decision logs, traceability, audit evidence | `compliance-auditor` | `compliance-auditor/` | Current |
-| Standards-based repository documentation | `documentation-agent` | `documentation-agent/` | Current |
-| Backlog, sprint, and Product Owner work | `agile-v-product-owner` | `agile-v-product-owner/` | Current |
-| Rollout, rollback, and deployment plan | `release-manager` | `release-manager/` | Current |
-| Metrics, dashboards, alerts, SLOs | `observability-planner` | `observability-planner/` | Current |
+| Foundation, directives, context and lifecycle rules | `agile-v-core` | `skills/agile-v-core/` | Current |
+| Multi-agent waves and handoffs | `agile-v-pipeline` | `skills/agile-v-pipeline/` | Current |
+| Cycle 2+, change requests, archival | `agile-v-lifecycle` | `skills/agile-v-lifecycle/` | Current |
+| Risk, CAPA, approvals, security, revalidation | `agile-v-compliance` | `skills/agile-v-compliance/` | Current |
+| Runtime control matrix | `agile-v-control-matrix` | `skills/agile-v-control-matrix/` | Current |
+| Risk-based DQ/IQ/OQ/PQ qualification, intended-use validation, stage release, requalification | `agile-v-gxp-qualification` | `skills/agile-v-gxp-qualification/` | **[Preview]** |
+| Bainbridge-aware Human Oversight Case for L2+ Human Gates | `agile-v-human-oversight` | `skills/agile-v-human-oversight/` | **[Preview]** |
+| Bind controlled SOPs to Agile-V controls/gates (SOP conformance) | `agile-v-sop-adapter` | `skills/agile-v-sop-adapter/` | **[Preview]** |
+| Interface, test, data-type, and time-allocation checks | `agile-v-quality-gates` | `skills/agile-v-quality-gates/` | Current |
+| Coding anti-pattern prevention | `agile-v-behavioral` | `skills/agile-v-behavioral/` | Current |
+| AI run provenance and AI/ML-BOM | `agile-v-aibom` | `skills/agile-v-aibom/` | **[Preview]** |
+| Architecture Decision Records (immutable, supersession) | `agile-v-adr` | `skills/agile-v-adr/` | **[Preview]** |
+| User research to candidate requirements | `discovery-analyst` | `skills/discovery-analyst/` | Current |
+| Security/privacy threat analysis | `threat-modeler` | `skills/threat-modeler/` | Current |
+| UX, accessibility, interaction constraints | `ux-spec-author` | `skills/ux-spec-author/` | Current |
+| Formal requirements and baselines | `requirement-architect` | `skills/requirement-architect/` | Current |
+| Independent ambiguity/constraint findings | `logic-gatekeeper` | `skills/logic-gatekeeper/` | Current |
+| Language-agnostic implementation | `build-agent` | `skills/build-agent/` | Current |
+| Python implementation | `build-agent-python` | `skills/build-agent-python/` | Current |
+| JavaScript/TypeScript/Web implementation | `build-agent-js` | `skills/build-agent-js/` | Current |
+| NestJS implementation | `build-agent-nestjs` | `skills/build-agent-nestjs/` | Current |
+| Dart/Flutter implementation | `build-agent-dart` | `skills/build-agent-dart/` | Current |
+| Embedded C/C++ and firmware | `build-agent-embedded` | `skills/build-agent-embedded/` | Current |
+| Hardware schematics, netlists, HDL | `schematic-generator` | `skills/schematic-generator/` | Current |
+| Independent test design from baseline | `test-designer` | `skills/test-designer/` | Current |
+| Independent execution and verification | `red-team-verifier` | `skills/red-team-verifier/` | Current |
+| Representative intended-use validation | `validation-agent` | `skills/validation-agent/` | Current |
+| Hazard analysis and safety assurance | `safety-engineer` | `skills/safety-engineer/` | Current |
+| Decision logs, traceability, audit evidence | `compliance-auditor` | `skills/compliance-auditor/` | Current |
+| Standards-based repository documentation | `documentation-agent` | `skills/documentation-agent/` | Current |
+| Backlog, sprint, and Product Owner work | `agile-v-product-owner` | `skills/agile-v-product-owner/` | Current |
+| Rollout, rollback, and deployment plan | `release-manager` | `skills/release-manager/` | Current |
+| Metrics, dashboards, alerts, SLOs | `observability-planner` | `skills/observability-planner/` | Current |
 | Existing-system Gate 0 overview | `system-understanding-agent` | `skills/system-understanding-agent/` | Current |
 | Pre-change impact map | `impact-analysis-agent` | `skills/impact-analysis-agent/` | Current |
 | Impact-based regression selection | `regression-selection-agent` | `skills/regression-selection-agent/` | Current |
 | Requirement/component/test graph links | `graph-traceability-agent` | `skills/graph-traceability-agent/` | Current |
 | Predicted-versus-actual diff evidence | `diff-evidence-agent` | `skills/diff-evidence-agent/` | Current |
-| Business vision, model, portfolio | `venture-strategist` | `venture-strategist/` | **[Preview]** |
-| R&D pipeline, radar, prototypes, IP | `rd-innovator` | `rd-innovator/` | **[Preview]** |
-| Go-to-market, launch, growth | `gtm-executor` | `gtm-executor/` | **[Preview]** |
-| Finance, OKRs, resources, vendors | `business-operations` | `business-operations/` | **[Preview]** |
-| Shared C-Suite governance primitives | `c-suite-foundation` | `c-suite-foundation/` | **[Preview]** |
-| CEO orchestration and strategic alignment | `chief-exec` | `chief-exec/` | **[Preview]** |
-| CTO architecture governance | `chief-tech` | `chief-tech/` | **[Preview]** |
-| CFO financial governance | `chief-finance` | `chief-finance/` | **[Preview]** |
-| CHRO people governance | `chief-people` | `chief-people/` | **[Preview]** |
-| COO operational governance | `chief-ops` | `chief-ops/` | **[Preview]** |
-| Periodic executive briefing aggregation | `c-suite-update` | `c-suite-update/` | **[Preview]** |
+| Business vision, model, portfolio | `venture-strategist` | `skills/venture-strategist/` | **[Preview]** |
+| R&D pipeline, radar, prototypes, IP | `rd-innovator` | `skills/rd-innovator/` | **[Preview]** |
+| Go-to-market, launch, growth | `gtm-executor` | `skills/gtm-executor/` | **[Preview]** |
+| Finance, OKRs, resources, vendors | `business-operations` | `skills/business-operations/` | **[Preview]** |
+| Shared C-Suite governance primitives | `c-suite-foundation` | `skills/c-suite-foundation/` | **[Preview]** |
+| CEO orchestration and strategic alignment | `chief-exec` | `skills/chief-exec/` | **[Preview]** |
+| CTO architecture governance | `chief-tech` | `skills/chief-tech/` | **[Preview]** |
+| CFO financial governance | `chief-finance` | `skills/chief-finance/` | **[Preview]** |
+| CHRO people governance | `chief-people` | `skills/chief-people/` | **[Preview]** |
+| COO operational governance | `chief-ops` | `skills/chief-ops/` | **[Preview]** |
+| Periodic executive briefing aggregation | `c-suite-update` | `skills/c-suite-update/` | **[Preview]** |
 
 ## Key Routing Distinctions
 

@@ -136,7 +136,7 @@ Use only proof points that remain true at the linked revision.
 | Six documented installation profiles cover minimal, verified-build, existing-repository, production-delivery (the recommended default for a production software change, ten entries with absorbed `references/`), regulated, and business-preview use, plus three draft GxP profiles. Six stable packages (`agile-v-core`, `agile-v-verified-build`, `agile-v-production-delivery`, the `agile-v-production-delivery-legacy` compatibility pack, `agile-v-regulated`, `agile-v-embedded`) are generated as Agent Plugins 1.0 packages. | [Installation Profiles](INSTALL_PROFILES.md) |
 | The canonical lifecycle separates baselining, build, test design, independent verification, intended-use validation when applicable, and human release approval. | [Golden Journey](GOLDEN_JOURNEY.md) |
 | Structured evidence contracts include JSON Schemas and valid/invalid test fixtures. | [`schemas/`](../schemas/) and [`tests/fixtures/schemas/`](../tests/fixtures/schemas/) |
-| Domain build skills cover Python, JavaScript/TypeScript, NestJS, Dart/Flutter, and embedded C/C++. | [`domains/`](../domains/) |
+| Domain build skills cover Python, JavaScript/TypeScript, NestJS, Dart/Flutter, and embedded C/C++. | [`skills/`](../skills/) |
 | The project is licensed under CC BY-SA 4.0. | [License](../LICENSE) |
 | Draft status is explicit in current frontmatter; draft skills are preview contracts requiring local review. | Each applicable `SKILL.md` and the [Skill Routing Guide](../SKILL_ROUTING_GUIDE.md) |
 | Compliance materials describe support and gaps; they do not establish certification, approval, or organizational conformity. | [Documentation hub](README.md) and [`docs/compliance/`](compliance/) |
